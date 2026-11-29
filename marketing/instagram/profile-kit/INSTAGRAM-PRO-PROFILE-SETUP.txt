@@ -1,0 +1,120 @@
+===============================================================================
+WHEREDIDITGO — INSTAGRAM PROFESSIONAL PROFILE & MAXIMUM-VIEWS PLAYBOOK
+===============================================================================
+
+1. SWITCH YOUR NEW PROFILE TO "PROFESSIONAL (CREATOR)" — CRITICAL SETTING!
+-------------------------------------------------------------------------------
+Why "Creator" instead of "Business"?
+- If you select "Business", Instagram locks you out of many commercial trending
+  songs in the Reels audio library.
+- If you select "Creator", you get the full Professional Dashboard, Insights,
+  Link-in-Bio, AND 100% access to every trending song on Instagram Reels!
+
+Exact Steps in Instagram App:
+1. Go to Profile -> Tap Top-Right Menu (☰) -> "Account Type and Tools"
+2. Tap "Switch to Professional Account" -> Choose "Creator"
+3. Category: Pick "Software" or "Digital Creator" or "Entrepreneur"
+   (Toggle ON "Display on profile" so the grey category badge shows under your name)
+4. Go to Menu (☰) -> "Media Quality" -> Toggle ON:
+   [✓] "Upload at highest quality" (Prevents Instagram from blurring your 1080p Reels!)
+
+
+2. COPY-PASTE SEO PROFILE NAME, HANDLE & BIO (RANK IN INSTAGRAM SEARCH)
+-------------------------------------------------------------------------------
+Instagram's search engine indexes TWO fields: your @Username and your bold Name field.
+Include "Expense & Budget Tracker" in your Name field so people searching "budget app"
+or "expense tracker" find you automatically!
+
+[Recommended Handles]:
+- @wherediditgo.app
+- @getwherediditgo
+- @wherediditgo.finance
+
+[Name Field — Max 64 chars (Copy & Paste)]:
+WhereDidItGo · Local-First Expense & Budget Tracker
+
+[Option A: English Bio (Copy & Paste)]:
+🔒 100% On-Device Money Vault (Zero Bank Logins)
+⚡ 2.8s QuickAdd Math · Split Receipts · Local OCR
+🗓️ Payday Cycles · Goals · Snowball Debts · EN/RU/TJ
+👇 Try Free Offline Forever (Android APK & Web App)
+
+[Option B: Multilingual EN + RU + TJ Bio (Copy & Paste)]:
+🔒 Local-First Expense & Budget Tracker (No Bank Login)
+⚡ 2.8s QuickAdd · Split Receipts · OCR · Payday Cycles
+🌍 Fluent in English · Русский · Тоҷикӣ | 100% Offline
+👇 Free Download (Android APK & Instant Web Vault)
+
+[Website / Link in Bio]:
+https://moneytracker-vert-nu.vercel.app
+(Title for link: "Download Free Android APK & Web App")
+
+
+3. PROFILE PICTURE & 6 STORY HIGHLIGHTS SETUP (DAY 1 CREDIBILITY)
+-------------------------------------------------------------------------------
+1. Profile Picture:
+   Upload `avatar-dark-obsidian.png` (or `avatar-emerald-icon.png`). Both are
+   pre-framed for Instagram's circle crop with zero corner clipping.
+
+2. Create Your 6 Story Highlights (Using the included Story & Highlight files):
+   First, post `story-01-welcome.png`, `story-02-features.png`, and
+   `story-03-download-link.png` to your Instagram Story (add a Link Sticker pointing
+   to https://moneytracker-vert-nu.vercel.app on Story #3!).
+   Then tap "Highlight" on your profile and assign these 6 custom covers:
+   - Highlight 1: "Start Here"  -> Cover: `highlight-01-start-here.png`
+   - Highlight 2: "2.8s Add"    -> Cover: `highlight-02-2sec-add.png`
+   - Highlight 3: "Privacy"     -> Cover: `highlight-03-privacy.png`
+   - Highlight 4: "Budgets"     -> Cover: `highlight-04-budgets.png`
+   - Highlight 5: "Debts/Goals" -> Cover: `highlight-05-debts-goals.png`
+   - Highlight 6: "Download"    -> Cover: `highlight-06-download.png`
+
+
+4. HOW TO UPLOAD THE 5 REELS FOR MAXIMUM VIEWS (CUSTOM COVERS + AUDIO MIXER)
+-------------------------------------------------------------------------------
+When posting each of your 5 Reels (`wherediditgo-reel-1..5`):
+
+Step A — Attach the Matching Custom Grid-Safe Cover:
+On the final share screen, tap "Edit Cover" -> "Add from Camera Roll" and pick:
+- Reel #1 (`wherediditgo-reel-9x16.mp4`)              -> `reel-cover-01-vault-tour.png`
+- Reel #2 (`wherediditgo-reel-2-9x16.mp4`)            -> `reel-cover-02-money-habit.png`
+- Reel #3 (`wherediditgo-reel-3-9x16.mp4`)            -> `reel-cover-03-speedrun.png`
+- Reel #4 (`wherediditgo-reel-4-9x16.mp4`)            -> `reel-cover-04-chaos-control.png`
+- Reel #5 (`wherediditgo-reel-5-viral-trend-9x16.mp4`)-> `reel-cover-05-viral-pov.png`
+(All 5 covers keep their bold title & phone preview inside the central 1:1 & 4:5
+safe zone so your profile grid looks like a custom studio design!)
+
+Step B — The "100% / 10%" Trending Song Algorithm Boost:
+1. Tap the Audio icon (♫) -> "Trending" (look for the upward arrow ↗).
+2. Select a rising trending song (e.g., Montagem Phonk, Altégo mix, Ashe, or GTA theme).
+3. Tap "Controls" (Volume sliders):
+   - Camera Audio = 100% (keeps your Reel's synced beat drops & SFX crystal clear)
+   - Added Trending Song = 8% to 10% (attaches the ↗ Trending Audio tag for discovery!)
+
+Step C — Enable "Recommend on Facebook" & Add 3 Topics:
+- Before hitting Share, tap "Add Topics" -> select:
+  1. Personal Finance   2. Budgeting   3. Mobile Apps
+- Toggle ON "Recommend on Facebook" (doubles cold reach on new accounts at zero effort).
+
+
+5. EXACT POSTING ORDER & 3 PINNED POSTS (FOR THE CHECKERBOARD PROFILE GRID)
+-------------------------------------------------------------------------------
+Phase 1 — Build Your Checkerboard Base Grid (Days 1 to 4):
+Post the 12 static feed posts in order from `01-hero-launch.png` to `12-download-cta.png`
+(3 posts per day for 4 days, or combine them into 3 swipeable 4-slide carousels!).
+Because odd posts are Obsidian Dark and even posts are Editorial Cream, posting
+01 -> 12 creates an automatic diagonal checkerboard grid on your profile!
+
+Phase 2 — Roll Out Your 5 High-Action Reels (1 Reel every 1–2 days):
+- Day 2: Post Reel #5 (`wherediditgo-reel-5-viral-trend-9x16.mp4` · 150 BPM Viral POV Edit)
+- Day 3: Post Reel #3 (`wherediditgo-reel-3-9x16.mp4` · 140 BPM 2.8s Speedrun Edit)
+- Day 5: Post Reel #4 (`wherediditgo-reel-4-9x16.mp4` · 128 BPM Chaos vs. Control Edit)
+- Day 7: Post Reel #2 (`wherediditgo-reel-2-9x16.mp4` · 132 BPM 365-Day Habit Edit)
+- Day 9: Post Reel #1 (`wherediditgo-reel-9x16.mp4` · 124 BPM Local-First Vault Tour)
+
+Phase 3 — PIN Your Top 3 Conversion Winners to the Top Row (📌):
+Open these 3 posts -> tap (⋯) -> "Pin to your main grid":
+1. Left Slot:   Reel #5 (`reel-cover-05-viral-pov.png` — "100% On Your Phone Alone")
+2. Center Slot: Reel #3 (`reel-cover-03-speedrun.png` — "Log Expenses In 2.8 Seconds")
+3. Right Slot:  Reel #4 (`reel-cover-04-chaos-control.png` — "Crush Debts 4 Mo Faster")
+   (Or Post #12 `12-download-cta.png` — "Take Back Your Money Clarity")
+===============================================================================

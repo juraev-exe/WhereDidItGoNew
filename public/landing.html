@@ -9,10 +9,10 @@
     <title>WhereDidItGo — Local-first personal money tracker</title>
     <meta
       name="description"
-      content="Know where every dollar went. Local-first personal finance for Android and web: 2.8s QuickAdd math keypad, bank SMS parser, payday budget cycles, goals, debts, and encrypted backups."
+      content="Know where every dollar went. Local-first personal finance for Android and web: QuickAdd math keypad, bank SMS parser, payday budget cycles, goals, debts, and encrypted backups."
     />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f3f4" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#15181b" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f4ee" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f0f10" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="canonical" href="https://moneytracker-vert-nu.vercel.app/landing" />
@@ -34,7 +34,7 @@
     <meta name="twitter:title" content="WhereDidItGo — Local-first personal money tracker" />
     <meta
       name="twitter:description"
-      content="Track spending in 2.8s with inline math, split receipts, bank SMS parsing, and zero mandatory cloud signups."
+      content="Track spending with inline math, split receipts, bank SMS parsing, and zero mandatory cloud signups."
     />
     <meta name="twitter:image" content="https://moneytracker-vert-nu.vercel.app/screens/01-home.png" />
 
@@ -59,7 +59,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Outfit:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -70,8 +70,8 @@
       body {
         margin: 0;
         padding: 0;
-        background: #f2f3f4;
-        color: #16191c;
+        background: #f7f4ee;
+        color: #1c1b19;
       }
       button, a, [role="button"] {
         touch-action: manipulation;
@@ -120,26 +120,25 @@
         display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px 0 8px;
         border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ttl-gold) 52%, var(--ttl-rule));
         background: color-mix(in srgb, var(--ttl-gold) 8%, transparent); color: var(--ttl-ink);
-        font: 600 12px/1 'Outfit', system-ui, sans-serif; white-space: nowrap; cursor: pointer;
-        transition: background-color .2s, border-color .2s, box-shadow .2s;
+        font: 500 12px/1 'Outfit', system-ui, sans-serif; white-space: nowrap; cursor: pointer;
+        transition: background-color .2s, border-color .2s;
       }
       .ttl-root .wdg-watch:hover {
         background: color-mix(in srgb, var(--ttl-gold) 16%, transparent);
         border-color: var(--ttl-gold);
-        box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--ttl-gold) 70%, transparent);
       }
       .wdg-play { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--ttl-gold); color: #fff; flex: none; }
       .wdg-play svg { width: 9px; height: 9px; margin-left: 1px; }
       .wdg-sheet-holder { display: block; }
       .wdg-sheet-ctl { display: flex; flex-direction: column; gap: 10px; padding: 10px 6px 14px; margin-bottom: 4px; border-bottom: 1px solid var(--ttl-rule); }
       .wdg-sheet-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 6px; }
-      .wdg-sheet-label { font: 600 10.5px/1 'Outfit', system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: color-mix(in srgb, var(--ttl-ink) 52%, transparent); }
+      .wdg-sheet-label { font: 500 11px/1 'Outfit', system-ui, sans-serif; letter-spacing: .02em; color: color-mix(in srgb, var(--ttl-ink) 62%, transparent); }
       .wdg-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--ttl-page); border: 1px solid var(--ttl-rule); }
       .ttl-root .wdg-seg button {
         padding: 6px 13px; border-radius: 999px; border: 0; background: transparent; color: var(--ttl-ink);
         font: 500 12px 'Outfit', system-ui, sans-serif; cursor: pointer; transition: background-color .2s, color .2s;
       }
-      .ttl-root .wdg-seg button[aria-pressed="true"] { background: var(--ttl-accent); color: var(--ttl-accent-ink); font-weight: 600; }
+      .ttl-root .wdg-seg button[aria-pressed="true"] { background: var(--ttl-accent); color: var(--ttl-accent-ink); font-weight: 500; }
       .ttl-root .wdg-sheet-theme {
         display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px;
         border: 1px solid var(--ttl-rule); background: var(--ttl-paper); color: var(--ttl-ink);
@@ -150,7 +149,7 @@
         display: flex; align-items: center; justify-content: center; gap: 9px; padding: 13px;
         border-radius: 12px; border: 1px solid color-mix(in srgb, var(--ttl-gold) 60%, var(--ttl-rule));
         background: color-mix(in srgb, var(--ttl-gold) 10%, transparent); color: var(--ttl-ink);
-        font: 600 14px 'Outfit', system-ui, sans-serif; cursor: pointer;
+        font: 500 14px 'Outfit', system-ui, sans-serif; cursor: pointer;
       }
       .ttl-root .wdg-sheet-watch:hover { background: color-mix(in srgb, var(--ttl-gold) 18%, transparent); }
       @media (max-width: 900px) { .wdg-nav-holder { display: none; } }
@@ -161,20 +160,20 @@
       /* film modal */
       .wdg-film-backdrop {
         position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 18px;
-        background: rgba(8, 9, 11, .8); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+        background: rgba(15, 15, 16, .88);
         animation: wdg-fade .18s ease-out;
       }
       @keyframes wdg-fade { from { opacity: 0; } to { opacity: 1; } }
       .wdg-film {
-        width: min(980px, 100%); max-height: calc(100dvh - 36px); overflow: auto; border-radius: 22px;
-        background: #0c0e10; border: 1px solid rgba(255, 255, 255, .1);
-        box-shadow: 0 60px 140px -40px rgba(0, 0, 0, .85); color: #f2f3f4;
-        font-family: 'Outfit', system-ui, sans-serif; animation: wdg-rise .26s cubic-bezier(.2, .8, .2, 1);
+        width: min(980px, 100%); max-height: calc(100dvh - 36px); overflow: auto; border-radius: 20px;
+        background: #141415; border: 1px solid rgba(255, 255, 255, .1);
+        box-shadow: 0 32px 64px -24px rgba(0, 0, 0, .7); color: #ededed;
+        font-family: 'Outfit', system-ui, sans-serif; animation: wdg-rise .22s cubic-bezier(.22, 1, .36, 1);
       }
-      @keyframes wdg-rise { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+      @keyframes wdg-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
       .wdg-film-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 22px 14px; }
-      .wdg-film-eyebrow { font: 600 10.5px/1.4 'Outfit', system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #c8a96a; }
-      .wdg-film-title { margin: 6px 0 0; font-family: 'Fraunces', Georgia, serif; font-size: clamp(20px, 2.6vw, 27px); font-weight: 700; letter-spacing: -.02em; }
+      .wdg-film-eyebrow { font: 500 11px/1.4 'Outfit', system-ui, sans-serif; letter-spacing: .04em; color: #c8a96a; }
+      .wdg-film-title { margin: 6px 0 0; font-family: 'Fraunces', Georgia, serif; font-size: clamp(20px, 2.6vw, 27px); font-weight: 500; letter-spacing: -.02em; }
       .wdg-film-x {
         display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%;
         border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); color: #f2f3f4;

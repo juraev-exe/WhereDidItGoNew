@@ -19,25 +19,33 @@ type LocaleKey = "en" | "ru" | "tj"
 
 const TealTreasuryLanding: React.ComponentType<any> = (window as any).__WDG_TealTreasuryLanding
 
+const IS_DOCS_HOST =
+  typeof window !== "undefined" &&
+  (window.location.hostname.endsWith("github.io") || window.location.pathname.includes("/docs/"))
+const LIVE_APP_ORIGIN = "https://moneytracker-vert-nu.vercel.app"
+const appHref = (route: string) => (IS_DOCS_HOST ? LIVE_APP_ORIGIN + route : route)
+const legalHref = (page: string) => (IS_DOCS_HOST ? "./" + page : "/legal/" + page)
+const APK_HREF = "./wherediditgo.apk"
+
 const CUSTOM_PALETTES: Record<ThemeKey, any> = {
   graphite: "graphite",
   "wdg-dark": {
-    page: "#0a0a0c",
-    paper: "#151518",
-    ink: "#ffffff",
-    muted: "#8e8e93",
-    rule: "#2c2c30",
-    deep: "#062b27",
-    deepInk: "#ffffff",
-    deepMuted: "#99f6e4",
-    gold: "#d4b978",
-    lilac: "#1c1c1e",
-    lilacInk: "#d4b978",
-    accent: "#0a84ff",
-    accentInk: "#ffffff",
+    page: "#0f0f10",
+    paper: "#141415",
+    ink: "#ededed",
+    muted: "#9b9ea3",
+    rule: "#26262a",
+    deep: "#141415",
+    deepInk: "#ededed",
+    deepMuted: "#9b9ea3",
+    gold: "#c8a96a",
+    lilac: "#19191b",
+    lilacInk: "#ededed",
+    accent: "#2dd4bf",
+    accentInk: "#042f2e",
     good: "#30d158",
-    chart: ["#0a84ff", "#2dd4bf", "#bf5af2"],
-    glow: ["#16191c", "#003380", "#1f2937"],
+    chart: ["#2dd4bf", "#c8a96a", "#9b9ea3"],
+    glow: ["#141415", "#19191b", "#141415"],
   },
 }
 
@@ -50,7 +58,7 @@ const LANGS: Array<{ key: LocaleKey; name: string; short: string }> = [
 const COPY: Record<LocaleKey, any> = {
   en: {
     metaTitle: "WhereDidItGo — Local-first personal money tracker",
-    metaDesc: "Know where every dollar went. Local-first personal finance for Android and web: 2.8s QuickAdd math keypad, bank SMS parser, payday budget cycles, goals, debts, and encrypted backups.",
+    metaDesc: "Know where every dollar went. Local-first personal finance for Android and web: QuickAdd inline math keypad, bank SMS parser, payday budget cycles, goals, debts, and encrypted backups.",
     fund: "November 2026 · Cycle Day 15",
     nav: {
       products: [
@@ -63,20 +71,20 @@ const COPY: Record<LocaleKey, any> = {
         { label: "Free vs Pro", href: "#pricing" },
         { label: "FAQ", href: "#faq" },
       ],
-      login: { label: "Open Web App", href: "/" },
-      cta: { label: "Download APK", href: "/wherediditgo.apk" },
+      login: { label: "Open Web App", href: appHref("/") },
+      cta: { label: "Download APK", href: APK_HREF },
     },
     hero: {
       title: "Know where every\\n*dollar* went.",
       text: "Try the real WhereDidItGo engine below: blur your balance, type 12.50 + 4.00 in + QuickAdd, split a receipt, or parse a bank SMS from Alif, Chase, or T-Bank—100% locally in IndexedDB.",
-      primary: { label: "Download Android APK · 14.4 MB", href: "/wherediditgo.apk" },
-      secondary: { label: "Launch Full Vue 3 App", href: "/" },
+      primary: { label: "Download Android APK · 14.4 MB", href: APK_HREF },
+      secondary: { label: "Launch Full Vue 3 App", href: appHref("/") },
     },
     benefits: {
       label: "Built from real daily friction",
       text: "Every screen in WhereDidItGo is crafted for *real mobile life:* a dead-centered + button between 6 tabs, on-device bank SMS ingestion, ZBB rollover envelopes, split receipts, and local Tesseract OCR.",
       stats: [
-        { value: 2.8, decimals: 1, suffix: "s", label: "QuickAdd inline math logging" },
+        { value: 0, label: "Mandatory cloud signups" },
         { value: 100, suffix: "%", label: "Local IndexedDB + AES-GCM backups" },
         { value: 3, label: "Full locales: English, Русский, Тоҷикӣ" },
       ],
@@ -139,20 +147,20 @@ const COPY: Record<LocaleKey, any> = {
       title: "Ready to track every cent\\n*on your own device?*",
       text: "Download the signed v1.1.6 Android APK (14.4 MB), launch the full Vue 3 web app right now, or get notified when v1.2 lands on Google Play.",
       button: "Notify me on Play Store",
-      secondary: { label: "Download Android APK", href: "/wherediditgo.apk" },
+      secondary: { label: "Download Android APK", href: APK_HREF },
     },
     operating: {
       title: "Set your cycle to start on payday, not the 1st.",
       text: "Dial any start day from 1 to 28 in Settings -> Formatting -> Start of month and let WhereDidItGo calculate true daily spending runway.",
-      link: { label: "Open the live Vue 3 app", href: "/" },
+      link: { label: "Open the live Vue 3 app", href: appHref("/") },
     },
     resources: {
       title: "Real screens from *WhereDidItGo* v1.1.6",
       items: [
-        { title: "Home Dashboard: Wallets, Privacy Blur & SMS Drafts", tag: "01 · Home", art: "dashboard", href: "/" },
-        { title: "Monthly Budgets: ZBB Rollover & Pacing Bars", tag: "02 · Budgets", art: "report", href: "/budgets" },
-        { title: "Insights: 30-Day Heatmap, KPIs & Monthly Wrapped", tag: "03 · Insights", art: "line", href: "/insights" },
-        { title: "True #000000 OLED Dark Theme & PIN Shield", tag: "04 · OLED Dark", art: "multi", href: "/settings" },
+        { title: "Home Dashboard: Wallets, Privacy Blur & SMS Drafts", tag: "01 · Home", art: "dashboard", href: appHref("/") },
+        { title: "Monthly Budgets: ZBB Rollover & Pacing Bars", tag: "02 · Budgets", art: "report", href: appHref("/budgets") },
+        { title: "Insights: 30-Day Heatmap, KPIs & Monthly Wrapped", tag: "03 · Insights", art: "line", href: appHref("/insights") },
+        { title: "True #000000 OLED Dark Theme & PIN Shield", tag: "04 · OLED Dark", art: "multi", href: appHref("/settings") },
       ],
     },
     film: {
@@ -171,7 +179,7 @@ const COPY: Record<LocaleKey, any> = {
   },
   ru: {
     metaTitle: "WhereDidItGo — локальный учёт личных финансов",
-    metaDesc: "Знайте, куда ушёл каждый рубль. Локальное приложение для Android и Web: калькулятор трат за 2.8 сек, парсер СМС банков, зарплатные циклы, цели, долги и шифрование бэкапов.",
+    metaDesc: "Знайте, куда ушёл каждый рубль. Локальное приложение для Android и Web: калькулятор QuickAdd, парсер СМС банков, зарплатные циклы, цели, долги и шифрование бэкапов.",
     fund: "Ноябрь 2026 · Цикл с 15-го числа",
     nav: {
       products: [
@@ -184,20 +192,20 @@ const COPY: Record<LocaleKey, any> = {
         { label: "Тарифы", href: "#pricing" },
         { label: "Вопросы", href: "#faq" },
       ],
-      login: { label: "Открыть веб-версию", href: "/" },
-      cta: { label: "Скачать APK", href: "/wherediditgo.apk" },
+      login: { label: "Открыть веб-версию", href: appHref("/") },
+      cta: { label: "Скачать APK", href: APK_HREF },
     },
     hero: {
       title: "Знайте, куда ушёл\\nкаждый *рубль*.",
       text: "Попробуйте живой движок WhereDidItGo прямо ниже: размойте баланс, посчитайте 12.50 + 4.00 в + QuickAdd, разделите чек или разберите банковское СМС — 100% локально в IndexedDB.",
-      primary: { label: "Скачать Android APK · 14.4 МБ", href: "/wherediditgo.apk" },
-      secondary: { label: "Запустить Vue 3 приложение", href: "/" },
+      primary: { label: "Скачать Android APK · 14.4 МБ", href: APK_HREF },
+      secondary: { label: "Запустить Vue 3 приложение", href: appHref("/") },
     },
     benefits: {
       label: "Сделано для реальной жизни",
       text: "Каждый экран WhereDidItGo создан для *реального телефона:* центральная кнопка + между 6 вкладками, офлайн-парсинг банковских СМС, конверты ZBB, сплит-чеки и локальный OCR.",
       stats: [
-        { value: 2.8, decimals: 1, suffix: "с", label: "запись расхода с математикой" },
+        { value: 0, label: "обязательных аккаунтов в облаке" },
         { value: 100, suffix: "%", label: "локальная база + шифрование AES-GCM" },
         { value: 3, label: "языка: English, Русский, Тоҷикӣ" },
       ],
@@ -260,20 +268,20 @@ const COPY: Record<LocaleKey, any> = {
       title: "Готовы контролировать каждую\\nкопейку *на своём устройстве?*",
       text: "Скачайте подписанный Android APK v1.1.6 (14.4 МБ), откройте полную веб-версию Vue 3 прямо сейчас или оставьте почту к релизу в Google Play.",
       button: "Сообщить о выходе в Play",
-      secondary: { label: "Скачать Android APK", href: "/wherediditgo.apk" },
+      secondary: { label: "Скачать Android APK", href: APK_HREF },
     },
     operating: {
       title: "Начните бюджет в день зарплаты, а не 1-го числа.",
       text: "Выберите любой день с 1 по 28 в Настройках -> Форматирование, чтобы приложение считало честный дневной лимит.",
-      link: { label: "Открыть веб-приложение Vue 3", href: "/" },
+      link: { label: "Открыть веб-приложение Vue 3", href: appHref("/") },
     },
     resources: {
       title: "Живые экраны *WhereDidItGo* v1.1.6",
       items: [
-        { title: "Главная: кошельки, скрытие баланса и черновики СМС", tag: "01 · Главная", art: "dashboard", href: "/" },
-        { title: "Бюджеты: перенос остатка ZBB и индикатор темпа", tag: "02 · Бюджеты", art: "report", href: "/budgets" },
-        { title: "Аналитика: теплокарта 30 дней, KPI и итоги месяца", tag: "03 · Аналитика", art: "line", href: "/insights" },
-        { title: "Настоящая чёрная тема OLED #000000 и PIN-защита", tag: "04 · OLED Dark", art: "multi", href: "/settings" },
+        { title: "Главная: кошельки, скрытие баланса и черновики СМС", tag: "01 · Главная", art: "dashboard", href: appHref("/") },
+        { title: "Бюджеты: перенос остатка ZBB и индикатор темпа", tag: "02 · Бюджеты", art: "report", href: appHref("/budgets") },
+        { title: "Аналитика: теплокарта 30 дней, KPI и итоги месяца", tag: "03 · Аналитика", art: "line", href: appHref("/insights") },
+        { title: "Настоящая чёрная тема OLED #000000 и PIN-защита", tag: "04 · OLED Dark", art: "multi", href: appHref("/settings") },
       ],
     },
     film: {
@@ -292,7 +300,7 @@ const COPY: Record<LocaleKey, any> = {
   },
   tj: {
     metaTitle: "WhereDidItGo — ҳисоби маҳаллии молияи шахсӣ",
-    metaDesc: "Донед, ки ҳар сомонӣ куҷо рафт. Барномаи маҳаллӣ барои Android ва Web: сабти зуд бо ҳисобкунак дар 2.8с, таҳлили СМС-и бонкҳо, буҷаҳо, ҳадафҳо ва қарзҳо.",
+    metaDesc: "Донед, ки ҳар сомонӣ куҷо рафт. Барномаи маҳаллӣ барои Android ва Web: сабти зуд бо ҳисобкунаки QuickAdd, таҳлили СМС-и бонкҳо, буҷаҳо, ҳадафҳо ва қарзҳо.",
     fund: "Ноябри 2026 · Давра аз рӯзи 15",
     nav: {
       products: [
@@ -305,20 +313,20 @@ const COPY: Record<LocaleKey, any> = {
         { label: "Нархҳо", href: "#pricing" },
         { label: "Саволҳо", href: "#faq" },
       ],
-      login: { label: "Кушодани барномаи веб", href: "/" },
-      cta: { label: "Боргирии APK", href: "/wherediditgo.apk" },
+      login: { label: "Кушодани барномаи веб", href: appHref("/") },
+      cta: { label: "Боргирии APK", href: APK_HREF },
     },
     hero: {
       title: "Донед, ки ҳар\\n*сомонӣ* куҷо рафт.",
       text: "Муҳаррики аслии WhereDidItGo-ро дар поён санҷед: тавозунро хира кунед, дар + QuickAdd ифодаи 12.50 + 4.00 нависед, чекро тақсим кунед ё СМС-и бонки Алифро таҳлил кунед — 100% дар дастгоҳи шумо.",
-      primary: { label: "Боргирии Android APK · 14.4 МБ", href: "/wherediditgo.apk" },
-      secondary: { label: "Кушодани барномаи Vue 3", href: "/" },
+      primary: { label: "Боргирии Android APK · 14.4 МБ", href: APK_HREF },
+      secondary: { label: "Кушодани барномаи Vue 3", href: appHref("/") },
     },
     benefits: {
       label: "Сохта барои ҳаёти ҳаррӯза",
       text: "Ҳар экрани WhereDidItGo барои *телефони воқеӣ* сохта шудааст: тугмаи марказии + байни 6 бахш, таҳлили офлайни СМС-и бонкӣ, лифофаҳои ZBB ва сканери маҳаллии OCR.",
       stats: [
-        { value: 2.8, decimals: 1, suffix: "с", label: "сабти зуд бо ҳисобкунак" },
+        { value: 0, label: "ҳисоби ҳатмӣ дар абр" },
         { value: 100, suffix: "%", label: "пойгоҳи маҳаллӣ + рамзгузории AES-GCM" },
         { value: 3, label: "забони пурра: English, Русский, Тоҷикӣ" },
       ],
@@ -381,20 +389,20 @@ const COPY: Record<LocaleKey, any> = {
       title: "Омодаед ҳар дирамро *дар\\nдастгоҳи худ* назорат кунед?",
       text: "Файли имзошудаи Android APK v1.1.6 (14.4 МБ)-ро зеркашӣ кунед, барномаи веби Vue 3-ро кушоед ё барои нашри Google Play огоҳинома гиред.",
       button: "Огоҳ кардан дар Play Store",
-      secondary: { label: "Боргирии Android APK", href: "/wherediditgo.apk" },
+      secondary: { label: "Боргирии Android APK", href: APK_HREF },
     },
     operating: {
       title: "Давраи буҷаро аз рӯзи маош оғоз кунед, на аз рӯзи 1-ум.",
       text: "Ҳар рӯзро аз 1 то 28 дар Танзимот интихоб кунед, то WhereDidItGo меъёри воқеии хароҷоти рӯзонаро ҳисоб кунад.",
-      link: { label: "Кушодани барномаи зиндаи Vue 3", href: "/" },
+      link: { label: "Кушодани барномаи зиндаи Vue 3", href: appHref("/") },
     },
     resources: {
       title: "Экранҳои аслии *WhereDidItGo* v1.1.6",
       items: [
-        { title: "Саҳифаи асосӣ: ҳамёнҳо, хиракунии тавозун ва СМС", tag: "01 · Асосӣ", art: "dashboard", href: "/" },
-        { title: "Буҷаҳои моҳона: лифофаҳои ZBB ва суръати хароҷот", tag: "02 · Буҷаҳо", art: "report", href: "/budgets" },
-        { title: "Таҳлил: харитаи 30-рӯза, KPI ва ҷамъбасти моҳ", tag: "03 · Таҳлил", art: "line", href: "/insights" },
-        { title: "Мавзӯи сиёҳи OLED #000000 ва муҳофизати PIN", tag: "04 · OLED Dark", art: "multi", href: "/settings" },
+        { title: "Саҳифаи асосӣ: ҳамёнҳо, хиракунии тавозун ва СМС", tag: "01 · Асосӣ", art: "dashboard", href: appHref("/") },
+        { title: "Буҷаҳои моҳона: лифофаҳои ZBB ва суръати хароҷот", tag: "02 · Буҷаҳо", art: "report", href: appHref("/budgets") },
+        { title: "Таҳлил: харитаи 30-рӯза, KPI ва ҷамъбасти моҳ", tag: "03 · Таҳлил", art: "line", href: appHref("/insights") },
+        { title: "Мавзӯи сиёҳи OLED #000000 ва муҳофизати PIN", tag: "04 · OLED Dark", art: "multi", href: appHref("/settings") },
       ],
     },
     film: {
@@ -701,8 +709,8 @@ function FilmModal({ lang, setLang, onClose }: any) {
         <div className="wdg-film-frame">
           <video
             key={lang}
-            src={"/media/launch-30s-" + lang + ".mp4"}
-            poster={"/media/launch-30s-" + lang + "-poster.jpg"}
+            src={"./media/launch-30s-" + lang + ".mp4"}
+            poster={"./media/launch-30s-" + lang + "-poster.jpg"}
             autoPlay
             muted
             loop
@@ -720,8 +728,8 @@ function FilmModal({ lang, setLang, onClose }: any) {
             ))}
           </div>
           <div className="wdg-film-actions">
-            <a className="wdg-film-apk" href="/wherediditgo.apk">{f.apk}</a>
-            <a className="wdg-film-open" href="/">{f.open} →</a>
+            <a className="wdg-film-apk" href={APK_HREF}>{f.apk}</a>
+            <a className="wdg-film-open" href={appHref("/")}>{f.open} →</a>
           </div>
         </div>
         <p className="wdg-film-note">{f.note}</p>
@@ -747,8 +755,8 @@ function App() {
   React.useEffect(() => {
     try {
       localStorage.setItem("wdg-landing-theme", theme)
-      document.body.style.background = theme === "wdg-dark" ? "#0a0a0c" : "#f2f3f4"
-      document.body.style.color = theme === "wdg-dark" ? "#ffffff" : "#16191c"
+      document.body.style.background = theme === "wdg-dark" ? "#0f0f10" : "#f7f4ee"
+      document.body.style.color = theme === "wdg-dark" ? "#ededed" : "#1c1b19"
     } catch {}
   }, [theme])
 
@@ -814,11 +822,11 @@ function App() {
         resources={c.resources}
         footer={{
           columns: [
-            { title: "WhereDidItGo", links: [{ label: "Launch Live Web App", href: "/" }, { label: "Download Android APK", href: "/wherediditgo.apk" }, { label: "v1.1.6 Release", href: "#get-started" }] },
-            { title: "Live App Routes", links: [{ label: "Home Dashboard", href: "/" }, { label: "Activity Search", href: "/activity" }, { label: "Debts & Loans", href: "/debts" }, { label: "Budgets & Goals", href: "/budgets" }, { label: "Heatmap Insights", href: "/insights" }] },
+            { title: "WhereDidItGo", links: [{ label: "Launch Live Web App", href: appHref("/") }, { label: "Download Android APK", href: APK_HREF }, { label: "v1.1.6 Release", href: "#get-started" }] },
+            { title: "Live App Routes", links: [{ label: "Home Dashboard", href: appHref("/") }, { label: "Activity Search", href: appHref("/activity") }, { label: "Debts & Loans", href: appHref("/debts") }, { label: "Budgets & Goals", href: appHref("/budgets") }, { label: "Heatmap Insights", href: appHref("/insights") }] },
             { title: "Privacy & Security", links: [{ label: "Local IndexedDB", href: "#benefits" }, { label: "4-Digit PIN & Biometrics", href: "#features" }, { label: "Encrypted JSON Backup", href: "#coverage" }, { label: "Opt-in Cloud Vault", href: "#coverage" }] },
-            { title: "Open Source", links: [{ label: "GitHub Repo", href: "https://github.com/juraev-exe/WhereDidItGoNew" }, { label: "Stack Viewer", href: "/stack-viewer.html" }] },
-            { title: "Legal", links: [{ label: "Privacy Policy", href: "/legal/privacy.html" }, { label: "Terms of Service", href: "/legal/terms.html" }, { label: "Refund Policy", href: "/legal/refund.html" }, { label: "Cookie Policy", href: "/legal/cookies.html" }, { label: "Data Deletion", href: "/legal/data-deletion.html" }] },
+            { title: "Open Source", links: [{ label: "GitHub Repo", href: "https://github.com/juraev-exe/WhereDidItGoNew" }] },
+            { title: "Legal", links: [{ label: "Privacy Policy", href: legalHref("privacy.html") }, { label: "Terms of Service", href: legalHref("terms.html") }, { label: "Refund Policy", href: legalHref("refund.html") }, { label: "Cookie Policy", href: legalHref("cookies.html") }, { label: "Data Deletion", href: legalHref("data-deletion.html") }] },
           ],
           legal: "WhereDidItGo v1.1.6 (versionCode 12) · Built by Juraev.exe · MIT License. All financial records are stored on your device in IndexedDB by default; Cloud Vault sync via Supabase is strictly opt-in.",
         }}
@@ -857,10 +865,10 @@ const html = `<!doctype html>
     <title>WhereDidItGo — Local-first personal money tracker</title>
     <meta
       name="description"
-      content="Know where every dollar went. Local-first personal finance for Android and web: 2.8s QuickAdd math keypad, bank SMS parser, payday budget cycles, goals, debts, and encrypted backups."
+      content="Know where every dollar went. Local-first personal finance for Android and web: QuickAdd math keypad, bank SMS parser, payday budget cycles, goals, debts, and encrypted backups."
     />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f3f4" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#15181b" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f4ee" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f0f10" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="canonical" href="https://moneytracker-vert-nu.vercel.app/landing" />
@@ -882,7 +890,7 @@ const html = `<!doctype html>
     <meta name="twitter:title" content="WhereDidItGo — Local-first personal money tracker" />
     <meta
       name="twitter:description"
-      content="Track spending in 2.8s with inline math, split receipts, bank SMS parsing, and zero mandatory cloud signups."
+      content="Track spending with inline math, split receipts, bank SMS parsing, and zero mandatory cloud signups."
     />
     <meta name="twitter:image" content="https://moneytracker-vert-nu.vercel.app/screens/01-home.png" />
 
@@ -907,7 +915,7 @@ const html = `<!doctype html>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Outfit:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -918,8 +926,8 @@ const html = `<!doctype html>
       body {
         margin: 0;
         padding: 0;
-        background: #f2f3f4;
-        color: #16191c;
+        background: #f7f4ee;
+        color: #1c1b19;
       }
       button, a, [role="button"] {
         touch-action: manipulation;
@@ -968,26 +976,25 @@ const html = `<!doctype html>
         display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px 0 8px;
         border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ttl-gold) 52%, var(--ttl-rule));
         background: color-mix(in srgb, var(--ttl-gold) 8%, transparent); color: var(--ttl-ink);
-        font: 600 12px/1 'Outfit', system-ui, sans-serif; white-space: nowrap; cursor: pointer;
-        transition: background-color .2s, border-color .2s, box-shadow .2s;
+        font: 500 12px/1 'Outfit', system-ui, sans-serif; white-space: nowrap; cursor: pointer;
+        transition: background-color .2s, border-color .2s;
       }
       .ttl-root .wdg-watch:hover {
         background: color-mix(in srgb, var(--ttl-gold) 16%, transparent);
         border-color: var(--ttl-gold);
-        box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--ttl-gold) 70%, transparent);
       }
       .wdg-play { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--ttl-gold); color: #fff; flex: none; }
       .wdg-play svg { width: 9px; height: 9px; margin-left: 1px; }
       .wdg-sheet-holder { display: block; }
       .wdg-sheet-ctl { display: flex; flex-direction: column; gap: 10px; padding: 10px 6px 14px; margin-bottom: 4px; border-bottom: 1px solid var(--ttl-rule); }
       .wdg-sheet-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 6px; }
-      .wdg-sheet-label { font: 600 10.5px/1 'Outfit', system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: color-mix(in srgb, var(--ttl-ink) 52%, transparent); }
+      .wdg-sheet-label { font: 500 11px/1 'Outfit', system-ui, sans-serif; letter-spacing: .02em; color: color-mix(in srgb, var(--ttl-ink) 62%, transparent); }
       .wdg-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--ttl-page); border: 1px solid var(--ttl-rule); }
       .ttl-root .wdg-seg button {
         padding: 6px 13px; border-radius: 999px; border: 0; background: transparent; color: var(--ttl-ink);
         font: 500 12px 'Outfit', system-ui, sans-serif; cursor: pointer; transition: background-color .2s, color .2s;
       }
-      .ttl-root .wdg-seg button[aria-pressed="true"] { background: var(--ttl-accent); color: var(--ttl-accent-ink); font-weight: 600; }
+      .ttl-root .wdg-seg button[aria-pressed="true"] { background: var(--ttl-accent); color: var(--ttl-accent-ink); font-weight: 500; }
       .ttl-root .wdg-sheet-theme {
         display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px;
         border: 1px solid var(--ttl-rule); background: var(--ttl-paper); color: var(--ttl-ink);
@@ -998,7 +1005,7 @@ const html = `<!doctype html>
         display: flex; align-items: center; justify-content: center; gap: 9px; padding: 13px;
         border-radius: 12px; border: 1px solid color-mix(in srgb, var(--ttl-gold) 60%, var(--ttl-rule));
         background: color-mix(in srgb, var(--ttl-gold) 10%, transparent); color: var(--ttl-ink);
-        font: 600 14px 'Outfit', system-ui, sans-serif; cursor: pointer;
+        font: 500 14px 'Outfit', system-ui, sans-serif; cursor: pointer;
       }
       .ttl-root .wdg-sheet-watch:hover { background: color-mix(in srgb, var(--ttl-gold) 18%, transparent); }
       @media (max-width: 900px) { .wdg-nav-holder { display: none; } }
@@ -1009,20 +1016,20 @@ const html = `<!doctype html>
       /* film modal */
       .wdg-film-backdrop {
         position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 18px;
-        background: rgba(8, 9, 11, .8); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+        background: rgba(15, 15, 16, .88);
         animation: wdg-fade .18s ease-out;
       }
       @keyframes wdg-fade { from { opacity: 0; } to { opacity: 1; } }
       .wdg-film {
-        width: min(980px, 100%); max-height: calc(100dvh - 36px); overflow: auto; border-radius: 22px;
-        background: #0c0e10; border: 1px solid rgba(255, 255, 255, .1);
-        box-shadow: 0 60px 140px -40px rgba(0, 0, 0, .85); color: #f2f3f4;
-        font-family: 'Outfit', system-ui, sans-serif; animation: wdg-rise .26s cubic-bezier(.2, .8, .2, 1);
+        width: min(980px, 100%); max-height: calc(100dvh - 36px); overflow: auto; border-radius: 20px;
+        background: #141415; border: 1px solid rgba(255, 255, 255, .1);
+        box-shadow: 0 32px 64px -24px rgba(0, 0, 0, .7); color: #ededed;
+        font-family: 'Outfit', system-ui, sans-serif; animation: wdg-rise .22s cubic-bezier(.22, 1, .36, 1);
       }
-      @keyframes wdg-rise { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+      @keyframes wdg-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
       .wdg-film-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 22px 14px; }
-      .wdg-film-eyebrow { font: 600 10.5px/1.4 'Outfit', system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #c8a96a; }
-      .wdg-film-title { margin: 6px 0 0; font-family: 'Fraunces', Georgia, serif; font-size: clamp(20px, 2.6vw, 27px); font-weight: 700; letter-spacing: -.02em; }
+      .wdg-film-eyebrow { font: 500 11px/1.4 'Outfit', system-ui, sans-serif; letter-spacing: .04em; color: #c8a96a; }
+      .wdg-film-title { margin: 6px 0 0; font-family: 'Fraunces', Georgia, serif; font-size: clamp(20px, 2.6vw, 27px); font-weight: 500; letter-spacing: -.02em; }
       .wdg-film-x {
         display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%;
         border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); color: #f2f3f4;

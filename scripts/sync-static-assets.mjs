@@ -48,6 +48,11 @@ export function syncStaticAssets(rootDir = ROOT) {
   ]) {
     copyIfChanged(path.join(docsDir, file), path.join(legalOut, file))
   }
+
+  copyIfChanged(
+    path.join(docsDir, 'wherediditgo.apk'),
+    path.join(rootDir, 'public', 'wherediditgo.apk'),
+  )
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

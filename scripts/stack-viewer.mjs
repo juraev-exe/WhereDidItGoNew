@@ -4,7 +4,7 @@
  * Scans both Antigravity (`~/.gemini/config`, `~/.gemini/antigravity`, `.agents/`)
  * and Claude Code (`~/.claude`, `.claude/`) component directories, runs `buildStack()`
  * from `stack.ts`, prints the TUI view in the terminal, and generates an interactive
- * Antigravity Stack Viewer pane at `public/stack-viewer.html`.
+ * Antigravity Stack Viewer pane at `scratch/stack-viewer.html` (kept out of `public/`).
  */
 import fs from 'node:fs/promises'
 import path from 'node:path'
@@ -1195,12 +1195,13 @@ async function main() {
   const selectedKind = arg && validKinds.has(arg) ? arg : undefined
 
   const data = await collectAntigravityStack()
-  const htmlPath = path.resolve(process.cwd(), 'public', 'stack-viewer.html')
+  const scratchDir = path.resolve(process.cwd(), 'scratch')
+  await fs.mkdir(scratchDir, { recursive: true })
+  const htmlPath = path.join(scratchDir, 'stack-viewer.html')
   await fs.writeFile(htmlPath, generateInteractiveHtml(data), 'utf8')
 
   console.log(renderTerminal(data.header, data.sections, selectedKind))
-  console.log(`\nInteractive Antigravity Stack Viewer written to: public/stack-viewer.html`)
-  console.log(`Live URL: http://localhost:5173/stack-viewer.html`)
+  console.log(`\nInteractive Antigravity Stack Viewer written to: scratch/stack-viewer.html`)
 }
 
 main().catch(err => {

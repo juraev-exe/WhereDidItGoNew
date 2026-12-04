@@ -115,6 +115,7 @@ export async function seed(page) {
       if (accountId === acc.id) cashDelta += delta
       else savingsDelta += delta
     }
+    const sampleNotes = ['Morning coffee', 'Groceries', 'Pharmacy', 'Transit pass', 'Lunch', 'Hardware store', 'Utilities']
     for (let back = 0; back < 75; back++) {
       const d = new Date(now)
       d.setDate(d.getDate() - back)
@@ -130,7 +131,7 @@ export async function seed(page) {
           accountId,
           categoryId: cat.id,
           subcategoryId: cat.id === withSubs.id ? 'sub_groceries' : undefined,
-          note: i === 0 ? '' : 'Seeded note',
+          note: i === 0 ? '' : sampleNotes[back % sampleNotes.length],
           date: iso(d),
           createdAt: d.toISOString(),
           updatedAt: d.toISOString(),

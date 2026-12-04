@@ -43,11 +43,22 @@ import {
   extractReceiptDate,
   extractMerchantName,
 } from '../src/services/receiptParser.ts'
-import { parseDeepLink } from '../src/services/native/deepLinks.ts'
+import { parseDeepLink, extractAuthCodeFromDeepLink } from '../src/services/native/deepLinks.ts'
+import { buildWidgetStorageEntries } from '../src/services/native/widget.ts'
 import {
   validateSplits,
   flattenTransactionSplits,
+  resolveUpdatedSplits,
+  isCategoryInUse,
 } from '../src/services/splits.ts'
+import {
+  mergeMetaRowsForReplace,
+  mergeRecurringPreservingProgress,
+} from '../src/services/backup.ts'
+import {
+  diffTimestampedRows,
+  diffUntimestampedRows,
+} from '../src/services/supabaseSync.ts'
 import {
   getFriendlyBiometryName,
   BiometryType,
@@ -445,7 +456,7 @@ eq('wrapped top category amount', wrapped.topCategory?.amount, 30000)
 eq('wrapped top category pct', wrapped.topCategory?.percent, 60)
 eq('wrapped biggest expense amount', wrapped.biggestExpense?.amount, 20000)
 eq('wrapped total transactions', wrapped.totalTransactions, 4)
-eq('wrapped badge title', wrapped.badge.title, 'Savings Titan')
+eq('wrapped badge title', wrapped.badge.title, 'High Savings')
 
 console.log('\n— Receipt OCR Parser (Phase 10) —')
 // 1. Amount parsing
@@ -864,6 +875,146 @@ const formulaCsv = generateAnalyticsReportCsv({
 eq('csv neutralizes = formula in note', formulaCsv.includes('"\'=CMD(""calc"")"'), true)
 eq('csv neutralizes + formula in category', formulaCsv.includes('"\'+SUM(1,2)"'), true)
 eq('csv preserves valid negative numeric amount', formulaCsv.includes('"-50.00"'), true)
+
+console.log('\n— Pre-push Critical Bug Regressions —')
+// 1. Money thousands & mixed decimal separators
+eq('thousands comma integer ($1,000)', parseMoneyToMinor('1,000'), 100000)
+eq('thousands comma + dot cents ($1,250.50)', parseMoneyToMinor('1,250.50'), 125050)
+eq('thousands dot + comma cents (1.250,50)', parseMoneyToMinor('1.250,50'), 125050)
+eq('thousands in math expression (1,000+250.50)', parseMoneyToMinor('1,000+250.50'), 125050)
+eq('millions with commas (1,234,567.89)', parseMoneyToMinor('1,234,567.89'), 123456789)
+
+// 2. Invalid calendar date guards in dates, receiptParser, smsParser
+const fallbackToday = new Date().toISOString().slice(0, 10)
+let monthKeyCrashed = false
+try {
+  monthKey('2026-02-31')
+} catch {
+  monthKeyCrashed = true
+}
+eq('monthKey does not throw RangeError on invalid ISO date', monthKeyCrashed, false)
+eq('receiptParser rejects impossible Feb 31 date', extractReceiptDate('Date: 2026-02-31') !== '2026-02-31', true)
+eq('receiptParser rejects impossible 31.02.2026 date', extractReceiptDate('Check: 31.02.2026') !== '2026-02-31', true)
+const smsAmountDecimal = parseBankNotification('Pokupka: 10.05 TJS v "Paykar Supermarket".', 'Alif Bank')
+eq('smsParser does not mistake 10.05 amount for May 10 date', smsAmountDecimal?.date !== `${new Date().getFullYear()}-05-10`, true)
+const smsWithExplicitTime = parseBankNotification('Pokupka: 50.00 TJS 15.04 12:30 v "Paykar".', 'Alif Bank')
+eq('smsParser still parses DD.MM when followed by HH:MM time', smsWithExplicitTime?.date, `${new Date().getFullYear()}-04-15`)
+const smsInvalidDate = parseBankNotification('Pokupka: 50.00 TJS 31.02.2026 v "Paykar".', 'Alif Bank')
+eq('smsParser rejects impossible 31.02.2026 date', smsInvalidDate?.date !== '2026-02-31', true)
+void fallbackToday
+
+// 3. Billing strict isActive boolean check
+eq('entitlement object missing isActive returns false', isProEntitlementActive({ [ENTITLEMENT_ID]: {} }), false)
+eq('pro object with undefined isActive returns false', isProEntitlementActive({ pro: {} }), false)
+eq('custom object with undefined isActive returns false', isProEntitlementActive({ custom_plan: {} }), false)
+eq('web entitlement missing isActive returns false', isWebEntitlementActive({ [ENTITLEMENT_ID]: {} }), false)
+eq('web entitlement string isActive returns false', isWebEntitlementActive({ [ENTITLEMENT_ID]: { isActive: 'yes' } }), false)
+
+// 4. Wrapped split transaction category attribution
+const wrappedSplit = computeWrappedData(
+  '2026-10',
+  [splitTx],
+  [
+    { id: 'cat_groceries', name: 'Groceries', kind: 'expense', icon: 'utensils', color: '#e07a5f', sortOrder: 0 },
+    { id: 'cat_entertainment', name: 'Entertainment', kind: 'expense', icon: 'clapperboard', color: '#9b5de5', sortOrder: 1 },
+  ],
+)
+eq('wrapped aggregates split top category id', wrappedSplit.topCategory?.id, 'cat_groceries')
+eq('wrapped aggregates split top category amount', wrappedSplit.topCategory?.amount, 6000)
+eq('wrapped aggregates split top category percent', wrappedSplit.topCategory?.percent, 60)
+
+// 5. Split clearing & category-in-use split check
+eq('resolveUpdatedSplits clears splits when empty array passed', resolveUpdatedSplits('expense', [], validSplits), undefined)
+eq('resolveUpdatedSplits preserves splits when undefined passed', resolveUpdatedSplits('expense', undefined, validSplits)?.length, 2)
+eq('resolveUpdatedSplits clears splits on transfer', resolveUpdatedSplits('transfer', validSplits, validSplits), undefined)
+eq('isCategoryInUse detects category inside transaction splits', isCategoryInUse('cat_entertainment', [splitTx], []), true)
+eq('isCategoryInUse returns false for unused category', isCategoryInUse('cat_unused', [splitTx], []), false)
+
+// 6. Widget privacy masking & deep link PKCE code guard
+const maskedWidget = buildWidgetStorageEntries({
+  totalBalance: 125000,
+  monthSpend: 45000,
+  monthIncome: 200000,
+  currencySymbol: '$',
+  streakCount: 7,
+  streakActiveToday: true,
+  budgetSpent: 45000,
+  budgetLimit: 100000,
+  budgetRemaining: 55000,
+  budgetPercent: 45,
+  budgetStatus: 'at_risk',
+  budgetDaysLeft: 12,
+  masked: true,
+})
+eq('masked widget hides total balance', maskedWidget.widget_total_balance, '••••')
+eq('masked widget hides month spend', maskedWidget.widget_month_spend, '••••')
+eq('masked widget hides budget remaining', maskedWidget.widget_budget_remaining, '••••')
+eq('masked widget zeroes budget percent', maskedWidget.widget_budget_percent, '0')
+eq('masked widget clears currency symbol', maskedWidget.widget_currency_symbol, '')
+eq('masked widget keeps streak count', maskedWidget.widget_streak_current, '7')
+
+eq('deep link extracts PKCE code', extractAuthCodeFromDeepLink('wherediditgo://auth-callback?code=pkce_xyz'), 'pkce_xyz')
+eq('deep link ignores implicit access_token query', extractAuthCodeFromDeepLink('wherediditgo://auth-callback?access_token=tok&refresh_token=ref'), null)
+eq('deep link ignores implicit access_token hash', extractAuthCodeFromDeepLink('wherediditgo://auth-callback#access_token=tok&refresh_token=ref'), null)
+
+// 7. Backup replace preserves PIN/device settings & recurring merge keeps newer lastPostedMonth
+const mergedMeta = mergeMetaRowsForReplace(
+  [
+    { key: 'pinEnabled', value: 'true' },
+    { key: 'pinHash', value: 'hash123' },
+    { key: 'pinSalt', value: 'salt123' },
+    { key: 'colorScheme', value: 'obsidian' },
+    { key: 'currency', value: 'EUR' },
+    { key: 'supabaseLastSyncAt', value: '2026-12-04T00:00:00Z' },
+  ],
+  mockBackupToEncrypt.meta,
+)
+const mergedMetaMap = Object.fromEntries(mergedMeta.map((r) => [r.key, r.value]))
+eq('replace meta preserves pinEnabled', mergedMetaMap.pinEnabled, 'true')
+eq('replace meta preserves pinHash', mergedMetaMap.pinHash, 'hash123')
+eq('replace meta preserves colorScheme', mergedMetaMap.colorScheme, 'obsidian')
+eq('replace meta updates currency from backup', mergedMetaMap.currency, 'USD')
+eq('replace meta clears stale supabaseLastSyncAt watermark', mergedMetaMap.supabaseLastSyncAt, undefined)
+
+const mergedRec = mergeRecurringPreservingProgress(
+  [{ id: 'rec_1', type: 'expense', amount: 1000, accountId: 'a1', categoryId: 'c1', note: '', dayOfMonth: 5, lastPostedMonth: '2026-12', createdAt: '2026-01-01T00:00:00Z' }],
+  [{ id: 'rec_1', type: 'expense', amount: 1200, accountId: 'a1', categoryId: 'c1', note: 'Updated', dayOfMonth: 5, lastPostedMonth: '2026-10', createdAt: '2026-01-01T00:00:00Z' }],
+)
+eq('recurring merge keeps newer local lastPostedMonth', mergedRec[0]?.lastPostedMonth, '2026-12')
+eq('recurring merge updates incoming amount', mergedRec[0]?.amount, 1200)
+
+// 8. Two-way cloud sync timestamp comparison (never overwrite newer remote)
+const txDiff = diffTimestampedRows(
+  [
+    { id: 'tx_newer_remote', updatedAt: '2026-12-01T10:00:00Z' },
+    { id: 'tx_newer_local', updatedAt: '2026-12-03T10:00:00Z' },
+    { id: 'tx_equal', updatedAt: '2026-12-02T10:00:00Z' },
+  ],
+  [
+    { id: 'tx_newer_remote', updated_at: '2026-12-02T10:00:00Z' },
+    { id: 'tx_newer_local', updated_at: '2026-12-01T10:00:00Z' },
+    { id: 'tx_equal', updated_at: '2026-12-02T10:00:00Z' },
+  ],
+)
+eq('sync does NOT push stale local tx over newer remote', txDiff.toPush.map((r) => r.id), ['tx_newer_local'])
+eq('sync pulls newer remote tx', txDiff.toPull.map((r) => r.id), ['tx_newer_remote'])
+
+const untimestampedDiff = diffUntimestampedRows(
+  [
+    { id: 'g_unchanged', val: 100 },
+    { id: 'g_remote_edited', val: 100 },
+    { id: 'g_local_edited', val: 250 },
+  ],
+  [
+    { id: 'g_unchanged', val: 100, updated_at: '2026-12-01T10:00:00Z' },
+    { id: 'g_remote_edited', val: 500, updated_at: '2026-12-03T10:00:00Z' },
+    { id: 'g_local_edited', val: 100, updated_at: '2026-12-01T10:00:00Z' },
+  ],
+  '2026-12-02T00:00:00Z',
+  (l, r) => l.val === r.val,
+)
+eq('untimestamped sync skips unchanged and remote-newer on push', untimestampedDiff.toPush.map((r) => r.id), ['g_local_edited'])
+eq('untimestamped sync pulls remote row updated after lastSyncAt', untimestampedDiff.toPull.map((r) => r.id), ['g_remote_edited'])
 
 console.log(failures ? `\n${failures} FAILURES` : '\nAll unit checks passed.')
 process.exit(failures ? 1 : 0)

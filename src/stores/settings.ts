@@ -14,13 +14,19 @@ import { applyPrivacyScreen, applyStatusBar } from '@/services/native/chrome'
 import type { AppFont, ColorScheme, CurrencyPosition, HeroMetric, NavLabelStyle, PrivacyMode, ThemeMode } from '@/types/finance'
 
 const VALID_COLOR_SCHEMES: ColorScheme[] = [
-  'teal', 'blue', 'purple', 'rose', 'amber', 'obsidian',
-  'luxury-navy', 'violet-peach', 'navy-cyan',
-  'tiffany', 'true-pink', 'cyber-violet', 'lime-canopy', 'milky-mantis',
+  'teal', 'blue', 'rose', 'amber', 'obsidian', 'luxury-navy', 'navy-cyan',
 ]
 
 function isColorScheme(value: string | undefined | null): value is ColorScheme {
   return VALID_COLOR_SCHEMES.includes(value as ColorScheme)
+}
+
+const VALID_FONTS: AppFont[] = [
+  'system', 'outfit', 'inter', 'jakarta', 'poppins', 'manrope', 'space-grotesk', 'fraunces', 'jetbrains-mono',
+]
+
+function isAppFont(value: string | undefined | null): value is AppFont {
+  return VALID_FONTS.includes(value as AppFont)
 }
 
 const PIN_PBKDF2_ITERATIONS = 100_000
@@ -72,7 +78,7 @@ export const useSettingsStore = defineStore('settings', () => {
   const pinFailedAttempts = ref(0)
   const pinLockoutUntil = ref(0)
   const biometricEnabled = ref(false)
-  const isUnlocked = ref(true)
+  const isUnlocked = ref(false)
   const showActivityTab = ref(true)
   const showCategoriesTab = ref(true)
   const showDebtsTab = ref(true)
@@ -120,7 +126,8 @@ export const useSettingsStore = defineStore('settings', () => {
     return bytes
   }
 
-  async function load() {
+  async function load(options?: { preserveUnlock?: boolean }) {
+    const keepUnlocked = Boolean(options?.preserveUnlock && ready.value && isUnlocked.value)
     const storedLocaleRow = await db.meta.get('locale')
     const localeCode = isAppLocale(storedLocaleRow?.value)
       ? storedLocaleRow.value
@@ -166,13 +173,13 @@ export const useSettingsStore = defineStore('settings', () => {
     setCycleStartDay(startOfMonth.value)
     firstDayOfWeek.value = map.firstDayOfWeek === '0' ? 0 : 1
     hideInRecents.value = map.hideInRecents === 'true'
-    if (pinEnabled.value && pinHash.value) {
+    if (pinEnabled.value && pinHash.value && !keepUnlocked) {
       isUnlocked.value = false
     } else {
       isUnlocked.value = true
     }
     colorScheme.value = isColorScheme(map.colorScheme) ? map.colorScheme : 'teal'
-    fontFamily.value = (map.fontFamily as AppFont) || 'system'
+    fontFamily.value = isAppFont(map.fontFamily) ? map.fontFamily : 'system'
     locale.value = localeCode
     setI18nLocale(locale.value)
     applyTheme(theme.value)

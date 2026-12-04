@@ -88,82 +88,91 @@ export async function relocalizeSeedNames(locale: AppLocale): Promise<void> {
   await Promise.all(accountPatches.map((p) => db.accounts.update(p.id, { name: p.name })))
 }
 
+let ensureSeededPromise: Promise<void> | null = null
+
 export async function ensureSeeded(currency = 'USD', locale: AppLocale = 'en'): Promise<void> {
-  const names = seedMessages(locale)
+  if (ensureSeededPromise) return ensureSeededPromise
+  ensureSeededPromise = (async () => {
+    const names = seedMessages(locale)
+    await db.transaction('rw', db.categories, db.accounts, db.meta, async () => {
+      const catCount = await db.categories.count()
+      if (catCount === 0) {
+        const categories: Category[] = [...EXPENSE_DEFS, ...INCOME_DEFS].map((c) => ({
+          id: createId('cat'),
+          name: names.categories[c.nameKey],
+          kind: c.kind,
+          icon: c.icon,
+          color: c.color,
+          sortOrder: c.sortOrder,
+        }))
+        await db.categories.bulkAdd(categories)
+      }
 
-  const catCount = await db.categories.count()
-  if (catCount === 0) {
-    const categories: Category[] = [...EXPENSE_DEFS, ...INCOME_DEFS].map((c) => ({
-      id: createId('cat'),
-      name: names.categories[c.nameKey],
-      kind: c.kind,
-      icon: c.icon,
-      color: c.color,
-      sortOrder: c.sortOrder,
-    }))
-    await db.categories.bulkAdd(categories)
-  }
+      const accountCount = await db.accounts.count()
+      if (accountCount === 0) {
+        const cash: Account = {
+          id: createId('acc'),
+          name: names.accounts.cash,
+          type: 'cash',
+          balance: 0,
+          currency,
+          color: '#0b6e6a',
+          archived: false,
+          createdAt: nowISO(),
+        }
+        const checking: Account = {
+          id: createId('acc'),
+          name: names.accounts.checking,
+          type: 'checking',
+          balance: 0,
+          currency,
+          color: '#3d5a80',
+          archived: false,
+          createdAt: nowISO(),
+        }
+        await db.accounts.bulkAdd([cash, checking])
+      }
 
-  const accountCount = await db.accounts.count()
-  if (accountCount === 0) {
-    const cash: Account = {
-      id: createId('acc'),
-      name: names.accounts.cash,
-      type: 'cash',
-      balance: 0,
-      currency,
-      color: '#0b6e6a',
-      archived: false,
-      createdAt: nowISO(),
-    }
-    const checking: Account = {
-      id: createId('acc'),
-      name: names.accounts.checking,
-      type: 'checking',
-      balance: 0,
-      currency,
-      color: '#3d5a80',
-      archived: false,
-      createdAt: nowISO(),
-    }
-    await db.accounts.bulkAdd([cash, checking])
-  }
-
-  const onboarding = await db.meta.get('onboardingDone')
-  if (!onboarding) {
-    await db.meta.put({ key: 'onboardingDone', value: 'false' })
-  }
-  const cur = await db.meta.get('currency')
-  if (!cur) {
-    await db.meta.put({ key: 'currency', value: currency })
-  }
-  const theme = await db.meta.get('theme')
-  if (!theme) {
-    await db.meta.put({ key: 'theme', value: 'dark' })
-  }
-  const storedLocale = await db.meta.get('locale')
-  if (!storedLocale) {
-    await db.meta.put({ key: 'locale', value: locale })
-  }
-  const currencyPosition = await db.meta.get('currencyPosition')
-  if (!currencyPosition) {
-    await db.meta.put({ key: 'currencyPosition', value: 'before' })
-  }
-  const heroMetric = await db.meta.get('heroMetric')
-  if (!heroMetric) {
-    await db.meta.put({ key: 'heroMetric', value: 'balance' })
-  }
-  const hideAmounts = await db.meta.get('hideAmounts')
-  if (!hideAmounts) {
-    await db.meta.put({ key: 'hideAmounts', value: 'false' })
-  }
-  const privacyMode = await db.meta.get('privacyMode')
-  if (!privacyMode) {
-    await db.meta.put({
-      key: 'privacyMode',
-      value: hideAmounts?.value === 'true' ? 'all' : 'none',
+      const onboarding = await db.meta.get('onboardingDone')
+      if (!onboarding) {
+        await db.meta.put({ key: 'onboardingDone', value: 'false' })
+      }
+      const cur = await db.meta.get('currency')
+      if (!cur) {
+        await db.meta.put({ key: 'currency', value: currency })
+      }
+      const theme = await db.meta.get('theme')
+      if (!theme) {
+        await db.meta.put({ key: 'theme', value: 'dark' })
+      }
+      const storedLocale = await db.meta.get('locale')
+      if (!storedLocale) {
+        await db.meta.put({ key: 'locale', value: locale })
+      }
+      const currencyPosition = await db.meta.get('currencyPosition')
+      if (!currencyPosition) {
+        await db.meta.put({ key: 'currencyPosition', value: 'before' })
+      }
+      const heroMetric = await db.meta.get('heroMetric')
+      if (!heroMetric) {
+        await db.meta.put({ key: 'heroMetric', value: 'balance' })
+      }
+      const hideAmounts = await db.meta.get('hideAmounts')
+      if (!hideAmounts) {
+        await db.meta.put({ key: 'hideAmounts', value: 'false' })
+      }
+      const privacyMode = await db.meta.get('privacyMode')
+      if (!privacyMode) {
+        await db.meta.put({
+          key: 'privacyMode',
+          value: hideAmounts?.value === 'true' ? 'all' : 'none',
+        })
+      }
     })
-  }
+  })().finally(() => {
+    ensureSeededPromise = null
+  })
+  return ensureSeededPromise
 }
 
 export async function seedDemoData(): Promise<void> {

@@ -7,7 +7,6 @@ import {
   FileText,
   Image as ImageIcon,
   RotateCcw,
-  Sparkles,
   Store,
   X,
 } from '@lucide/vue'
@@ -160,9 +159,6 @@ function applyToTransaction() {
         <div class="scanner-hero">
           <div class="hero-icon-bubble">
             <Camera class="hero-icon" />
-            <div class="sparkle-ring">
-              <Sparkles class="sparkle-icon" />
-            </div>
           </div>
           <h3 class="hero-title">{{ t('quickAdd.scanReceipt') }}</h3>
           <p class="hero-desc">
@@ -348,54 +344,33 @@ function applyToTransaction() {
 
 .hero-icon-bubble {
   position: relative;
-  width: 76px;
-  height: 76px;
-  border-radius: 24px;
-  background: linear-gradient(135deg, rgba(var(--color-primary-rgb, 14, 165, 233), 0.18), rgba(var(--color-primary-rgb, 14, 165, 233), 0.05));
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-container);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 1rem;
-  border: 1px solid rgba(var(--color-primary-rgb, 14, 165, 233), 0.25);
-  box-shadow: 0 8px 24px -4px rgba(var(--color-primary-rgb, 14, 165, 233), 0.25);
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--color-outline-variant);
 }
 
 .hero-icon {
-  width: 38px;
-  height: 38px;
-  color: var(--color-primary, #0ea5e9);
-}
-
-.sparkle-ring {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  background: var(--color-primary, #0ea5e9);
-  color: white;
-  border-radius: 50%;
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-}
-
-.sparkle-icon {
-  width: 14px;
-  height: 14px;
+  width: 32px;
+  height: 32px;
+  color: var(--color-primary);
 }
 
 .hero-title {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--text-color, #1e293b);
-  margin: 0 0 0.4rem;
+  font-size: var(--text-title);
+  font-weight: 500;
+  color: var(--color-on-surface);
+  margin: 0 0 var(--space-1);
 }
 
 .hero-desc {
-  font-size: 0.9rem;
-  color: var(--text-muted, #64748b);
+  font-size: var(--text-body);
+  color: var(--color-muted);
   margin: 0;
   max-width: 280px;
   line-height: 1.4;
@@ -404,7 +379,7 @@ function applyToTransaction() {
 .action-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.85rem;
+  gap: var(--space-3);
   width: 100%;
 }
 
@@ -412,44 +387,45 @@ function applyToTransaction() {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 1.2rem 0.85rem;
-  border-radius: 18px;
-  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.08));
-  background: var(--bg-surface-elevated, rgba(255, 255, 255, 0.7));
-  backdrop-filter: blur(12px);
+  padding: var(--space-5) var(--space-3);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-outline-variant);
+  background: var(--color-surface-container);
   cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  transition: transform var(--duration-fast) var(--ease-standard),
+              background-color var(--duration-fast) var(--ease-standard);
 }
 
 .action-card:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 .action-card.primary {
-  background: linear-gradient(135deg, rgba(var(--color-primary-rgb, 14, 165, 233), 0.1), rgba(var(--color-primary-rgb, 14, 165, 233), 0.02));
-  border-color: rgba(var(--color-primary-rgb, 14, 165, 233), 0.35);
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface-container));
+  border-color: color-mix(in srgb, var(--color-primary) 28%, transparent);
 }
 
 .action-icon-box {
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
-  background: var(--bg-surface, #f8fafc);
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 0.75rem;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  margin-bottom: var(--space-3);
 }
 
 .action-card.primary .action-icon-box {
-  background: var(--color-primary, #0ea5e9);
-  color: white;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 .action-icon {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
 }
 
 .action-meta {
@@ -459,15 +435,15 @@ function applyToTransaction() {
 }
 
 .action-label {
-  font-weight: 600;
-  font-size: 0.92rem;
-  color: var(--text-color, #1e293b);
-  margin-bottom: 0.15rem;
+  font-weight: 500;
+  font-size: var(--text-body);
+  color: var(--color-on-surface);
+  margin-bottom: var(--space-1);
 }
 
 .action-sub {
-  font-size: 0.75rem;
-  color: var(--text-muted, #94a3b8);
+  font-size: var(--text-caption);
+  color: var(--color-muted);
   text-align: center;
 }
 
@@ -476,22 +452,22 @@ function applyToTransaction() {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 1.5rem 0 1rem;
+  padding: var(--space-6) 0 var(--space-4);
 }
 
 .scanner-viewfinder {
   position: relative;
   width: 140px;
   height: 140px;
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-6);
 }
 
 .viewfinder-frame {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 16px;
-  background: rgba(var(--color-primary-rgb, 14, 165, 233), 0.05);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface-container));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -501,7 +477,7 @@ function applyToTransaction() {
 .viewfinder-icon {
   width: 52px;
   height: 52px;
-  color: var(--color-primary, #0ea5e9);
+  color: var(--color-primary);
   opacity: 0.35;
 }
 
@@ -509,55 +485,55 @@ function applyToTransaction() {
   position: absolute;
   width: 16px;
   height: 16px;
-  border: 3px solid var(--color-primary, #0ea5e9);
+  border: 2px solid var(--color-primary);
 }
 
 .corner.top-left {
-  top: 4px;
-  left: 4px;
+  top: var(--space-1);
+  left: var(--space-1);
   border-right: none;
   border-bottom: none;
-  border-top-left-radius: 6px;
+  border-top-left-radius: var(--radius-xs);
 }
 .corner.top-right {
-  top: 4px;
-  right: 4px;
+  top: var(--space-1);
+  right: var(--space-1);
   border-left: none;
   border-bottom: none;
-  border-top-right-radius: 6px;
+  border-top-right-radius: var(--radius-xs);
 }
 .corner.bottom-left {
-  bottom: 4px;
-  left: 4px;
+  bottom: var(--space-1);
+  left: var(--space-1);
   border-right: none;
   border-top: none;
-  border-bottom-left-radius: 6px;
+  border-bottom-left-radius: var(--radius-xs);
 }
 .corner.bottom-right {
-  bottom: 4px;
-  right: 4px;
+  bottom: var(--space-1);
+  right: var(--space-1);
   border-left: none;
   border-top: none;
-  border-bottom-right-radius: 6px;
+  border-bottom-right-radius: var(--radius-xs);
 }
 
 .laser-beam {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: linear-gradient(90deg, transparent, var(--color-primary, #0ea5e9), transparent);
-  box-shadow: 0 0 12px 2px var(--color-primary, #0ea5e9);
+  top: 6px;
+  left: var(--space-2);
+  right: var(--space-2);
+  height: 2px;
+  background: var(--color-primary);
+  opacity: 0.85;
   animation: scan-vertical 1.6s ease-in-out infinite alternate;
 }
 
 @keyframes scan-vertical {
   0% {
-    top: 5%;
+    transform: translateY(0);
   }
   100% {
-    top: 92%;
+    transform: translateY(126px);
   }
 }
 
@@ -568,45 +544,45 @@ function applyToTransaction() {
 }
 
 .status-title {
-  font-size: 1.05rem;
-  font-weight: 600;
-  margin: 0 0 0.25rem;
-  color: var(--text-color, #1e293b);
+  font-size: var(--text-title);
+  font-weight: 500;
+  margin: 0 0 var(--space-1);
+  color: var(--color-on-surface);
 }
 
 .status-sub {
-  font-size: 0.82rem;
-  color: var(--text-muted, #64748b);
-  margin: 0 0 0.85rem;
+  font-size: var(--text-label);
+  color: var(--color-muted);
+  margin: 0 0 var(--space-3);
 }
 
 .progress-track {
   width: 100%;
   height: 6px;
-  background: rgba(0, 0, 0, 0.08);
-  border-radius: 999px;
+  background: var(--color-surface-container-high);
+  border-radius: var(--radius-full);
   overflow: hidden;
-  margin-bottom: 0.4rem;
+  margin-bottom: var(--space-2);
 }
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--color-primary, #0ea5e9), #38bdf8);
-  border-radius: 999px;
-  transition: width 0.2s ease;
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
+  transition: width var(--duration-normal) var(--ease-standard);
 }
 
 .progress-num {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--color-primary, #0ea5e9);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: var(--color-primary);
 }
 
 /* Result View */
 .result-view {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
 .result-header {
@@ -618,13 +594,13 @@ function applyToTransaction() {
 .success-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  background: rgba(16, 185, 129, 0.12);
-  color: #10b981;
-  padding: 0.35rem 0.75rem;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 600;
+  gap: var(--space-2);
+  background: color-mix(in srgb, var(--color-success) 12%, transparent);
+  color: var(--color-success);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--text-label);
+  font-weight: 500;
 }
 
 .badge-icon {
@@ -635,13 +611,13 @@ function applyToTransaction() {
 .retake-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--space-1);
   background: transparent;
   border: none;
-  font-size: 0.85rem;
-  color: var(--text-muted, #64748b);
+  font-size: var(--text-label);
+  color: var(--color-muted);
   cursor: pointer;
-  padding: 0.25rem 0.5rem;
+  padding: var(--space-1) var(--space-2);
 }
 
 .retake-icon {
@@ -650,87 +626,85 @@ function applyToTransaction() {
 }
 
 .extracted-card {
-  background: var(--bg-surface-elevated, #f8fafc);
-  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.08));
-  border-radius: 18px;
-  padding: 1rem;
+  background: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: var(--space-3);
 }
 
 .field-row {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: var(--space-1);
 }
 
 .field-label {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--text-muted, #64748b);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: var(--color-muted);
 }
 
 .amount-input-box {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  background: var(--bg-surface, #ffffff);
-  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.1));
-  border-radius: 12px;
-  padding: 0.4rem 0.75rem;
+  gap: var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
 }
 
 .curr-sign {
   font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--color-primary, #0ea5e9);
+  font-weight: 600;
+  color: var(--color-primary);
 }
 
 .amount-val {
-  font-size: 1.4rem;
-  font-weight: 700;
+  font-size: 1.375rem;
+  font-weight: 600;
   border: none;
   outline: none;
   width: 100%;
-  color: var(--text-color, #1e293b);
+  color: var(--color-on-surface);
   background: transparent;
 }
 
 .input-with-icon {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  background: var(--bg-surface, #ffffff);
-  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.1));
-  border-radius: 12px;
-  padding: 0.5rem 0.75rem;
+  gap: var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
 }
 
 .input-icon {
   width: 18px;
   height: 18px;
-  color: var(--text-muted, #94a3b8);
+  color: var(--color-muted);
 }
 
 .field-input.text-val {
   border: none;
   outline: none;
   width: 100%;
-  font-size: 0.95rem;
-  color: var(--text-color, #1e293b);
+  font-size: var(--text-body);
+  color: var(--color-on-surface);
   background: transparent;
 }
 
 .field-select {
-  background: var(--bg-surface, #ffffff);
-  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.1));
-  border-radius: 12px;
-  padding: 0.6rem 0.75rem;
-  font-size: 0.92rem;
-  color: var(--text-color, #1e293b);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-body);
+  color: var(--color-on-surface);
   outline: none;
 }
 
@@ -739,10 +713,10 @@ function applyToTransaction() {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  font-weight: 600;
-  padding: 0.85rem;
-  border-radius: 14px;
+  gap: var(--space-2);
+  font-weight: 500;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
 }
 
 .btn-icon {
@@ -756,31 +730,31 @@ function applyToTransaction() {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 2rem 0;
+  padding: var(--space-8) 0;
 }
 
 .error-bubble {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-error) 12%, transparent);
+  color: var(--color-error);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-4);
 }
 
 .error-icon {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
 }
 
 .error-title {
-  font-size: 0.95rem;
-  color: var(--text-color, #1e293b);
+  font-size: var(--text-body);
+  color: var(--color-on-surface);
   max-width: 260px;
-  margin: 0 0 1.25rem;
+  margin: 0 0 var(--space-5);
   line-height: 1.4;
 }
 </style>

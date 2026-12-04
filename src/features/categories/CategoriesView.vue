@@ -8,6 +8,7 @@ import EmptyState from '@/components/ui/EmptyState.vue'
 import IconByName from '@/components/ui/IconByName.vue'
 import MoneyText from '@/components/ui/MoneyText.vue'
 import { tickFeedback, warningFeedback } from '@/services/native/haptics'
+import { isCategoryInUse } from '@/services/splits'
 import { spendByCategory } from '@/services/stats'
 import { useBudgetsStore } from '@/stores/budgets'
 import { useCategoriesStore } from '@/stores/categories'
@@ -88,9 +89,7 @@ const pendingDelete = ref<Category | null>(null)
 const blockedCategory = ref<Category | null>(null)
 
 function askDeleteCategory(cat: Category) {
-  const used =
-    transactionsStore.transactions.some((tx) => tx.categoryId === cat.id) ||
-    recurringStore.items.some((r) => r.categoryId === cat.id)
+  const used = isCategoryInUse(cat.id, transactionsStore.transactions, recurringStore.items)
   if (used) {
     blockedCategory.value = cat
     void warningFeedback()
@@ -180,13 +179,12 @@ async function confirmDeleteCategory() {
       <div
         v-for="cat in filteredCategories"
         :key="cat.id"
-        class="cat-card surface-glass"
+        class="cat-card"
         :style="{ '--cat-color': cat.color }"
-        @click="openCategoryActivity(cat)"
       >
-        <div class="cat-left">
-          <div class="icon-badge" :style="{ backgroundColor: cat.color }">
-            <IconByName :name="cat.icon" :size="20" />
+        <button type="button" class="cat-left" @click="openCategoryActivity(cat)">
+          <div class="icon-badge">
+            <IconByName :name="cat.icon" :size="18" />
           </div>
           <div class="cat-info">
             <span class="cat-name">{{ cat.name }}</span>
@@ -223,14 +221,14 @@ async function confirmDeleteCategory() {
               <MoneyText class="card-spend-amount" :amount="monthSpend.get(cat.id)!.amount" />
             </div>
           </div>
-        </div>
+        </button>
 
-        <div class="cat-actions" @click.stop>
+        <div class="cat-actions">
           <button
             type="button"
             class="action-icon edit-icon"
             :title="t('common.edit')"
-            @click.stop.prevent="openEditCategory(cat)"
+            @click="openEditCategory(cat)"
           >
             <Edit2 :size="16" />
           </button>
@@ -238,7 +236,7 @@ async function confirmDeleteCategory() {
             type="button"
             class="action-icon delete-icon"
             :title="t('common.delete')"
-            @click.stop.prevent="askDeleteCategory(cat)"
+            @click="askDeleteCategory(cat)"
           >
             <Trash2 :size="16" />
           </button>
@@ -332,11 +330,12 @@ h1 {
   gap: var(--space-2);
   min-height: var(--touch-min);
   padding: 0 var(--space-4);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   background: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
   color: var(--color-on-surface);
   font-size: var(--text-label);
-  font-weight: 600;
+  font-weight: 500;
   transition: background var(--duration-fast) var(--ease-standard),
               transform var(--duration-fast) var(--ease-standard);
 }
@@ -346,7 +345,7 @@ h1 {
 }
 
 .chip:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 .seg {
@@ -355,36 +354,36 @@ h1 {
   gap: var(--space-1);
   padding: var(--space-1);
   background: var(--color-surface-container);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
 }
 
 .seg button {
   min-height: 36px;
-  border-radius: var(--radius-full);
-  font-weight: 600;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
   font-size: var(--text-caption);
   color: var(--color-muted);
   background: transparent;
   border: none;
   cursor: pointer;
   white-space: nowrap;
-  padding: 0 8px;
+  padding: 0 var(--space-2);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background var(--duration-normal) var(--ease-emphasized),
-              color var(--duration-normal) var(--ease-emphasized),
-              box-shadow var(--duration-normal) var(--ease-emphasized),
+  transition: background var(--duration-fast) var(--ease-standard),
+              color var(--duration-fast) var(--ease-standard),
               transform var(--duration-fast) var(--ease-standard);
 }
 
 .seg button:active {
-  transform: scale(0.95);
+  transform: scale(0.98);
 }
 
 .seg button.active {
   background: var(--color-surface);
   color: var(--color-on-surface);
+  border: 1px solid var(--color-outline-variant);
   box-shadow: var(--shadow-sm);
 }
 
@@ -395,7 +394,7 @@ h1 {
   padding: var(--space-2) var(--space-3);
   background: var(--color-surface);
   border: 1px solid var(--color-outline-variant);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   color: var(--color-muted);
 }
 
@@ -406,11 +405,6 @@ h1 {
   font-size: var(--text-body);
   color: var(--color-on-surface);
   outline: none;
-}
-
-.search-box {
-  animation: fadeSlideUp var(--duration-entrance) var(--ease-emphasized) both;
-  animation-delay: 80ms;
 }
 
 .cat-grid {
@@ -425,36 +419,19 @@ h1 {
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  /* Tinted glass: translucent so surface-glass's blur shows through, category
-     color still reads via the tint and the accent border below. */
-  background: color-mix(in srgb, var(--cat-color) 10%, transparent);
-  border: 1.5px solid color-mix(in srgb, var(--cat-color) 18%, transparent);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
   border-radius: var(--radius-lg);
-  cursor: pointer;
-  transition: transform var(--duration-fast) var(--ease-spring-snappy),
-              background var(--duration-fast) var(--ease-standard),
-              border-color var(--duration-fast) var(--ease-standard),
-              box-shadow var(--duration-fast) var(--ease-standard);
-  animation: scaleSpring var(--duration-entrance) var(--ease-emphasized) both;
+  box-shadow: var(--shadow-sm);
+  transition: background var(--duration-fast) var(--ease-standard),
+              border-color var(--duration-fast) var(--ease-standard);
 }
-
-.cat-card:nth-child(2) { animation-delay: 30ms; }
-.cat-card:nth-child(3) { animation-delay: 60ms; }
-.cat-card:nth-child(4) { animation-delay: 90ms; }
-.cat-card:nth-child(5) { animation-delay: 120ms; }
-.cat-card:nth-child(n+6) { animation-delay: 150ms; }
 
 @media (hover: hover) and (pointer: fine) {
   .cat-card:hover {
-    transform: translateY(-2px);
-    background: color-mix(in srgb, var(--cat-color) 16%, var(--color-surface-container-high));
-    border-color: color-mix(in srgb, var(--cat-color) 45%, transparent);
-    box-shadow: 0 6px 16px color-mix(in srgb, var(--cat-color) 20%, transparent);
+    background: var(--color-surface-container);
+    border-color: var(--color-outline);
   }
-}
-
-.cat-card:active {
-  transform: scale(0.97) translateY(0);
 }
 
 .cat-left {
@@ -462,29 +439,33 @@ h1 {
   align-items: center;
   gap: var(--space-3);
   min-width: 0;
+  flex: 1;
+  text-align: left;
+  cursor: pointer;
 }
 
 .icon-badge {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
-  border-radius: var(--radius-md);
-  color: #ffffff;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--cat-color) 14%, var(--color-surface-container));
+  color: var(--cat-color);
+  border: 1px solid color-mix(in srgb, var(--cat-color) 22%, transparent);
   display: grid;
   place-items: center;
-  box-shadow: var(--shadow-sm);
 }
 
 .cat-info {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   min-width: 0;
 }
 
 .cat-name {
   font-size: var(--text-body);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-on-surface);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -499,7 +480,7 @@ h1 {
 
 .subcat-badge {
   font-size: 11px;
-  font-weight: 550;
+  font-weight: 500;
   color: var(--color-muted);
 }
 
@@ -507,23 +488,23 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   margin-top: 2px;
 }
 
 .card-subcat-chip {
-  font-size: 10.5px;
-  font-weight: 550;
-  padding: 1px 7px;
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--cat-color) 12%, var(--color-surface-container));
-  border: 1px solid color-mix(in srgb, var(--cat-color) 24%, transparent);
-  color: var(--color-on-surface);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
+  color: var(--color-on-surface-variant);
 }
 
 .card-subcat-more {
-  font-size: 10.5px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 500;
   color: var(--color-muted);
 }
 
@@ -531,7 +512,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin-top: 4px;
+  margin-top: var(--space-1);
 }
 
 .card-spend-bar {
@@ -539,7 +520,7 @@ h1 {
   max-width: 72px;
   height: 4px;
   border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--cat-color) 16%, var(--color-surface-container));
+  background: var(--color-surface-container-high);
   overflow: hidden;
 }
 
@@ -552,18 +533,16 @@ h1 {
 
 .card-spend-amount {
   font-size: 11px;
-  font-weight: 650;
+  font-weight: 500;
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .kind-pill {
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px var(--space-2);
   border-radius: var(--radius-xs);
-  letter-spacing: 0.04em;
   width: fit-content;
 }
 

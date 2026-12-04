@@ -276,7 +276,7 @@ function openP2PSync() {
 }
 
 async function onP2PSynced(count: number) {
-  await settings.load()
+  await settings.load({ preserveUnlock: true })
   emit('notify', t('settings.p2pSyncedNotify', { count: count.toString() }))
 }
 
@@ -285,6 +285,7 @@ async function applyReplace() {
   importing.value = true
   try {
     await replaceFromBackup(pendingBackup.value)
+    await settings.load({ preserveUnlock: true })
     await settings.markBackupNow()
     importSheetOpen.value = false
     pendingBackup.value = null
@@ -331,7 +332,7 @@ async function handleCleanNow() {
     const res = await cleanAndSanitizeData()
     cleanResult.value = res
     dataProfile.value = res.profileAfter
-    await settings.load()
+    await settings.load({ preserveUnlock: true })
     void successFeedback()
     emit('notify', t('dataCleaning.cleanedSuccess', { count: res.fixesApplied.toString() }))
   } catch (err: any) {
@@ -402,7 +403,7 @@ async function executeReset() {
           </div>
           <div class="row-label">
             <span class="title">{{ t('supabase.notConnected', 'Connect Supabase Account') }}</span>
-            <span class="subtitle">{{ t('supabase.notConnectedSub', 'Enable encrypted cross-device sync & automated cloud snapshots') }}</span>
+            <span class="subtitle">{{ t('supabase.notConnectedSub', 'TLS-protected cross-device sync & cloud snapshots') }}</span>
           </div>
         </div>
         <span class="badge-connect">{{ t('supabase.connectBtn', 'Connect') }}</span>

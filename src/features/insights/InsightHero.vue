@@ -52,7 +52,8 @@ defineProps<{
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-5);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-outline-variant);
   box-shadow: var(--shadow-sm);
 }
 
@@ -73,23 +74,21 @@ defineProps<{
 
 .range {
   font-size: var(--text-label);
-  font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-weight: 500;
   opacity: 0.78;
 }
 
 .title {
-  font-size: clamp(1.45rem, 6vw, 1.85rem);
-  font-weight: 650;
+  font-size: clamp(1.375rem, 5.5vw, 1.75rem);
+  font-weight: 500;
 }
 
 .figure {
   font-family: var(--font-display);
-  font-size: clamp(2.6rem, 12vw, 3.4rem);
-  font-weight: 650;
-  letter-spacing: -0.04em;
-  line-height: 1;
+  font-size: clamp(2.25rem, 10vw, 3rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
   margin: var(--space-2) 0 var(--space-1);
 }
 
@@ -104,7 +103,7 @@ defineProps<{
 }
 
 .support {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .metrics {
@@ -113,24 +112,22 @@ defineProps<{
   gap: var(--space-2);
   margin-top: var(--space-4);
   padding: var(--space-3);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, currentColor 8%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, currentColor 6%, transparent);
 }
 
 .metrics span {
   display: block;
   font-size: var(--text-caption);
-  font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-weight: 500;
   opacity: 0.72;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
 }
 
 .metrics strong {
   font-variant-numeric: tabular-nums;
-  font-size: 0.95rem;
-  font-weight: 650;
+  font-size: var(--text-body);
+  font-weight: 500;
 }
 
 .hero--neutral .in {

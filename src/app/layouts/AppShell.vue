@@ -150,7 +150,7 @@ watch(
   width: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--bg-tint), var(--color-background);
+  background: var(--color-background);
 }
 
 .main {
@@ -171,28 +171,24 @@ watch(
 
 .page-enter-active {
   transition:
-    opacity var(--duration-normal) var(--ease-emphasized),
-    transform var(--duration-normal) var(--ease-emphasized),
-    filter var(--duration-normal) var(--ease-emphasized);
+    opacity var(--duration-normal) var(--ease-standard),
+    transform var(--duration-normal) var(--ease-standard);
 }
 
 .page-leave-active {
   transition:
     opacity var(--duration-fast) var(--ease-standard),
-    transform var(--duration-fast) var(--ease-standard),
-    filter var(--duration-fast) var(--ease-standard);
+    transform var(--duration-fast) var(--ease-standard);
 }
 
 .page-enter-from {
   opacity: 0;
-  transform: scale(0.98) translateY(10px);
-  filter: blur(4px);
+  transform: translateY(6px);
 }
 
 .page-leave-to {
   opacity: 0;
-  transform: scale(1.01) translateY(-6px);
-  filter: blur(2px);
+  transform: translateY(-4px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -203,7 +199,6 @@ watch(
   .page-enter-from,
   .page-leave-to {
     transform: none;
-    filter: none;
   }
 }
 
@@ -213,16 +208,16 @@ watch(
   justify-content: center;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-3);
-  background: color-mix(in srgb, var(--color-warning) 18%, var(--color-surface));
-  border-bottom: 1px solid color-mix(in srgb, var(--color-warning) 30%, transparent);
+  background: color-mix(in srgb, var(--color-warning) 14%, var(--color-surface));
+  border-bottom: 1px solid color-mix(in srgb, var(--color-warning) 28%, transparent);
   color: var(--color-warning);
   font-size: var(--text-caption);
-  font-weight: 600;
+  font-weight: 500;
   text-align: center;
 }
 
 .offline-banner-enter-active {
-  transition: opacity var(--duration-normal) var(--ease-standard), transform var(--duration-normal) var(--ease-drawer);
+  transition: opacity var(--duration-normal) var(--ease-standard), transform var(--duration-normal) var(--ease-standard);
 }
 
 .offline-banner-leave-active {

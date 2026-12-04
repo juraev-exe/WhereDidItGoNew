@@ -14,7 +14,6 @@ import {
   RefreshCw,
   Scale,
   Sliders,
-  Sparkles,
   Wallet,
   Trash2,
 } from '@lucide/vue'
@@ -225,7 +224,7 @@ onUnmounted(() => ui.setSettingsSubpage('root'))
         @click="openProStatusSheet"
       >
         <div class="pro-badge-icon pro-badge-icon--active">
-          <Sparkles :size="22" />
+          <Crown :size="20" />
         </div>
         <div class="pro-banner-text">
           <span class="pro-title">{{ t('premium.proActiveTitle', 'WhereDidItGo Pro Active') }}</span>
@@ -402,7 +401,7 @@ onUnmounted(() => ui.setSettingsSubpage('root'))
       <div class="sheet-body pro-status-sheet">
         <div class="pro-status-badge-card">
           <div class="pro-status-icon">
-            <Sparkles :size="28" />
+            <Crown :size="24" />
           </div>
           <div class="pro-status-info">
             <h3 class="pro-status-name">{{ t('premium.proActiveTitle', 'WhereDidItGo Pro Active') }}</h3>
@@ -532,9 +531,9 @@ onUnmounted(() => ui.setSettingsSubpage('root'))
 .hub-header h1 {
   font-size: var(--text-headline);
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 500;
   color: var(--color-on-surface);
-  letter-spacing: -0.022em;
+  letter-spacing: -0.02em;
   margin-bottom: var(--space-1);
 }
 
@@ -545,34 +544,42 @@ onUnmounted(() => ui.setSettingsSubpage('root'))
   gap: var(--space-3);
   padding: var(--space-4);
   border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 16%, var(--color-surface)), color-mix(in srgb, var(--color-tertiary) 18%, var(--color-surface)));
-  border: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-primary) 12%, transparent);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
   text-align: left;
-  transition: transform var(--duration-fast) var(--ease-spring);
+  transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
+}
+
+.pro-banner:hover {
+  background: var(--color-surface-container);
 }
 
 .pro-banner:active {
-  transform: scale(0.98);
+  transform: scale(0.99);
 }
 
 .pro-banner--active {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--color-success, #10b981) 14%, var(--color-surface)), color-mix(in srgb, var(--color-primary) 14%, var(--color-surface)));
-  border-color: color-mix(in srgb, var(--color-success, #10b981) 30%, transparent);
+  background: var(--color-surface);
+  border-color: color-mix(in srgb, var(--color-primary) 28%, transparent);
 }
 
 .pro-badge-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--color-primary), var(--color-tertiary));
-  color: var(--color-on-primary);
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+
+.pro-badge-icon--active {
+  background: color-mix(in srgb, var(--color-income) 14%, var(--color-surface-container));
+  color: var(--color-income);
 }
 
 .pro-banner-text {
@@ -584,7 +591,7 @@ onUnmounted(() => ui.setSettingsSubpage('root'))
 
 .pro-title {
   font-size: var(--text-body);
-  font-weight: 700;
+  font-weight: 500;
   color: var(--color-on-surface);
 }
 
@@ -625,53 +632,33 @@ onUnmounted(() => ui.setSettingsSubpage('root'))
 }
 
 .icon-squircle {
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-md);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  background: var(--color-surface-container);
+  color: var(--color-on-surface-variant);
+  border: 1px solid var(--color-outline-variant);
 }
 
-.icon-blue {
-  background: color-mix(in srgb, var(--color-primary) 15%, transparent);
-  color: var(--color-primary);
-}
-
-.icon-purple {
-  background: color-mix(in srgb, #af52de 15%, transparent);
-  color: #af52de;
-}
-
-.icon-teal {
-  background: color-mix(in srgb, #30b0c7 15%, transparent);
-  color: #30b0c7;
-}
-
-.icon-amber {
-  background: color-mix(in srgb, var(--color-warning) 15%, transparent);
-  color: var(--color-warning);
-}
-
-.icon-indigo {
-  background: color-mix(in srgb, var(--color-tertiary) 15%, transparent);
-  color: var(--color-tertiary);
-}
-
-.icon-emerald {
-  background: color-mix(in srgb, var(--color-success) 15%, transparent);
-  color: var(--color-success);
-}
-
+.icon-blue,
+.icon-purple,
+.icon-teal,
+.icon-amber,
+.icon-indigo,
+.icon-emerald,
 .icon-sky {
-  background: color-mix(in srgb, #0284c7 15%, transparent);
-  color: #0284c7;
+  background: var(--color-surface-container);
+  color: var(--color-on-surface-variant);
 }
 
 .icon-rose {
-  background: color-mix(in srgb, var(--color-expense) 15%, transparent);
+  background: color-mix(in srgb, var(--color-expense) 12%, var(--color-surface-container));
   color: var(--color-expense);
+  border-color: color-mix(in srgb, var(--color-expense) 20%, transparent);
 }
 
 .row-text {
@@ -682,7 +669,7 @@ onUnmounted(() => ui.setSettingsSubpage('root'))
 
 .row-title {
   font-size: var(--text-body);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-on-surface);
 }
 
@@ -700,7 +687,7 @@ onUnmounted(() => ui.setSettingsSubpage('root'))
 .divider {
   height: 1px;
   background: var(--color-outline-variant);
-  margin-left: calc(var(--space-4) + 38px + var(--space-3));
+  margin-left: calc(var(--space-4) + 36px + var(--space-3));
 }
 
 /* About Card */
@@ -719,7 +706,7 @@ onUnmounted(() => ui.setSettingsSubpage('root'))
 .app-name {
   font-family: var(--font-display);
   font-size: var(--text-title);
-  font-weight: 700;
+  font-weight: 500;
   color: var(--color-on-surface);
 }
 
@@ -730,7 +717,7 @@ onUnmounted(() => ui.setSettingsSubpage('root'))
 
 .author-tag {
   font-size: var(--text-label);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-primary);
   margin-top: var(--space-1);
 }
@@ -793,12 +780,12 @@ onUnmounted(() => ui.setSettingsSubpage('root'))
   height: 42px;
   padding: 0 var(--space-3);
   border-radius: var(--radius-sm);
-  border: 1.5px solid var(--color-outline);
+  border: 1px solid var(--color-outline);
   background: var(--color-surface);
   color: var(--color-on-surface);
   font-family: var(--font-mono);
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-size: 1.125rem;
+  font-weight: 500;
   text-align: center;
   font-variant-numeric: tabular-nums;
   outline: none;
@@ -815,14 +802,13 @@ onUnmounted(() => ui.setSettingsSubpage('root'))
 }
 
 .challenge-input:hover {
-  border-color: color-mix(in srgb, var(--color-on-surface) 22%, transparent);
+  border-color: var(--color-outline);
 }
 
 .challenge-input:focus,
 .challenge-input:focus-visible {
-  outline: none !important;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 22%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 18%, transparent);
   background: var(--color-surface);
 }
 
@@ -848,17 +834,17 @@ onUnmounted(() => ui.setSettingsSubpage('root'))
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-4);
-  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
+  background: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
   border-radius: var(--radius-lg);
 }
 
 .pro-status-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-circle);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -873,7 +859,7 @@ onUnmounted(() => ui.setSettingsSubpage('root'))
 
 .pro-status-name {
   font-size: var(--text-title);
-  font-weight: 700;
+  font-weight: 500;
   color: var(--color-on-surface);
   margin: 0;
 }

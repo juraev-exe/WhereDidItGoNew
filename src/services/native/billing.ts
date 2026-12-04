@@ -129,17 +129,14 @@ export function sanitizeBillingError(
 
 export function isProEntitlementActive(entitlements: Record<string, any> | undefined | null): boolean {
   if (!entitlements || typeof entitlements !== 'object') return false
-  if (entitlements[ENTITLEMENT_ID] && entitlements[ENTITLEMENT_ID].isActive !== false) return true
-  if (entitlements['pro'] && entitlements['pro'].isActive !== false) return true
-  if (entitlements['premium'] && entitlements['premium'].isActive !== false) return true
-  return Object.values(entitlements).some((e: any) => Boolean(e) && e?.isActive !== false)
+  if (entitlements[ENTITLEMENT_ID]?.isActive === true) return true
+  if (entitlements['pro']?.isActive === true) return true
+  if (entitlements['premium']?.isActive === true) return true
+  return Object.values(entitlements).some((e: any) => Boolean(e) && e?.isActive === true)
 }
 
 export function isWebEntitlementActive(entitlements: Record<string, any> | undefined | null): boolean {
-  if (!entitlements) return false
-  if (entitlements[ENTITLEMENT_ID]?.isActive) return true
-  if (entitlements['pro']?.isActive || entitlements['premium']?.isActive) return true
-  return Object.values(entitlements).some((e: any) => Boolean(e?.isActive))
+  return isProEntitlementActive(entitlements)
 }
 
 function currentApiKey(): string {
@@ -208,7 +205,9 @@ async function ensureConfigured(): Promise<void> {
           void PremiumManager.setPremium(active)
         })
       } catch (err) {
+        configurePromise = null
         console.error('[RevenueCat] Failed to configure native purchases:', err)
+        throw err
       }
     })()
   } else {
@@ -216,13 +215,15 @@ async function ensureConfigured(): Promise<void> {
     const initialUserId = pendingIdentifiedUserId || getOrCreateAnonWebUserId()
     try {
       webPurchases = WebPurchases.configure(stripeKey, initialUserId)
+      configurePromise = Promise.resolve()
     } catch (err) {
       console.warn('[RevenueCat] Failed to configure web purchases:', err)
       webPurchases = null
+      configurePromise = null
+      throw err
     }
-    configurePromise = Promise.resolve()
   }
-  return configurePromise
+  return configurePromise ?? Promise.resolve()
 }
 
 /** Helper to locate corresponding package by plan identifier */
@@ -308,6 +309,11 @@ export class PremiumManager {
       }
     }
 
+    if (!isNative() && env.PROD && !isConfigured()) {
+      this.cachedState = false
+      return false
+    }
+
     try {
       const { value } = await Preferences.get({ key: PREMIUM_KEY })
       this.cachedState = value === 'true'
@@ -320,7 +326,11 @@ export class PremiumManager {
   /** Set local purchase status cache. */
   static async setPremium(status: boolean): Promise<void> {
     this.cachedState = status
-    await Preferences.set({ key: PREMIUM_KEY, value: status ? 'true' : 'false' })
+    try {
+      await Preferences.set({ key: PREMIUM_KEY, value: status ? 'true' : 'false' })
+    } catch (err) {
+      console.warn('[RevenueCat] Failed to persist local premium cache:', err)
+    }
   }
 
   /** Reset local purchase status cache back to free tier. */

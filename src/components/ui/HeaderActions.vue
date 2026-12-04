@@ -79,13 +79,13 @@ async function toggleTheme() {
 /* Streak Pill Button */
 .streak-btn {
   height: var(--touch-min);
-  padding: 0 10px 0 8px;
+  padding: 0 var(--space-3) 0 var(--space-2);
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   border-radius: var(--radius-full);
   color: var(--color-muted);
-  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  background: var(--color-surface);
   border: 1px solid var(--color-outline-variant);
   text-decoration: none;
   cursor: pointer;
@@ -93,17 +93,20 @@ async function toggleTheme() {
     background var(--duration-fast) var(--ease-standard),
     border-color var(--duration-fast) var(--ease-standard),
     transform var(--duration-fast) var(--ease-standard);
-  animation: fadeSlideUp 0.25s var(--ease-emphasized) both;
+}
+
+.header-actions svg {
+  stroke-width: 1.5;
 }
 
 .streak-flame {
   color: var(--color-muted);
-  transition: transform var(--duration-fast) var(--ease-spring), color var(--duration-fast);
+  transition: color var(--duration-fast) var(--ease-standard);
 }
 
 .streak-count {
-  font-size: 0.8125rem;
-  font-weight: 700;
+  font-size: var(--text-label);
+  font-weight: 500;
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   color: var(--color-muted);
@@ -111,15 +114,12 @@ async function toggleTheme() {
 }
 
 .streak-active {
-  background: color-mix(in srgb, #ff9500 12%, var(--color-surface));
-  border-color: color-mix(in srgb, #ff9500 35%, transparent);
-  box-shadow: 0 2px 8px color-mix(in srgb, #ff9500 15%, transparent);
+  background: color-mix(in srgb, var(--color-warning) 10%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--color-warning) 28%, transparent);
 }
 
 .streak-active .streak-flame {
-  color: #ff9500;
-  fill: #ff9500;
-  animation: flamePulse 2s ease-in-out infinite;
+  color: var(--color-warning);
 }
 
 .streak-active .streak-count {
@@ -127,20 +127,11 @@ async function toggleTheme() {
 }
 
 .streak-btn:hover {
-  background: var(--color-surface-container-high);
+  background: var(--color-surface-container);
 }
 
 .streak-btn:active {
-  transform: scale(0.93);
-}
-
-@keyframes flamePulse {
-  0%, 100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.12);
-  }
+  transform: scale(0.97);
 }
 
 /* Icon Buttons */
@@ -151,39 +142,26 @@ async function toggleTheme() {
   place-items: center;
   border-radius: var(--radius-full);
   color: var(--color-on-surface-variant);
-  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
   transition:
     background var(--duration-fast) var(--ease-standard),
     color var(--duration-fast) var(--ease-standard),
     transform var(--duration-fast) var(--ease-standard);
   text-decoration: none;
-  border: none;
   cursor: pointer;
 }
 
 .icon-btn:hover {
-  background: var(--color-surface-container-high);
+  background: var(--color-surface-container);
   color: var(--color-on-surface);
 }
 
 .icon-btn:active {
-  transform: scale(0.94);
+  transform: scale(0.96);
 }
 
 .icon-spinning {
-  animation: iconSpin 0.3s var(--ease-spring) both;
-}
-
-.header-actions .icon-btn:nth-child(2) {
-  animation: fadeSlideUp 0.25s var(--ease-emphasized) both;
-  animation-delay: 30ms;
-}
-.header-actions .icon-btn:nth-child(3) {
-  animation: fadeSlideUp 0.25s var(--ease-emphasized) both;
-  animation-delay: 60ms;
-}
-.header-actions .icon-btn:nth-child(4) {
-  animation: fadeSlideUp 0.25s var(--ease-emphasized) both;
-  animation-delay: 90ms;
+  transform: scale(0.96);
 }
 </style>

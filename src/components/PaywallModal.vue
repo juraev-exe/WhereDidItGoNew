@@ -2,7 +2,7 @@
 import { computed, ref, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Check, Crown, Info, PlayCircle, RefreshCw, Sparkles, X } from '@lucide/vue'
+import { Check, Crown, Info, PlayCircle, RefreshCw, X } from '@lucide/vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
 import { usePremiumStore } from '@/stores/premium'
@@ -312,7 +312,6 @@ async function onWatchAd() {
           :disabled="premium.loading || !billingAvailable"
           @click="onBuy"
         >
-          <Sparkles v-if="!premium.loading && billingAvailable" :size="20" />
           {{
             premium.loading
               ? t('common.loading')
@@ -395,29 +394,29 @@ async function onWatchAd() {
 }
 
 .crown-badge {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #007aff, #5856d6);
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 20px rgba(0, 122, 255, 0.35);
 }
 
 .crown-icon {
-  color: #ffffff;
+  color: var(--color-primary);
 }
 
 .hero-title {
-  font-size: 1.35rem;
-  font-weight: 700;
+  font-size: 1.25rem;
+  font-weight: 500;
   color: var(--color-on-surface);
   font-family: var(--font-display);
 }
 
 .hero-desc {
-  font-size: 0.88rem;
+  font-size: var(--text-body);
   color: var(--color-muted);
   max-width: 320px;
 }
@@ -433,23 +432,24 @@ async function onWatchAd() {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: var(--space-4) var(--space-4);
+  padding: var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-  border: 1.5px solid var(--color-outline);
+  border: 1px solid var(--color-outline-variant);
   cursor: pointer;
   text-align: left;
-  transition: transform var(--duration-fast) var(--ease-spring-snappy), background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
+  transition: transform var(--duration-fast) var(--ease-standard),
+              background-color var(--duration-fast) var(--ease-standard),
+              border-color var(--duration-fast) var(--ease-standard);
 }
 
 .plan-card:active {
-  transform: scale(0.98);
+  transform: scale(0.985);
 }
 
 .plan-card.active {
   border-color: var(--color-primary);
   background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
-  box-shadow: 0 0 0 1px var(--color-primary), 0 4px 16px color-mix(in srgb, var(--color-primary) 18%, transparent);
 }
 
 .selected-badge {
@@ -460,17 +460,16 @@ async function onWatchAd() {
   height: 22px;
   border-radius: 50%;
   background: var(--color-primary);
-  color: #ffffff;
+  color: var(--color-on-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 6px rgba(0, 122, 255, 0.4);
 }
 
 .plan-info {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
 .plan-header {
@@ -487,25 +486,25 @@ async function onWatchAd() {
 }
 
 .plan-name {
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 500;
   color: var(--color-on-surface);
 }
 
 .plan-price {
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-size: 1.0625rem;
+  font-weight: 600;
   color: var(--color-on-surface);
   font-variant-numeric: tabular-nums;
 }
 
 .discount-pill {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: var(--radius-full);
-  background: #34c759;
-  color: #ffffff;
+  font-size: var(--text-caption);
+  font-weight: 500;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
 }
 
 .plan-sub {
@@ -580,12 +579,8 @@ async function onWatchAd() {
 }
 
 .continue-btn {
-  background: var(--color-primary) !important;
-  color: #ffffff !important;
-  border-radius: var(--radius-full) !important;
-  font-weight: 700 !important;
-  font-size: 1.05rem !important;
-  height: 52px !important;
+  font-weight: 500;
+  height: 48px;
 }
 
 .rewarded-ad-btn {
@@ -595,19 +590,21 @@ async function onWatchAd() {
   gap: var(--space-2);
   width: 100%;
   height: 48px;
-  border-radius: var(--radius-full);
-  background: var(--color-surface-container-high);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container);
   color: var(--color-primary);
   border: 1px solid var(--color-outline-variant);
-  font-weight: 600;
-  font-size: 0.92rem;
+  font-weight: 500;
+  font-size: var(--text-label);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+              border-color var(--duration-fast) var(--ease-standard),
+              transform var(--duration-fast) var(--ease-standard);
 }
 
 .rewarded-ad-btn:hover {
-  background: var(--color-surface-container-highest, var(--color-surface-container));
-  border-color: var(--color-primary);
+  background: var(--color-surface-container-high);
+  border-color: var(--color-outline);
 }
 
 .rewarded-ad-btn:active {

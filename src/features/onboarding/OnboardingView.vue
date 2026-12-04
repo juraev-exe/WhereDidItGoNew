@@ -560,16 +560,15 @@ async function finish() {
 .brand {
   font-family: var(--font-display);
   font-size: var(--text-title);
-  font-weight: 700;
-  color: var(--color-primary);
-  letter-spacing: -0.02em;
+  font-weight: 500;
+  color: var(--color-on-background);
 }
 
 .steps-wrapper {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin-top: 2px;
+  margin-top: var(--space-1);
 }
 
 .steps {
@@ -581,30 +580,27 @@ async function finish() {
 
 .steps span {
   width: 20px;
-  height: 5px;
+  height: 4px;
   border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--color-outline) 25%, transparent);
+  background: var(--color-surface-container-high);
   transition:
-    width var(--duration-normal) var(--ease-spring-snappy),
-    background-color var(--duration-normal) var(--ease-standard),
-    box-shadow var(--duration-normal) var(--ease-standard);
+    width var(--duration-normal) var(--ease-standard),
+    background-color var(--duration-normal) var(--ease-standard);
 }
 
 .steps span.on {
-  background: color-mix(in srgb, var(--color-primary) 60%, var(--color-surface-container-high));
+  background: color-mix(in srgb, var(--color-primary) 55%, var(--color-surface-container-high));
 }
 
 .steps span.active {
-  width: 38px;
+  width: 36px;
   background: var(--color-primary);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--color-primary) 45%, transparent);
 }
 
 .step-label {
   font-size: var(--text-caption);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-muted);
-  letter-spacing: 0.02em;
 }
 
 h1 {
@@ -760,34 +756,34 @@ h1 {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-1);
-  padding: 4px;
+  padding: var(--space-1);
   background: var(--color-surface-container);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
 }
 
 .seg-btn {
-  min-height: 38px;
-  border-radius: var(--radius-full);
+  min-height: 36px;
+  border-radius: var(--radius-sm);
   font-size: var(--text-label);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-muted);
   border: none;
   background: transparent;
   cursor: pointer;
-  transition: background var(--duration-normal) var(--ease-emphasized),
-              color var(--duration-normal) var(--ease-emphasized),
-              box-shadow var(--duration-normal) var(--ease-emphasized),
-              transform var(--duration-fast) var(--ease-spring-snappy);
+  transition: background var(--duration-fast) var(--ease-standard),
+              color var(--duration-fast) var(--ease-standard),
+              transform var(--duration-fast) var(--ease-standard);
 }
 
 .seg-btn:active {
-  transform: scale(0.95);
+  transform: scale(0.98);
 }
 
 .seg-btn--on {
   background: var(--color-surface);
   color: var(--color-on-surface);
-  box-shadow: var(--shadow-sm), 0 2px 8px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--color-outline-variant);
+  box-shadow: var(--shadow-sm);
 }
 
 .tab-options {

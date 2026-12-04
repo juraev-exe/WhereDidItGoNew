@@ -256,19 +256,18 @@ watch(() => props.heatmap.start, scrollToEnd)
 
 <style scoped>
 .github-card {
-  padding: 16px 18px 14px;
+  padding: var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-  border: 1px solid var(--color-outline);
+  border: 1px solid var(--color-outline-variant);
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
   overflow: hidden;
-  animation: fadeSlideUp var(--duration-entrance) var(--ease-emphasized) both;
 }
 
 /* Header */
@@ -283,35 +282,35 @@ watch(() => props.heatmap.start, scrollToEnd)
 .header-main {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
 .title {
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: var(--text-title);
+  font-weight: 500;
   color: var(--color-on-surface);
   font-family: var(--font-display);
-  letter-spacing: -0.018em;
+  letter-spacing: -0.015em;
 }
 
 .subtitle {
-  font-size: 0.8rem;
-  font-weight: 500;
+  font-size: var(--text-caption);
+  font-weight: 400;
   color: var(--color-muted);
 }
 
 .streak-chips {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
-  border-radius: var(--radius-full);
+  gap: var(--space-1);
+  padding: 4px var(--space-2);
+  border-radius: var(--radius-xs);
   background: var(--color-surface-container);
   border: 1px solid var(--color-outline-variant);
   font-size: 11px;
@@ -420,15 +419,14 @@ watch(() => props.heatmap.start, scrollToEnd)
   padding: 0;
   margin: 0;
   min-height: 0;
-  transition: transform 0.12s var(--ease-spring), box-shadow 0.12s var(--ease-standard);
+  transition: transform var(--duration-fast) var(--ease-standard), outline var(--duration-fast) var(--ease-standard);
   cursor: pointer;
   box-sizing: border-box;
 }
 
 .square:hover:not(.future) {
-  transform: scale(1.35);
+  transform: scale(1.12);
   z-index: 5;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
 .square:focus-visible {

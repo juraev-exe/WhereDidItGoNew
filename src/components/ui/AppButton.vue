@@ -51,42 +51,31 @@ defineEmits<{ click: [MouseEvent] }>()
   justify-content: center;
   gap: var(--space-2);
   min-height: var(--touch-min);
-  border-radius: var(--radius-full);
-  font-weight: 600;
-  letter-spacing: var(--tracking-label, 0.005em);
+  border-radius: var(--radius-md);
+  font-weight: 500;
+  letter-spacing: var(--tracking-label, 0em);
   cursor: pointer;
   border: none;
   user-select: none;
   transition:
-    transform 140ms var(--ease-spring-snappy),
+    transform var(--duration-fast) var(--ease-standard),
     background var(--duration-fast) var(--ease-standard),
-    box-shadow var(--duration-fast) var(--ease-standard),
+    filter var(--duration-fast) var(--ease-standard),
     opacity var(--duration-fast) var(--ease-standard);
-  will-change: transform;
   -webkit-tap-highlight-color: transparent;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .btn:hover:not(:disabled) {
-    transform: translateY(-1px);
-  }
-
-  .btn--filled:hover:not(:disabled)::after {
-    opacity: 1;
-    animation: shimmer 1.2s ease-in-out;
-  }
-
   .btn--filled:hover:not(:disabled) {
-    box-shadow: 0 6px 20px color-mix(in srgb, var(--color-primary) 40%, transparent);
+    filter: brightness(0.94);
   }
 
   .btn--tonal:hover:not(:disabled) {
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 22%, transparent);
+    filter: brightness(0.96);
   }
 
   .btn--outline:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-    box-shadow: inset 0 0 0 1.5px var(--color-primary), 0 2px 8px color-mix(in srgb, var(--color-primary) 16%, transparent);
+    background: var(--color-surface-container);
   }
 
   .btn--ghost:hover:not(:disabled) {
@@ -94,13 +83,12 @@ defineEmits<{ click: [MouseEvent] }>()
   }
 
   .btn--danger:hover:not(:disabled) {
-    box-shadow: 0 4px 16px color-mix(in srgb, var(--color-error) 40%, transparent);
+    filter: brightness(0.94);
   }
 }
 
 .btn:active:not(:disabled) {
-  transform: scale(0.96) translateY(0);
-  transition-duration: 60ms; /* Instant compression on touch-down */
+  transform: scale(0.98);
 }
 
 .btn:disabled {
@@ -147,25 +135,6 @@ defineEmits<{ click: [MouseEvent] }>()
 .btn--filled {
   background: var(--color-primary);
   color: var(--color-on-primary);
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 28%, transparent);
-}
-
-.btn--filled::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 35%,
-    color-mix(in srgb, #fff 24%, transparent) 50%,
-    transparent 65%
-  );
-  background-size: 200% 100%;
-  opacity: 0;
-  transition: opacity var(--duration-fast);
-  pointer-events: none;
 }
 
 .btn--tonal {
@@ -175,8 +144,8 @@ defineEmits<{ click: [MouseEvent] }>()
 
 .btn--outline {
   background: transparent;
-  color: var(--color-primary);
-  box-shadow: inset 0 0 0 1.5px var(--color-outline-variant);
+  color: var(--color-on-surface);
+  box-shadow: inset 0 0 0 1px var(--color-outline);
 }
 
 .btn--ghost {
@@ -187,6 +156,5 @@ defineEmits<{ click: [MouseEvent] }>()
 .btn--danger {
   background: var(--color-error);
   color: var(--color-on-error);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-error) 28%, transparent);
 }
 </style>

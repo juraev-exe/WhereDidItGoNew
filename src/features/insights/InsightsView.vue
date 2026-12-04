@@ -10,7 +10,6 @@ import {
   Loader2,
   PieChart,
   PiggyBank,
-  Sparkles,
   TriangleAlert,
   TrendingDown,
   TrendingUp,
@@ -408,7 +407,7 @@ function iconFor(kind: InsightCard['kind']): Component {
     case 'largest':
       return ArrowUpRight
     default:
-      return Sparkles
+      return PieChart
   }
 }
 
@@ -471,17 +470,17 @@ function onStory(story: StoryView) {
       @action="ui.openAdd()"
     >
       <template #icon>
-        <Sparkles :size="28" />
+        <PieChart :size="26" />
       </template>
     </EmptyState>
 
     <template v-else>
       <template v-if="hasActivity">
-        <!-- WhereDidItGo Wrapped Banner -->
-        <section class="wrapped-launch-banner surface-glass" @click="openWrappedModal">
+        <!-- Monthly Summary Banner -->
+        <button type="button" class="wrapped-launch-banner" @click="openWrappedModal">
           <div class="wrapped-launch-left">
             <div class="wrapped-icon-sparkle">
-              <Sparkles :size="20" class="text-amber-300" />
+              <CalendarDays :size="18" />
             </div>
             <div>
               <h3>{{ t('insights.wrappedBannerTitle', { month: currentMonthLabel }) }}</h3>
@@ -492,7 +491,7 @@ function onStory(story: StoryView) {
             <span>{{ t('insights.wrappedWatchBtn') }}</span>
             <ArrowUpRight :size="16" />
           </div>
-        </section>
+        </button>
 
         <InsightHero
           :tone="heroTone"
@@ -584,7 +583,7 @@ function onStory(story: StoryView) {
         @action="ui.openAdd()"
       >
         <template #icon>
-          <Sparkles :size="28" />
+          <PieChart :size="26" />
         </template>
       </EmptyState>
 
@@ -616,16 +615,16 @@ function onStory(story: StoryView) {
 
 h1 {
   font-size: var(--text-headline);
-  margin-bottom: var(--space-3);
+  margin: 0;
 }
 
 .seg-scroll {
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  padding: 4px;
+  padding: var(--space-1);
   background: var(--color-surface-container);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -639,18 +638,17 @@ h1 {
   flex-shrink: 0;
   min-height: 36px;
   padding: 0 var(--space-3);
-  border-radius: var(--radius-full);
-  font-weight: 600;
-  font-size: 0.8125rem;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  font-size: var(--text-label);
   color: var(--color-muted);
   white-space: nowrap;
   border: none;
   background: transparent;
   cursor: pointer;
-  transition: background var(--duration-normal) var(--ease-emphasized),
-              color var(--duration-normal) var(--ease-emphasized),
-              box-shadow var(--duration-normal) var(--ease-emphasized),
-              transform var(--duration-fast) var(--ease-spring-snappy);
+  transition: background var(--duration-fast) var(--ease-standard),
+              color var(--duration-fast) var(--ease-standard),
+              transform var(--duration-fast) var(--ease-standard);
 }
 
 .seg-scroll button:active {
@@ -761,7 +759,6 @@ button.story:focus-visible {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  animation: fadeSlideUp var(--duration-entrance) var(--ease-emphasized) both;
 }
 
 .story {
@@ -774,7 +771,7 @@ button.story:focus-visible {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg);
   text-align: left;
-  transition: transform var(--duration-fast) var(--ease-spring), box-shadow var(--duration-fast) var(--ease-standard), background var(--duration-fast);
+  transition: background var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
 }
 
 button.story {
@@ -782,28 +779,21 @@ button.story {
 }
 
 button.story:hover {
-  transform: translateY(-1px);
   background: var(--color-surface-container);
-  box-shadow: var(--shadow-sm);
 }
 
 button.story:active {
-  transform: scale(0.98) translateY(0);
+  transform: scale(0.99);
 }
 
 .story-icon {
   width: 36px;
   height: 36px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   display: grid;
   place-items: center;
   background: var(--color-surface-container);
   color: var(--color-on-surface-variant);
-  transition: transform var(--duration-fast) var(--ease-spring);
-}
-
-button.story:hover .story-icon {
-  transform: scale(1.08);
 }
 
 .story--good .story-icon {
@@ -821,13 +811,13 @@ button.story:hover .story-icon {
 }
 
 .story-copy p {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .story-sub {
   margin-top: 2px;
   font-size: var(--text-label);
-  font-weight: 450;
+  font-weight: 400;
   color: var(--color-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -836,7 +826,7 @@ button.story:hover .story-icon {
 
 .story-amt {
   font-variant-numeric: tabular-nums;
-  font-weight: 650;
+  font-weight: 500;
   color: var(--color-muted);
 }
 
@@ -844,36 +834,38 @@ button.story:hover .story-icon {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.95rem 1.15rem;
-  border-radius: var(--radius-xl);
+  width: 100%;
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
   margin-bottom: var(--space-2);
-  background: linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(168, 85, 247, 0.15));
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 4px 20px rgba(6, 182, 212, 0.12);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
-  transition: transform var(--duration-fast), box-shadow var(--duration-fast);
+  transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
 }
 
 .wrapped-launch-banner:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(6, 182, 212, 0.22);
+  background: var(--color-surface-container);
 }
 
 .wrapped-launch-banner:active {
-  transform: scale(0.98);
+  transform: scale(0.99);
 }
 
 .wrapped-launch-left {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .wrapped-icon-sparkle {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(236, 72, 153, 0.3));
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -881,28 +873,29 @@ button.story:hover .story-icon {
 }
 
 .wrapped-launch-left h3 {
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: var(--text-body);
+  font-weight: 500;
   color: var(--color-on-surface);
   margin: 0;
 }
 
 .wrapped-launch-left p {
-  font-size: 0.76rem;
+  font-size: var(--text-caption);
   color: var(--color-muted);
-  margin: 0.15rem 0 0;
+  margin: var(--space-1) 0 0;
 }
 
 .wrapped-launch-btn {
   display: flex;
   align-items: center;
-  gap: 4px;
-  background: rgba(255, 255, 255, 0.12);
+  gap: var(--space-1);
+  background: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
   color: var(--color-on-surface);
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-size: 0.78rem;
-  font-weight: 700;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-caption);
+  font-weight: 500;
   flex-shrink: 0;
 }
 </style>

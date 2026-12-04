@@ -343,9 +343,9 @@ async function confirmContribute() {
 }
 
 .icon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
   display: grid;
   place-items: center;
 }
@@ -353,7 +353,7 @@ async function confirmContribute() {
 .meta {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   min-width: 0;
 }
 
@@ -364,7 +364,7 @@ async function confirmContribute() {
 
 .remain {
   font-size: var(--text-label);
-  font-weight: 650;
+  font-weight: 500;
   color: var(--color-muted);
   text-align: right;
   max-width: 7.5rem;
@@ -382,7 +382,7 @@ async function confirmContribute() {
   min-height: 40px;
   padding: 0 var(--space-4) var(--space-3);
   font-size: var(--text-label);
-  font-weight: 650;
+  font-weight: 500;
   color: var(--color-primary);
 }
 

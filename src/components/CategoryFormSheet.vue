@@ -10,6 +10,7 @@ import { CATEGORY_COLORS } from '@/lib/categoryColors'
 import { CATEGORY_ICONS } from '@/lib/categoryIcons'
 import { createId } from '@/lib/id'
 import { confirmFeedback, errorFeedback, successFeedback, tickFeedback, warningFeedback } from '@/services/native/haptics'
+import { isCategoryInUse } from '@/services/splits'
 import { useCategoriesStore } from '@/stores/categories'
 import { useTransactionsStore } from '@/stores/transactions'
 import { useBudgetsStore } from '@/stores/budgets'
@@ -237,9 +238,7 @@ const blockedOpen = ref(false)
 function askRemove() {
   if (!props.category) return
   const id = props.category.id
-  const used =
-    transactions.transactions.some((tx) => tx.categoryId === id) ||
-    recurring.items.some((r) => r.categoryId === id)
+  const used = isCategoryInUse(id, transactions.transactions, recurring.items)
   if (used) {
     blockedOpen.value = true
     void warningFeedback()
@@ -467,29 +466,28 @@ async function remove() {
   gap: var(--space-1);
   padding: var(--space-1);
   background: var(--color-surface-container);
-  border-radius: var(--radius-full);
-  animation: fadeSlideUp var(--duration-entrance) var(--ease-emphasized) both;
+  border-radius: var(--radius-md);
 }
 
 .type-btn {
-  min-height: 38px;
-  border-radius: var(--radius-full);
-  font-weight: 600;
+  min-height: 36px;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
   font-size: var(--text-label);
   color: var(--color-muted);
-  transition: background var(--duration-normal) var(--ease-emphasized),
-              color var(--duration-normal) var(--ease-emphasized),
-              box-shadow var(--duration-normal) var(--ease-emphasized),
+  transition: background var(--duration-fast) var(--ease-standard),
+              color var(--duration-fast) var(--ease-standard),
               transform var(--duration-fast) var(--ease-standard);
 }
 
 .type-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.98);
 }
 
 .type-btn--active {
   background: var(--color-surface);
   color: var(--color-on-surface);
+  border: 1px solid var(--color-outline-variant);
   box-shadow: var(--shadow-sm);
 }
 
@@ -642,12 +640,12 @@ async function remove() {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 4px 10px;
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--subcat-color, var(--color-primary)) 12%, var(--color-surface-container));
-  border: 1px solid color-mix(in srgb, var(--subcat-color, var(--color-primary)) 28%, transparent);
+  background: color-mix(in srgb, var(--subcat-color, var(--color-primary)) 10%, var(--color-surface-container));
+  border: 1px solid var(--color-outline-variant);
   font-size: var(--text-caption);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-on-surface);
 }
 
@@ -664,7 +662,7 @@ async function remove() {
 }
 
 .subcat-del-btn:hover {
-  color: #ef4444;
+  color: var(--color-error);
 }
 
 /* Color Swatches Grid */
@@ -676,51 +674,48 @@ async function remove() {
 }
 
 .swatch-item {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  border: none;
+  border: 1px solid rgba(0, 0, 0, 0.08);
   cursor: pointer;
-  transition: transform var(--duration-fast) var(--ease-spring-snappy), box-shadow var(--duration-fast);
+  transition: transform var(--duration-fast) var(--ease-standard);
 }
 
 .swatch-item:hover {
-  transform: scale(1.18);
+  transform: scale(1.06);
 }
 
 .swatch-item:active {
-  transform: scale(0.95);
+  transform: scale(0.96);
 }
 
 .swatch-item--active {
-  transform: scale(1.18);
-  box-shadow: 0 0 0 2.5px var(--color-surface), 0 0 0 5px var(--color-primary), 0 4px 12px rgba(0,0,0,0.25);
+  transform: scale(1.06);
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-primary);
 }
 
 .swatch-check {
   color: #ffffff;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
-  animation: popSpring 0.28s var(--ease-spring) both;
 }
 
 .custom-color-swatch {
   position: relative;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   border: 1.5px dashed var(--color-outline);
   display: grid;
   place-items: center;
   cursor: pointer;
   background: var(--color-surface-container);
-  transition: border-color var(--duration-fast), transform var(--duration-fast) var(--ease-spring);
+  transition: border-color var(--duration-fast);
 }
 
 .custom-color-swatch:hover {
   border-color: var(--color-primary);
-  transform: scale(1.1);
 }
 
 .native-color-input {
@@ -734,7 +729,7 @@ async function remove() {
 
 .custom-color-plus {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--color-muted);
   pointer-events: none;
 }
@@ -744,8 +739,8 @@ async function remove() {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 4px var(--space-3);
-  border-radius: var(--radius-full);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
   background: var(--color-surface-container);
   border: 1px solid var(--color-outline-variant);
   color: var(--color-muted);
@@ -768,7 +763,7 @@ async function remove() {
   padding: var(--space-3);
   max-height: 270px;
   overflow-y: auto;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--color-surface-container);
   border: 1px solid var(--color-outline-variant);
 }
@@ -778,31 +773,30 @@ async function remove() {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 10px 4px 8px;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-1);
   min-height: 64px;
-  border-radius: var(--radius-lg);
-  border: 1.5px solid transparent;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
   color: var(--color-on-surface-variant);
   background: var(--color-surface);
   cursor: pointer;
-  transition: transform var(--duration-fast) var(--ease-spring-snappy),
+  transition: transform var(--duration-fast) var(--ease-standard),
               background var(--duration-fast) var(--ease-standard),
-              border-color var(--duration-fast) var(--ease-standard),
-              box-shadow var(--duration-fast) var(--ease-standard);
+              border-color var(--duration-fast) var(--ease-standard);
   user-select: none;
 }
 
 .tile-icon {
   flex-shrink: 0;
   color: var(--color-on-surface-variant);
-  transition: transform var(--duration-fast), color var(--duration-fast);
+  transition: color var(--duration-fast);
 }
 
 .tile-label {
-  font-size: 10.5px;
-  font-weight: 550;
-  line-height: 1.1;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.15;
   text-align: center;
   width: 100%;
   overflow: hidden;
@@ -815,14 +809,11 @@ async function remove() {
 @media (hover: hover) and (pointer: fine) {
   .icon-tile:hover {
     background: var(--color-surface-container-high);
-    border-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 12%, transparent);
+    border-color: var(--color-outline);
   }
 
   .icon-tile:hover .tile-icon {
     color: var(--color-primary);
-    transform: scale(1.12);
   }
 
   .icon-tile:hover .tile-label {
@@ -831,24 +822,21 @@ async function remove() {
 }
 
 .icon-tile:active {
-  transform: scale(0.95);
+  transform: scale(0.98);
 }
 
 .icon-tile--active {
-  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 25%, transparent), 0 4px 14px color-mix(in srgb, var(--color-primary) 20%, transparent);
-  transform: scale(1.04);
 }
 
 .icon-tile--active .tile-icon {
   color: var(--color-primary);
-  animation: tabPop 0.3s var(--ease-spring) both;
 }
 
 .icon-tile--active .tile-label {
   color: var(--color-primary);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .form-footer {
@@ -863,30 +851,19 @@ async function remove() {
 .btn-delete-animated {
   color: var(--color-on-surface-variant);
   transition:
-    color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-    background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-    transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.btn-delete-animated .delete-icon {
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
 }
 
 .btn-delete-animated:hover:not(:disabled) {
-  color: #ef4444;
-  background-color: rgba(239, 68, 68, 0.1);
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
-}
-
-.btn-delete-animated:hover:not(:disabled) .delete-icon {
-  transform: scale(1.18) rotate(-8deg);
+  color: var(--color-error);
+  background-color: color-mix(in srgb, var(--color-error) 10%, transparent);
 }
 
 .btn-delete-animated:active:not(:disabled) {
-  transform: scale(0.96);
-  background-color: rgba(239, 68, 68, 0.18);
-  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.2);
+  transform: scale(0.98);
+  background-color: color-mix(in srgb, var(--color-error) 16%, transparent);
 }
 
 .error-msg {

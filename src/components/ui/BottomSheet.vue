@@ -344,8 +344,8 @@ onUnmounted(() => {
 }
 
 .sheet-handle {
-  width: 38px;
-  height: 4.5px;
+  width: 36px;
+  height: 4px;
   border-radius: var(--radius-full);
   background: var(--color-outline-variant);
   pointer-events: none;
@@ -353,7 +353,7 @@ onUnmounted(() => {
 }
 
 .sheet-handle-hit:active .sheet-handle {
-  transform: scaleX(1.12);
+  transform: scaleX(1.1);
   background: var(--color-secondary);
 }
 
@@ -367,7 +367,8 @@ onUnmounted(() => {
 }
 
 .sheet-title {
-  font-size: 1.125rem;
+  font-size: var(--text-title);
+  font-weight: 500;
 }
 
 .sheet-close {
@@ -401,7 +402,7 @@ onUnmounted(() => {
 
 .sheet-enter-active .sheet-panel,
 .sheet-leave-active .sheet-panel {
-  transition: transform var(--duration-slow) var(--ease-emphasized),
+  transition: transform var(--duration-normal) var(--ease-standard),
               opacity var(--duration-normal) var(--ease-standard);
 }
 
@@ -411,7 +412,7 @@ onUnmounted(() => {
 }
 
 .sheet-enter-from .sheet-panel {
-  transform: translateY(100%) scale(0.97);
+  transform: translateY(100%);
   opacity: 0;
 }
 

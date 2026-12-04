@@ -47,6 +47,8 @@ export interface WidgetSyncData {
   budgetStatus?: 'on_track' | 'at_risk' | 'over'
   /** Days left in current billing cycle / month. Optional. */
   budgetDaysLeft?: number
+  /** When true (PIN lock or privacy mode active), monetary figures are masked. */
+  masked?: boolean
 }
 
 export interface WidgetBalanceData {
@@ -56,11 +58,47 @@ export interface WidgetBalanceData {
   monthIncome: number
   /** Currency symbol to prefix the formatted amounts with, e.g. "$". */
   currencySymbol: string
+  masked?: boolean
 }
+
+const MASKED_AMOUNT = '••••'
 
 function formatAmount(minorUnits: number): string {
   const value = Number.isFinite(minorUnits) ? Math.round(minorUnits) / 100 : 0
   return value.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })
+}
+
+/** Pure serializer for Android SharedPreferences widget entries. */
+export function buildWidgetStorageEntries(data: WidgetSyncData): Record<string, string> {
+  const masked = Boolean(data.masked)
+  const entries: Record<string, string> = {
+    [KEY_TOTAL_BALANCE]: masked ? MASKED_AMOUNT : formatAmount(data.totalBalance),
+    [KEY_MONTH_SPEND]: masked ? MASKED_AMOUNT : formatAmount(data.monthSpend),
+    [KEY_MONTH_INCOME]: masked ? MASKED_AMOUNT : formatAmount(data.monthIncome),
+    [KEY_CURRENCY_SYMBOL]: masked ? '' : data.currencySymbol,
+    [KEY_STREAK_CURRENT]: String(Math.max(0, data.streakCount)),
+    [KEY_STREAK_ACTIVE_TODAY]: String(Boolean(data.streakActiveToday)),
+  }
+
+  if (data.budgetSpent !== undefined) {
+    entries[KEY_BUDGET_SPENT] = masked ? MASKED_AMOUNT : formatAmount(data.budgetSpent)
+  }
+  if (data.budgetLimit !== undefined) {
+    entries[KEY_BUDGET_LIMIT] = masked ? MASKED_AMOUNT : formatAmount(data.budgetLimit)
+  }
+  if (data.budgetPercent !== undefined) {
+    entries[KEY_BUDGET_PERCENT] = masked ? '0' : String(Math.round(data.budgetPercent))
+  }
+  if (data.budgetStatus !== undefined) {
+    entries[KEY_BUDGET_STATUS] = masked ? 'on_track' : data.budgetStatus
+  }
+  if (data.budgetRemaining !== undefined) {
+    entries[KEY_BUDGET_REMAINING] = masked ? MASKED_AMOUNT : formatAmount(data.budgetRemaining)
+  }
+  if (data.budgetDaysLeft !== undefined) {
+    entries[KEY_BUDGET_DAYS_LEFT] = String(data.budgetDaysLeft)
+  }
+  return entries
 }
 
 /**
@@ -69,47 +107,10 @@ function formatAmount(minorUnits: number): string {
 export async function updateAppWidgets(data: WidgetSyncData): Promise<void> {
   if (!isNative()) return
   try {
-    const promises: Promise<unknown>[] = [
-      Preferences.set({ key: KEY_TOTAL_BALANCE, value: formatAmount(data.totalBalance) }),
-      Preferences.set({ key: KEY_MONTH_SPEND, value: formatAmount(data.monthSpend) }),
-      Preferences.set({ key: KEY_MONTH_INCOME, value: formatAmount(data.monthIncome) }),
-      Preferences.set({ key: KEY_CURRENCY_SYMBOL, value: data.currencySymbol }),
-      Preferences.set({ key: KEY_STREAK_CURRENT, value: String(Math.max(0, data.streakCount)) }),
-      Preferences.set({ key: KEY_STREAK_ACTIVE_TODAY, value: String(Boolean(data.streakActiveToday)) }),
-    ]
-
-    if (data.budgetSpent !== undefined) {
-      promises.push(
-        Preferences.set({ key: KEY_BUDGET_SPENT, value: formatAmount(data.budgetSpent) }),
-      )
-    }
-    if (data.budgetLimit !== undefined) {
-      promises.push(
-        Preferences.set({ key: KEY_BUDGET_LIMIT, value: formatAmount(data.budgetLimit) }),
-      )
-    }
-    if (data.budgetPercent !== undefined) {
-      promises.push(
-        Preferences.set({ key: KEY_BUDGET_PERCENT, value: String(Math.round(data.budgetPercent)) }),
-      )
-    }
-    if (data.budgetStatus !== undefined) {
-      promises.push(
-        Preferences.set({ key: KEY_BUDGET_STATUS, value: data.budgetStatus }),
-      )
-    }
-    if (data.budgetRemaining !== undefined) {
-      promises.push(
-        Preferences.set({ key: KEY_BUDGET_REMAINING, value: formatAmount(data.budgetRemaining) }),
-      )
-    }
-    if (data.budgetDaysLeft !== undefined) {
-      promises.push(
-        Preferences.set({ key: KEY_BUDGET_DAYS_LEFT, value: String(data.budgetDaysLeft) }),
-      )
-    }
-
-    await Promise.all(promises)
+    const entries = buildWidgetStorageEntries(data)
+    await Promise.all(
+      Object.entries(entries).map(([key, value]) => Preferences.set({ key, value })),
+    )
   } catch {
     // Preferences unavailable — widgets will retain last cached values
   }
@@ -121,10 +122,11 @@ export async function updateAppWidgets(data: WidgetSyncData): Promise<void> {
 export async function updateBalanceWidget(data: WidgetBalanceData): Promise<void> {
   if (!isNative()) return
   try {
+    const masked = Boolean(data.masked)
     await Promise.all([
-      Preferences.set({ key: KEY_MONTH_SPEND, value: formatAmount(data.monthSpend) }),
-      Preferences.set({ key: KEY_MONTH_INCOME, value: formatAmount(data.monthIncome) }),
-      Preferences.set({ key: KEY_CURRENCY_SYMBOL, value: data.currencySymbol }),
+      Preferences.set({ key: KEY_MONTH_SPEND, value: masked ? MASKED_AMOUNT : formatAmount(data.monthSpend) }),
+      Preferences.set({ key: KEY_MONTH_INCOME, value: masked ? MASKED_AMOUNT : formatAmount(data.monthIncome) }),
+      Preferences.set({ key: KEY_CURRENCY_SYMBOL, value: masked ? '' : data.currencySymbol }),
     ])
   } catch {
     // Preferences unavailable

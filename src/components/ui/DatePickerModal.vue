@@ -308,10 +308,8 @@ const isYesterdaySelected = computed(() => selectedDateStr.value === yesterdayIS
 }
 
 .dow-cell {
-  font-size: 11px;
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-size: var(--text-caption);
+  font-weight: 500;
   color: var(--color-muted);
 }
 
@@ -319,27 +317,26 @@ const isYesterdaySelected = computed(() => selectedDateStr.value === yesterdayIS
 .days-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .day-cell {
   aspect-ratio: 1;
-  border-radius: var(--radius-md);
-  border: 1.5px solid transparent;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
   background: var(--color-surface-container);
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: transform var(--duration-fast) var(--ease-spring-snappy),
+  transition: transform var(--duration-fast) var(--ease-standard),
               background var(--duration-fast) var(--ease-standard),
-              border-color var(--duration-fast) var(--ease-standard),
-              box-shadow var(--duration-fast) var(--ease-standard);
+              border-color var(--duration-fast) var(--ease-standard);
   user-select: none;
 }
 
 .day-num {
   font-size: var(--text-body);
-  font-weight: 550;
+  font-weight: 400;
   color: var(--color-on-surface);
 }
 
@@ -348,33 +345,30 @@ const isYesterdaySelected = computed(() => selectedDateStr.value === yesterdayIS
 }
 
 .day-cell--today {
-  border-color: color-mix(in srgb, var(--color-primary) 50%, transparent);
+  border-color: var(--color-outline);
 }
 
 .day-cell--today .day-num {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-primary);
 }
 
 .day-cell:hover:not(.day-cell--selected) {
   background: var(--color-surface-container-high);
-  transform: scale(1.08);
 }
 
 .day-cell:active {
-  transform: scale(0.94);
+  transform: scale(0.96);
 }
 
 .day-cell--selected {
   background: var(--color-primary) !important;
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 40%, transparent);
-  transform: scale(1.06);
-  animation: tabPop 0.28s var(--ease-spring) both;
+  color: var(--color-on-primary);
 }
 
 .day-cell--selected .day-num {
-  color: #ffffff !important;
-  font-weight: 700;
+  color: var(--color-on-primary) !important;
+  font-weight: 600;
 }
 
 .date-picker-footer {

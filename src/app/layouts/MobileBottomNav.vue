@@ -71,7 +71,7 @@ function toggleAdd() {
       <!-- Dead-Center FAB Button -->
       <div class="nav-center-slot">
         <button type="button" class="fab" :aria-label="t('nav.addTransaction')" @click="toggleAdd">
-          <Plus :size="24" :stroke-width="2.5" />
+          <Plus :size="22" :stroke-width="1.75" />
         </button>
       </div>
 
@@ -131,22 +131,20 @@ function toggleAdd() {
   bottom: calc(var(--space-3) + var(--safe-bottom));
   z-index: 40;
   width: min(
-    calc(100% - (var(--space-4) * 2) - var(--safe-left) - var(--safe-right)),
+    calc(100% - (var(--space-3) * 2) - var(--safe-left) - var(--safe-right)),
     var(--content-max)
   );
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border: 1px solid color-mix(in srgb, var(--color-outline-variant) 90%, transparent);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-  padding: 4px 8px;
-  transition: opacity 0.2s var(--ease-standard), transform 0.25s var(--ease-emphasized), visibility 0.25s;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-1);
+  transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-normal) var(--ease-standard), visibility var(--duration-normal);
 }
 
 .nav--hidden {
   opacity: 0 !important;
-  transform: translateY(140%) scale(0.94) !important;
+  transform: translateY(140%) !important;
   pointer-events: none !important;
   visibility: hidden !important;
 }
@@ -155,7 +153,7 @@ function toggleAdd() {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  min-height: calc(var(--nav-height) - 4px);
+  min-height: calc(var(--nav-height) - var(--space-1));
   width: 100%;
 }
 
@@ -183,7 +181,7 @@ function toggleAdd() {
    ones, which is what keeps Russian/Tajik names from truncating. */
 .tab {
   flex: 0 1 auto;
-  min-width: 40px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -191,36 +189,38 @@ function toggleAdd() {
   gap: 2px;
   min-height: 44px;
   max-width: 84px;
-  padding: 3px 1px;
-  border-radius: var(--radius-lg);
+  padding: 4px 1px;
+  border-radius: var(--radius-md);
   color: var(--color-muted);
-  /* Scales down on narrow screens so Russian/Tajik labels stay readable. */
-  font-size: clamp(0.5625rem, 2.55vw, 0.6875rem);
-  font-weight: 600;
+  /* Scales down on narrow screens so Russian/Tajik labels stay readable without clipping. */
+  font-size: clamp(0.5625rem, 2.3vw, 0.6875rem);
+  font-weight: 500;
   letter-spacing: 0;
   transition: color var(--duration-fast) var(--ease-standard),
               background var(--duration-fast) var(--ease-standard),
-              transform var(--duration-fast) var(--ease-spring-snappy);
+              transform var(--duration-fast) var(--ease-standard);
   text-decoration: none;
   position: relative;
   -webkit-tap-highlight-color: transparent;
 }
 
-.tab:focus,
+.tab svg {
+  stroke-width: 1.5;
+}
+
 .tab:focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .tab:hover {
     color: var(--color-on-surface);
-    transform: translateY(-1px);
   }
 }
 
 .tab:active {
-  transform: scale(0.92) translateY(0);
+  transform: scale(0.96);
 }
 
 .tab span {
@@ -244,63 +244,56 @@ function toggleAdd() {
   .tab {
     min-width: 36px;
     max-width: 48px;
-    padding: 6px 2px;
+    padding: var(--space-1);
   }
 }
 
 .tab--active {
   color: var(--color-primary);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .tab--active svg {
-  /* Frequency of use: tab switches happen constantly, so the pop is short and subtle. */
-  animation: navTabPop 180ms var(--ease-spring) both;
+  animation: navTabPop var(--duration-fast) var(--ease-standard) both;
 }
 
 @keyframes navTabPop {
-  0% { transform: scale(0.94); }
-  60% { transform: scale(1.06); }
-  100% { transform: scale(1); }
+  from { transform: scale(0.96); }
+  to { transform: scale(1); }
 }
 
-/* Icon-only nav style: tabs shrink to circular hit targets and the whole
-   pill no longer needs to stretch to fit six labels, so it feels roomier
-   instead of cramped on narrower phones. */
+/* Icon-only nav style */
 .nav--icons-only .tab {
   min-width: 44px;
   max-width: 52px;
-  padding: 8px;
+  padding: var(--space-2);
 }
 
 .nav--icons-only .tab--active {
-  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
 }
 
 .fab {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
   border-radius: var(--radius-full);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-primary) 42%, transparent);
+  box-shadow: var(--shadow-sm);
   display: grid;
   place-items: center;
-  transition: transform var(--duration-fast) var(--ease-spring-snappy),
-              box-shadow var(--duration-fast) var(--ease-standard);
+  transition: transform var(--duration-fast) var(--ease-standard),
+              filter var(--duration-fast) var(--ease-standard);
   cursor: pointer;
   border: none;
-  /* Fitts + Doherty: the primary action is visible immediately, no entrance delay. */
-  animation: popIn 260ms var(--ease-spring) both;
 }
 
 .fab:hover {
-  transform: scale(1.08) translateY(-2px);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-primary) 55%, transparent);
+  filter: brightness(0.94);
 }
 
 .fab:active {
-  transform: scale(0.92) translateY(0);
+  transform: scale(0.95);
 }
 </style>

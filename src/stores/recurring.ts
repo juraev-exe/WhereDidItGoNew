@@ -73,52 +73,60 @@ export const useRecurringStore = defineStore('recurring', () => {
     await db.recurring.delete(id)
   }
 
+  let postingPromise: Promise<void> | null = null
+
   async function postDue() {
-    const current = monthKey()
-    const previous = previousMonthKey(current)
-    const today = todayISO()
-    const rows = await db.recurring.toArray()
-    const transactions = useTransactionsStore()
+    if (postingPromise) return postingPromise
+    postingPromise = (async () => {
+      const current = monthKey()
+      const previous = previousMonthKey(current)
+      const today = todayISO()
+      const rows = await db.recurring.toArray()
+      const transactions = useTransactionsStore()
 
-    for (const row of rows) {
-      if (row.lastPostedMonth === current) continue
-      const createdDay = dayKey(new Date(row.createdAt))
-      const createdMonth = createdDay.slice(0, 7)
-      if (current < createdMonth) continue
+      for (const row of rows) {
+        if (row.lastPostedMonth === current) continue
+        const createdDay = dayKey(new Date(row.createdAt))
+        const createdMonth = createdDay.slice(0, 7)
+        if (current < createdMonth) continue
 
-      const account = await db.accounts.get(row.accountId)
-      if (!account || account.archived) continue
-      const category = await db.categories.get(row.categoryId)
-      if (!category || category.kind !== row.type) continue
+        const account = await db.accounts.get(row.accountId)
+        if (!account || account.archived) continue
+        const category = await db.categories.get(row.categoryId)
+        if (!category || category.kind !== row.type) continue
 
-      const candidates: string[] = []
-      if (previous >= createdMonth && (!row.lastPostedMonth || row.lastPostedMonth < previous)) {
-        candidates.push(previous)
-      }
-      if (!row.lastPostedMonth || row.lastPostedMonth < current) {
-        candidates.push(current)
-      }
+        const candidates: string[] = []
+        if (previous >= createdMonth && (!row.lastPostedMonth || row.lastPostedMonth < previous)) {
+          candidates.push(previous)
+        }
+        if (!row.lastPostedMonth || row.lastPostedMonth < current) {
+          candidates.push(current)
+        }
 
-      for (const month of candidates) {
-        const scheduled = dateInMonth(month, row.dayOfMonth)
-        if (createdDay > scheduled) continue
-        if (month === current && today < scheduled) continue
+        for (const month of candidates) {
+          const scheduled = dateInMonth(month, row.dayOfMonth)
+          if (createdDay > scheduled) continue
+          if (month === current && today < scheduled) continue
 
-        try {
-          await transactions.addTransaction({
-            type: row.type,
-            amount: row.amount,
-            accountId: row.accountId,
-            categoryId: row.categoryId,
-            note: row.note,
-            date: scheduled,
-          })
-          await db.recurring.update(row.id, { lastPostedMonth: month })
-        } catch {
-          break
+          try {
+            await transactions.addTransaction({
+              type: row.type,
+              amount: row.amount,
+              accountId: row.accountId,
+              categoryId: row.categoryId,
+              note: row.note,
+              date: scheduled,
+            })
+            await db.recurring.update(row.id, { lastPostedMonth: month })
+          } catch {
+            break
+          }
         }
       }
-    }
+    })().finally(() => {
+      postingPromise = null
+    })
+    return postingPromise
   }
 
   return {

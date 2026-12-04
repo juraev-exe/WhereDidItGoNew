@@ -5,10 +5,10 @@ import { addMonths, format } from 'date-fns'
 import {
   ArrowDownNarrowWide,
   ArrowUpNarrowWide,
+  CalendarCheck,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Sparkles,
   TrendingDown,
 } from '@lucide/vue'
 import MoneyText from '@/components/ui/MoneyText.vue'
@@ -165,11 +165,16 @@ const simulation = computed(() => {
 </script>
 
 <template>
-  <section v-if="borrowedDebts.length > 0" class="payoff-planner-card surface-glass">
-    <div class="planner-header" @click="isExpanded = !isExpanded; tickFeedback()">
+  <section v-if="borrowedDebts.length > 0" class="payoff-planner-card">
+    <button
+      type="button"
+      class="planner-header"
+      :aria-expanded="isExpanded"
+      @click="isExpanded = !isExpanded; tickFeedback()"
+    >
       <div class="header-left">
-        <div class="sparkle-wrap">
-          <TrendingDown :size="18" class="text-emerald-400" />
+        <div class="planner-icon-wrap">
+          <TrendingDown :size="18" />
         </div>
         <div>
           <h3 class="planner-title">
@@ -186,11 +191,11 @@ const simulation = computed(() => {
         </div>
       </div>
 
-      <button type="button" class="icon-toggle-btn" :aria-label="isExpanded ? t('common.collapse', 'Collapse') : t('common.expand', 'Expand')">
+      <span class="icon-toggle-btn" aria-hidden="true">
         <ChevronUp v-if="isExpanded" :size="18" />
         <ChevronDown v-else :size="18" />
-      </button>
-    </div>
+      </span>
+    </button>
 
     <div v-if="isExpanded" class="planner-body">
       <!-- Strategy Selector -->
@@ -237,7 +242,7 @@ const simulation = computed(() => {
       <!-- Debt-Free Projection Highlight -->
       <div class="projection-banner">
         <div class="banner-icon">
-          <Sparkles :size="20" class="text-amber-400" />
+          <CalendarCheck :size="18" />
         </div>
         <div class="banner-info">
           <p class="banner-title">
@@ -265,7 +270,7 @@ const simulation = computed(() => {
             </div>
             <div class="step-amount">
               <MoneyText :amount="item.originalRemaining" />
-              <CheckCircle2 :size="14" class="text-emerald-400" />
+              <CheckCircle2 :size="14" class="seq-check" />
             </div>
           </div>
         </div>
@@ -276,18 +281,20 @@ const simulation = computed(() => {
 
 <style scoped>
 .payoff-planner-card {
-  border-radius: var(--radius-xl, 1.25rem);
-  padding: 1.15rem;
-  margin-bottom: var(--space-4, 1.25rem);
-  border: 1px solid var(--color-outline-variant, rgba(255, 255, 255, 0.12));
-  background: var(--color-surface-container, rgba(255, 255, 255, 0.04));
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--color-outline-variant);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .planner-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  width: 100%;
+  text-align: left;
   cursor: pointer;
   user-select: none;
 }
@@ -295,207 +302,216 @@ const simulation = computed(() => {
 .header-left {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
-.sparkle-wrap {
+.planner-icon-wrap {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
-  background: rgba(16, 185, 129, 0.15);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-income) 12%, var(--color-surface-container));
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #10b981;
+  color: var(--color-income);
+  flex-shrink: 0;
 }
 
 .planner-title {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--color-on-surface, #fff);
+  font-size: var(--text-body);
+  font-weight: 500;
+  color: var(--color-on-surface);
   margin: 0;
 }
 
 .planner-subtitle {
-  font-size: 0.75rem;
-  color: var(--color-on-surface-variant, rgba(255, 255, 255, 0.65));
+  font-size: var(--text-caption);
+  color: var(--color-muted);
   margin: 0;
 }
 
 .icon-toggle-btn {
-  background: transparent;
-  border: none;
-  color: var(--color-on-surface-variant, rgba(255, 255, 255, 0.6));
-  cursor: pointer;
-  padding: 4px;
+  color: var(--color-muted);
+  padding: var(--space-1);
+  display: inline-flex;
+  align-items: center;
 }
 
 .planner-body {
-  margin-top: 1rem;
+  margin-top: var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: var(--space-3);
 }
 
 .strategy-switcher {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.4rem;
-  background: rgba(0, 0, 0, 0.25);
-  padding: 3px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  gap: var(--space-1);
+  background: var(--color-surface-container);
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-outline-variant);
 }
 
 .strategy-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.35rem;
-  padding: 0.45rem 0.6rem;
-  border-radius: 8px;
-  font-size: 0.75rem;
-  font-weight: 600;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-caption);
+  font-weight: 500;
   background: transparent;
   border: none;
-  color: var(--color-on-surface-variant, rgba(255, 255, 255, 0.7));
+  color: var(--color-muted);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
 
 .strategy-btn.active {
-  background: var(--color-surface, rgba(255, 255, 255, 0.15));
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  border: 1px solid var(--color-outline-variant);
+  box-shadow: var(--shadow-sm);
 }
 
 .allocation-row {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  padding: 0.75rem;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
 }
 
 .allocation-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.8rem;
+  font-size: var(--text-label);
 }
 
 .alloc-label {
-  color: var(--color-on-surface-variant, rgba(255, 255, 255, 0.7));
+  color: var(--color-on-surface-variant);
 }
 
 .alloc-amount {
-  color: var(--color-primary, #60a5fa);
+  color: var(--color-primary);
+  font-weight: 500;
 }
 
 .payment-range {
   width: 100%;
-  accent-color: var(--color-primary, #3b82f6);
+  accent-color: var(--color-primary);
   cursor: pointer;
 }
 
 .projection-banner {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.85rem;
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(59, 130, 246, 0.12));
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-income) 8%, var(--color-surface-container));
+  border: 1px solid color-mix(in srgb, var(--color-income) 24%, transparent);
 }
 
 .banner-icon {
   flex-shrink: 0;
+  color: var(--color-income);
 }
 
 .banner-title {
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: var(--text-label);
+  font-weight: 500;
   margin: 0;
-  color: #fff;
+  color: var(--color-on-surface);
 }
 
 .highlight-date {
-  color: #34d399;
+  color: var(--color-income);
+  font-weight: 600;
 }
 
 .banner-sub {
-  font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.75);
-  margin: 0.15rem 0 0;
+  font-size: var(--text-caption);
+  color: var(--color-on-surface-variant);
+  margin: var(--space-1) 0 0;
 }
 
 .payoff-sequence {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: var(--space-2);
 }
 
 .sequence-title {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--color-on-surface-variant, rgba(255, 255, 255, 0.7));
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: var(--color-muted);
   margin: 0;
 }
 
 .sequence-list {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: var(--space-2);
 }
 
 .sequence-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.5rem 0.65rem;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  font-size: 0.8rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
+  font-size: var(--text-label);
 }
 
 .step-num {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--color-surface-container-high);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: #fff;
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: var(--color-on-surface);
 }
 
 .step-details {
   display: flex;
   flex-direction: column;
   flex: 1;
-  margin: 0 0.65rem;
+  margin: 0 var(--space-3);
 }
 
 .step-details strong {
-  color: #fff;
-  font-size: 0.8rem;
+  color: var(--color-on-surface);
+  font-size: var(--text-label);
+  font-weight: 500;
 }
 
 .step-details small {
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 0.7rem;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
 }
 
 .step-amount {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  font-weight: 600;
+  gap: var(--space-2);
+  font-weight: 500;
   color: var(--color-on-surface);
+}
+
+.seq-check {
+  color: var(--color-income);
 }
 </style>

@@ -376,38 +376,36 @@ async function handleResetLock() {
   width: 68px;
   height: 68px;
   border-radius: 50%;
-  border: none;
+  border: 1px solid var(--color-outline-variant);
   background-color: var(--color-surface-container-high);
   color: var(--color-on-surface);
   font-size: 1.5rem;
-  font-weight: 600;
+  font-weight: 500;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   box-shadow: var(--shadow-sm);
   transition: background-color var(--duration-fast) var(--ease-standard),
-              transform var(--duration-fast) var(--ease-spring-snappy),
-              box-shadow var(--duration-fast) var(--ease-standard);
+              transform var(--duration-fast) var(--ease-standard);
   touch-action: manipulation;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .key-btn:hover {
-    transform: scale(1.06);
     background-color: var(--color-surface-container-highest);
-    box-shadow: var(--shadow-md);
   }
 }
 
 .key-btn:active {
-  transform: scale(0.9) translateY(0);
+  transform: scale(0.95);
   background-color: var(--color-primary-container);
   color: var(--color-on-primary-container);
 }
 
 .action-key {
   background-color: transparent;
+  border-color: transparent;
   box-shadow: none;
   color: var(--color-muted);
   font-size: 1.125rem;
@@ -415,23 +413,22 @@ async function handleResetLock() {
 
 .action-key:hover {
   background-color: var(--color-surface-container);
-  transform: scale(1.06);
 }
 
 .action-key:active {
-  background-color: var(--color-surface-container-highest);
-  transform: scale(0.92);
+  background-color: var(--color-surface-container-high);
+  transform: scale(0.95);
 }
 
 .pin-footer {
-  margin-top: 2rem;
+  margin-top: var(--space-8);
 }
 
 .reset-link {
   background: none;
   border: none;
   color: var(--color-muted);
-  font-size: 0.875rem;
+  font-size: var(--text-label);
   display: flex;
   align-items: center;
   cursor: pointer;
@@ -441,10 +438,10 @@ async function handleResetLock() {
   background: var(--color-surface-container);
   border: 1px solid var(--color-outline-variant);
   color: var(--color-on-surface);
-  padding: 0.6rem 2rem;
-  border-radius: var(--radius-full);
+  padding: var(--space-2) var(--space-6);
+  border-radius: var(--radius-md);
   font-size: var(--text-label);
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   transition: background var(--duration-fast) var(--ease-standard);
 }

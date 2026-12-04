@@ -243,28 +243,26 @@ h1 {
 
 .total {
   padding: var(--space-4);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--color-primary-container);
   color: var(--color-on-primary-container);
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-weight: 600;
+  font-weight: 500;
   box-shadow: var(--shadow-sm);
-  animation: fadeSlideUp var(--duration-entrance) var(--ease-emphasized) both;
 }
 
 .total strong {
   font-family: var(--font-display);
   font-size: var(--text-title);
+  font-weight: 600;
 }
 
 .list {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  animation: scaleSpring var(--duration-entrance) var(--ease-emphasized) both;
-  animation-delay: 80ms;
 }
 
 .card {
@@ -274,38 +272,32 @@ h1 {
   align-items: center;
   width: 100%;
   padding: var(--space-4);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   text-align: left;
   cursor: pointer;
-  transition: transform var(--duration-fast) var(--ease-spring), box-shadow var(--duration-fast) var(--ease-standard);
+  transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
 }
 
 .card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  background: var(--color-surface-container);
 }
 
 .card:active {
-  transform: scale(0.98) translateY(0);
+  transform: scale(0.99);
 }
 
 .icon {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-md);
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
   display: grid;
   place-items: center;
-  transition: transform var(--duration-fast) var(--ease-spring);
-}
-
-.card:hover .icon {
-  transform: scale(1.08);
 }
 
 .meta {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
 .meta span {

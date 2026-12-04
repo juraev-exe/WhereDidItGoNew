@@ -21,6 +21,7 @@ import {
 import { db } from '@/db'
 import { PremiumManager } from '@/services/native/billing'
 import { usePremiumStore } from '@/stores/premium'
+import { useSettingsStore } from '@/stores/settings'
 
 export const useSupabaseStore = defineStore('supabase', () => {
   const user = ref<User | null>(null)
@@ -209,6 +210,9 @@ export const useSupabaseStore = defineStore('supabase', () => {
     isLoading.value = true
     try {
       await restoreCloudSnapshot(snapshotId, mode)
+      if (mode === 'replace') {
+        await useSettingsStore().load({ preserveUnlock: true })
+      }
       lastSyncedAt.value = new Date().toISOString()
     } catch (e: any) {
       error.value = e.message || 'Cloud restore failed'

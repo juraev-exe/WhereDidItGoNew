@@ -40,20 +40,20 @@ const hasIcon = () => Boolean(slots.icon)
 }
 
 .empty-art {
-  width: 72px;
-  height: 72px;
-  border-radius: var(--radius-xl);
-  background: var(--color-primary-container);
-  color: var(--color-on-primary-container);
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
+  color: var(--color-on-surface-variant);
   display: grid;
   place-items: center;
   margin-bottom: var(--space-2);
-  animation: popIn var(--duration-entrance) var(--ease-spring) both,
-             gentleBounce 2.5s ease-in-out 1s infinite;
 }
 
 h3 {
   font-size: var(--text-title);
+  font-weight: 500;
   color: var(--color-on-surface);
 }
 
@@ -66,26 +66,22 @@ p {
   margin-top: var(--space-2);
   min-height: var(--touch-min);
   padding: 0 var(--space-5);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  font-weight: 600;
+  font-weight: 500;
   transition:
     transform var(--duration-fast) var(--ease-standard),
-    box-shadow var(--duration-fast) var(--ease-standard),
+    filter var(--duration-fast) var(--ease-standard),
     background var(--duration-fast) var(--ease-standard);
-  animation: fadeSlideUp var(--duration-entrance) var(--ease-emphasized) both;
-  animation-delay: 200ms;
 }
 
 .empty-action:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-primary) 35%, transparent);
+  filter: brightness(0.94);
 }
 
 .empty-action:active {
-  transform: scale(0.96);
-  box-shadow: none;
+  transform: scale(0.98);
 }
 
 .empty-action:focus-visible {

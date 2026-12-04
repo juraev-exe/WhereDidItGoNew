@@ -1,6 +1,52 @@
 import { db } from '@/db'
-import { todayISO } from '@/lib/dates'
-import type { Account, Budget, Category, Debt, Recurring, Transaction } from '@/types/finance'
+import { isValidISODate, todayISO } from '@/lib/dates'
+import type { Account, Budget, Category, Debt, Recurring, Transaction, TransactionSplit } from '@/types/finance'
+
+/**
+ * Rebalances split amounts to sum to `targetAmount` while keeping every split >= 1
+ * (whenever `targetAmount >= splits.length`).
+ */
+export function rebalanceSplitAmounts(
+  splits: TransactionSplit[],
+  targetAmount: number,
+): TransactionSplit[] {
+  if (splits.length === 0) return []
+  const safeAmount = (v: number) => (Number.isFinite(v) ? Math.max(1, Math.round(Math.abs(v))) : 1)
+  const target = Math.max(
+    splits.length,
+    Number.isFinite(targetAmount) ? Math.round(Math.abs(targetAmount)) : splits.length,
+  )
+  const currentTotal = splits.reduce((sum, s) => sum + safeAmount(s.amount), 0)
+  if (currentTotal === target) {
+    return splits.map((s) => ({ ...s, amount: safeAmount(s.amount) }))
+  }
+  const lastAmount = safeAmount(splits[splits.length - 1]!.amount)
+  const simpleLast = lastAmount + (target - currentTotal)
+  if (simpleLast >= 1) {
+    return splits.map((s, idx) => ({
+      ...s,
+      amount: idx === splits.length - 1 ? simpleLast : safeAmount(s.amount),
+    }))
+  }
+  // Proportional scaling when overshoot exceeds the last split
+  const scaled = splits.map((s) => ({
+    ...s,
+    amount: Math.max(1, Math.floor((safeAmount(s.amount) / currentTotal) * target)),
+  }))
+  let remainder = target - scaled.reduce((sum, s) => sum + s.amount, 0)
+  let i = scaled.length - 1
+  while (remainder !== 0 && scaled.length > 0) {
+    if (remainder > 0) {
+      scaled[i]!.amount += 1
+      remainder -= 1
+    } else if (scaled[i]!.amount > 1) {
+      scaled[i]!.amount -= 1
+      remainder += 1
+    }
+    i = (i - 1 + scaled.length) % scaled.length
+  }
+  return scaled
+}
 
 export interface DataAnomaly {
   entity: 'transactions' | 'accounts' | 'categories' | 'budgets' | 'goals' | 'recurring' | 'debts'
@@ -272,7 +318,7 @@ export async function profileDataQuality(): Promise<DataQualityProfile> {
       })
     }
     // Check dates
-    if (!tx.date || !/^\d{4}-\d{2}-\d{2}/.test(tx.date)) {
+    if (!tx.date || !isValidISODate(tx.date.slice(0, 10))) {
       anomalies.push({
         entity: 'transactions',
         id: tx.id,
@@ -523,9 +569,14 @@ export async function cleanAndSanitizeData(options: CleanOptions = {}): Promise<
           for (const sub of cleaned.subcategories) {
             if (!seen.has(sub.id)) {
               seen.add(sub.id)
+              const nextSubName = opts.fixWhitespace ? sub.name.trim() : sub.name
+              if (nextSubName !== sub.name) {
+                changed = true
+                fixesApplied++
+              }
               cleanedSubs.push({
                 ...sub,
-                name: opts.fixWhitespace ? sub.name.trim() : sub.name,
+                name: nextSubName,
               })
             } else {
               changed = true
@@ -556,6 +607,12 @@ export async function cleanAndSanitizeData(options: CleanOptions = {}): Promise<
         }
 
         if (opts.fixAmounts) {
+          if (!Number.isFinite(cleaned.amount)) {
+            cleaned.amount = 0
+            changed = true
+            fixesApplied++
+            details.push(`Reset non-finite transaction amount to 0 for tx "${tx.id}".`)
+          }
           if (cleaned.amount < 0) {
             cleaned.amount = Math.abs(cleaned.amount)
             changed = true
@@ -570,7 +627,7 @@ export async function cleanAndSanitizeData(options: CleanOptions = {}): Promise<
           }
         }
 
-        if (opts.fixDates && (!cleaned.date || !/^\d{4}-\d{2}-\d{2}/.test(cleaned.date))) {
+        if (opts.fixDates && (!cleaned.date || !isValidISODate(cleaned.date.slice(0, 10)))) {
           cleaned.date = todayISO()
           changed = true
           fixesApplied++
@@ -597,8 +654,8 @@ export async function cleanAndSanitizeData(options: CleanOptions = {}): Promise<
           let splitChanged = false
           const sanitizedSplits = cleaned.splits.map((s) => {
             const split = { ...s }
-            if (opts.fixAmounts && (!Number.isInteger(split.amount) || split.amount < 0)) {
-              split.amount = Math.round(Math.abs(split.amount))
+            if (opts.fixAmounts && (!Number.isFinite(split.amount) || !Number.isInteger(split.amount) || split.amount < 1)) {
+              split.amount = Number.isFinite(split.amount) ? Math.max(1, Math.round(Math.abs(split.amount))) : 1
               splitChanged = true
             }
             if (opts.fixOrphanedCategories && split.categoryId && !catMap.has(split.categoryId)) {
@@ -610,15 +667,15 @@ export async function cleanAndSanitizeData(options: CleanOptions = {}): Promise<
           })
 
           const totalSplits = sanitizedSplits.reduce((acc, s) => acc + s.amount, 0)
+          let finalSplits = sanitizedSplits
           if (totalSplits !== cleaned.amount && sanitizedSplits.length > 0) {
-            const diff = cleaned.amount - totalSplits
-            sanitizedSplits[sanitizedSplits.length - 1].amount += diff
+            finalSplits = rebalanceSplitAmounts(sanitizedSplits, cleaned.amount)
             splitChanged = true
             details.push(`Rebalanced split sum to match tx amount for "${tx.id}".`)
           }
 
           if (splitChanged) {
-            cleaned.splits = sanitizedSplits
+            cleaned.splits = finalSplits
             changed = true
             fixesApplied++
             details.push(`Sanitized split allocations for tx "${tx.id}".`)
@@ -672,12 +729,18 @@ export async function cleanAndSanitizeData(options: CleanOptions = {}): Promise<
         const cleaned = { ...d }
 
         if (opts.fixAmounts) {
+          if (!Number.isFinite(cleaned.amount)) {
+            cleaned.amount = 0
+            changed = true
+            fixesApplied++
+            details.push(`Reset non-finite debt amount to 0 for debt "${d.id}".`)
+          }
           if (cleaned.amount < 0) {
             cleaned.amount = Math.abs(cleaned.amount)
             changed = true
             fixesApplied++
           }
-          if (cleaned.paidAmount < 0) {
+          if (!Number.isFinite(cleaned.paidAmount) || cleaned.paidAmount < 0) {
             cleaned.paidAmount = 0
             changed = true
             fixesApplied++

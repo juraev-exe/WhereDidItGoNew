@@ -422,20 +422,17 @@ onUnmounted(() => {
 
 .brand {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 500;
   font-size: var(--text-title);
-  color: var(--color-primary);
-  animation: fadeSlideUp var(--duration-entrance) var(--ease-emphasized) both;
+  color: var(--color-on-background);
 }
 
 .hero-card {
   padding: var(--space-6) var(--space-5);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  animation: scaleSpring var(--duration-entrance) var(--ease-emphasized) both;
-  animation-delay: 80ms;
 }
 
 .hero-seg {
@@ -444,37 +441,35 @@ onUnmounted(() => {
   gap: var(--space-1);
   padding: var(--space-1);
   background: var(--color-surface-container);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
 }
 
 .hero-seg button {
-  min-height: 34px;
-  border-radius: var(--radius-full);
-  font-weight: 600;
+  min-height: 36px;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
   font-size: var(--text-label);
   color: var(--color-muted);
-  transition: background var(--duration-normal) var(--ease-emphasized),
-              color var(--duration-normal) var(--ease-emphasized),
-              box-shadow var(--duration-normal) var(--ease-emphasized),
+  transition: background var(--duration-fast) var(--ease-standard),
+              color var(--duration-fast) var(--ease-standard),
               transform var(--duration-fast) var(--ease-standard);
 }
 
 .hero-seg button:active {
-  transform: scale(0.95);
+  transform: scale(0.98);
 }
 
 .hero-seg button.active {
   background: var(--color-surface);
   color: var(--color-on-surface);
+  border: 1px solid var(--color-outline-variant);
   box-shadow: var(--shadow-sm);
 }
 
 .eyebrow {
   font-size: var(--text-label);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .hero-amount-row {
@@ -485,10 +480,10 @@ onUnmounted(() => {
 
 .hero-amount {
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 10vw, 3.375rem);
-  font-weight: 650;
-  letter-spacing: -0.03em;
-  line-height: 1;
+  font-size: clamp(2.25rem, 9.5vw, 3.125rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
   min-width: 0;
 }
 
@@ -510,12 +505,11 @@ onUnmounted(() => {
   touch-action: manipulation;
   user-select: none;
   -webkit-touch-callout: none;
-  transition: color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
+  transition: color var(--duration-fast) var(--ease-standard);
 }
 
 .hide-btn:hover {
   color: var(--color-on-surface);
-  transform: scale(1.06);
 }
 
 .hide-btn:focus-visible {
@@ -534,7 +528,7 @@ onUnmounted(() => {
 
 .hint a {
   color: var(--color-primary);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .stats {
@@ -550,12 +544,13 @@ onUnmounted(() => {
   display: block;
   font-size: var(--text-caption);
   color: var(--color-muted);
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
 }
 
 .stats strong {
   font-variant-numeric: tabular-nums;
-  font-size: 0.95rem;
+  font-size: var(--text-body);
+  font-weight: 500;
 }
 
 .stats--two {
@@ -572,11 +567,9 @@ onUnmounted(() => {
 }
 
 .wallets-label {
-  font-size: var(--text-body);
-  font-weight: 400;
+  font-size: var(--text-label);
+  font-weight: 500;
   color: var(--color-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .wallet {
@@ -586,7 +579,7 @@ onUnmounted(() => {
   align-items: center;
   width: 100%;
   text-align: left;
-  padding: 4px 6px;
+  padding: var(--space-2);
   border-radius: var(--radius-sm);
   transition: background var(--duration-fast);
 }
@@ -600,7 +593,7 @@ onUnmounted(() => {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
   font-size: var(--text-label);
-  font-weight: 550;
+  font-weight: 500;
   line-height: 1.4;
   background: var(--color-surface-container);
   color: var(--color-on-surface-variant);
@@ -608,7 +601,7 @@ onUnmounted(() => {
 
 .story {
   font-size: var(--text-caption);
-  font-weight: 450;
+  font-weight: 400;
   line-height: 1.4;
   color: var(--color-muted);
 }
@@ -625,16 +618,12 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  animation: fadeSlideUp var(--duration-entrance) var(--ease-emphasized) both;
-  animation-delay: 40ms;
 }
-
 
 .section-head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  animation: slideRight var(--duration-entrance) var(--ease-emphasized) both;
 }
 
 .section-head h2 {
@@ -643,7 +632,7 @@ onUnmounted(() => {
 
 .section-head a {
   font-size: var(--text-label);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-primary);
   transition: opacity var(--duration-fast);
 }
@@ -669,18 +658,10 @@ onUnmounted(() => {
   border-radius: var(--radius-md);
   transition: transform var(--duration-fast) var(--ease-standard), background var(--duration-fast) var(--ease-standard);
   cursor: pointer;
-  animation: fadeSlideUp var(--duration-entrance) var(--ease-emphasized) both;
 }
 
-.chip:nth-child(1) { animation-delay: 40ms; }
-.chip:nth-child(2) { animation-delay: 70ms; }
-.chip:nth-child(3) { animation-delay: 100ms; }
-.chip:nth-child(n+4) { animation-delay: 130ms; }
-
 .chip:hover {
-  transform: translateY(-1px);
-  background: color-mix(in srgb, var(--color-surface) 95%, var(--color-primary-container));
-  box-shadow: var(--shadow-md);
+  background: var(--color-surface-container);
 }
 
 .chip:active {
@@ -700,7 +681,7 @@ onUnmounted(() => {
 
 .chip-amt {
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .list {

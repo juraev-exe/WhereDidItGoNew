@@ -1,4 +1,4 @@
-import type { Transaction, TransactionSplit } from '@/types/finance'
+import type { Transaction, TransactionSplit, TransactionType } from '@/types/finance'
 
 export interface SplitValidationResult {
   valid: boolean
@@ -93,4 +93,35 @@ export function flattenTransactionSplits(
       note: tx.note || '',
     },
   ]
+}
+
+/**
+ * Resolves updated `splits` on transaction edits:
+ * - `transfer` always clears splits
+ * - explicit empty array `[]` clears existing splits
+ * - `undefined` preserves `existingSplits` for callers not editing splits
+ */
+export function resolveUpdatedSplits(
+  type: TransactionType,
+  inputSplits: TransactionSplit[] | undefined,
+  existingSplits: TransactionSplit[] | undefined,
+): TransactionSplit[] | undefined {
+  if (type === 'transfer') return undefined
+  if (inputSplits !== undefined) {
+    return inputSplits.length > 0 ? inputSplits : undefined
+  }
+  return existingSplits
+}
+
+/** True when `categoryId` is referenced on a transaction, split line, or recurring template. */
+export function isCategoryInUse(
+  categoryId: string,
+  transactions: ReadonlyArray<Pick<Transaction, 'categoryId' | 'splits'>>,
+  recurring: ReadonlyArray<{ categoryId: string }>,
+): boolean {
+  return (
+    transactions.some(
+      (tx) => tx.categoryId === categoryId || tx.splits?.some((s) => s.categoryId === categoryId),
+    ) || recurring.some((r) => r.categoryId === categoryId)
+  )
 }

@@ -6,8 +6,8 @@ import {
   ChevronDown,
   ChevronUp,
   Inbox,
+  MessageSquarePlus,
   Plus,
-  Sparkles,
   Trash2,
   X,
 } from '@lucide/vue'
@@ -119,12 +119,15 @@ function loadSample(sampleType: 'alif' | 'chase' | 'tinkoff') {
 <template>
   <section v-if="pendingCount > 0" class="drafts-inbox-section">
     <!-- Main Inbox Card -->
-    <div class="drafts-card surface-glass">
-      <div class="drafts-header" @click="isExpanded = !isExpanded; tickFeedback()">
-        <div class="header-left">
+    <div class="drafts-card">
+      <div class="drafts-header">
+        <button
+          type="button"
+          class="header-left header-toggle"
+          @click="isExpanded = !isExpanded; tickFeedback()"
+        >
           <div class="inbox-icon-wrap">
             <Inbox :size="18" class="inbox-icon" />
-            <span class="pulse-indicator" />
           </div>
           <div>
             <h3 class="inbox-title">
@@ -135,18 +138,23 @@ function loadSample(sampleType: 'alif' | 'chase' | 'tinkoff') {
               {{ t('home.draftsSubtitle') || '1-tap confirm or dismiss detected bank transactions' }}
             </p>
           </div>
-        </div>
+        </button>
 
         <div class="header-actions">
           <button
             type="button"
             class="icon-btn-ghost"
             :title="t('home.addDraft') || 'Paste SMS'"
-            @click.stop="openPasteModal"
+            @click="openPasteModal"
           >
             <Plus :size="16" />
           </button>
-          <button type="button" class="icon-btn-ghost" :aria-label="isExpanded ? 'Collapse' : 'Expand'">
+          <button
+            type="button"
+            class="icon-btn-ghost"
+            :aria-label="isExpanded ? 'Collapse' : 'Expand'"
+            @click="isExpanded = !isExpanded; tickFeedback()"
+          >
             <ChevronUp v-if="isExpanded" :size="18" />
             <ChevronDown v-else :size="18" />
           </button>
@@ -212,7 +220,7 @@ function loadSample(sampleType: 'alif' | 'chase' | 'tinkoff') {
   <!-- Compact Paste SMS trigger button when no drafts pending -->
   <div v-else class="compact-inbox-trigger">
     <button type="button" class="ingest-trigger-btn" @click="openPasteModal">
-      <Sparkles :size="14" class="sparkle-icon" />
+      <MessageSquarePlus :size="14" class="ingest-icon" />
       <span>{{ t('home.pasteBankSms') || 'Ingest Bank SMS / Push' }}</span>
     </button>
   </div>
@@ -220,10 +228,10 @@ function loadSample(sampleType: 'alif' | 'chase' | 'tinkoff') {
   <!-- Paste / Ingest Modal -->
   <Teleport to="body">
     <div v-if="pasteModalOpen" class="modal-backdrop" @click="closePasteModal">
-      <div class="modal-card surface-glass" @click.stop>
+      <div class="modal-card" @click.stop>
         <div class="modal-head">
           <div class="head-title">
-            <Sparkles :size="20" class="sparkle-icon" />
+            <MessageSquarePlus :size="18" class="ingest-icon" />
             <h4>{{ t('home.pasteBankSms') || 'Ingest Bank SMS / Notification' }}</h4>
           </div>
           <button type="button" class="close-btn" @click="closePasteModal">
@@ -269,7 +277,7 @@ function loadSample(sampleType: 'alif' | 'chase' | 'tinkoff') {
             {{ t('common.cancel') || 'Cancel' }}
           </button>
           <button type="button" class="btn-primary" @click="parseAndAdd">
-            <Sparkles :size="16" />
+            <Plus :size="16" />
             {{ t('home.parseAndDraft') || 'Parse & Add to Inbox' }}
           </button>
         </div>
@@ -284,90 +292,84 @@ function loadSample(sampleType: 'alif' | 'chase' | 'tinkoff') {
 }
 
 .drafts-card {
-  border-radius: var(--radius-xl, 1.25rem);
-  padding: 1rem;
-  border: 1px solid var(--color-outline-variant, rgba(255, 255, 255, 0.12));
-  background: var(--color-surface-container, rgba(255, 255, 255, 0.05));
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  border: 1px solid var(--color-outline-variant);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .drafts-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.header-toggle {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
   cursor: pointer;
-  user-select: none;
 }
 
 .header-left {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .inbox-icon-wrap {
   position: relative;
   width: 36px;
   height: 36px;
-  border-radius: 10px;
-  background: var(--color-primary-container, rgba(64, 156, 255, 0.15));
-  color: var(--color-primary, #3b82f6);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-container);
+  color: var(--color-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.pulse-indicator {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 8px #10b981;
+  flex-shrink: 0;
 }
 
 .inbox-title {
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: var(--text-body);
+  font-weight: 500;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  color: var(--color-on-surface, #fff);
+  gap: var(--space-2);
+  color: var(--color-on-surface);
   margin: 0;
 }
 
 .count-badge {
-  font-size: 0.75rem;
-  padding: 0.1rem 0.45rem;
-  border-radius: 12px;
-  background: #10b981;
-  color: #fff;
-  font-weight: 700;
+  font-size: var(--text-caption);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  font-weight: 500;
 }
 
 .inbox-subtitle {
-  font-size: 0.75rem;
-  color: var(--color-on-surface-variant, rgba(255, 255, 255, 0.6));
+  font-size: var(--text-caption);
+  color: var(--color-muted);
   margin: 0;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 
 .icon-btn-ghost {
   background: transparent;
   border: none;
-  color: var(--color-on-surface-variant, rgba(255, 255, 255, 0.6));
+  color: var(--color-muted);
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -375,26 +377,26 @@ function loadSample(sampleType: 'alif' | 'chase' | 'tinkoff') {
 }
 
 .drafts-list {
-  margin-top: 0.75rem;
+  margin-top: var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .draft-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.75rem;
-  border-radius: var(--radius-lg, 0.75rem);
-  background: var(--color-surface, rgba(255, 255, 255, 0.03));
-  border: 1px solid var(--color-outline-variant, rgba(255, 255, 255, 0.08));
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
 }
 
 .draft-meta {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1);
   flex: 1;
   min-width: 0;
 }
@@ -402,28 +404,28 @@ function loadSample(sampleType: 'alif' | 'chase' | 'tinkoff') {
 .draft-top-row {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .source-tag {
-  font-size: 0.65rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  background: var(--color-surface-variant, rgba(255, 255, 255, 0.1));
-  padding: 0.15rem 0.4rem;
-  border-radius: 4px;
-  color: var(--color-primary, #60a5fa);
+  font-size: 11px;
+  font-weight: 500;
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-xs);
+  color: var(--color-primary);
 }
 
 .draft-date {
-  font-size: 0.7rem;
-  color: var(--color-on-surface-variant, rgba(255, 255, 255, 0.5));
+  font-size: var(--text-caption);
+  color: var(--color-muted);
 }
 
 .draft-note {
-  font-size: 0.85rem;
+  font-size: var(--text-label);
   font-weight: 500;
-  color: var(--color-on-surface, #fff);
+  color: var(--color-on-surface);
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -433,15 +435,15 @@ function loadSample(sampleType: 'alif' | 'chase' | 'tinkoff') {
 .draft-category-row {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 
 .cat-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  font-size: 0.7rem;
-  color: var(--color-on-surface-variant, rgba(255, 255, 255, 0.7));
+  gap: var(--space-1);
+  font-size: 11px;
+  color: var(--color-on-surface-variant);
 }
 
 .cat-dot {
@@ -454,53 +456,53 @@ function loadSample(sampleType: 'alif' | 'chase' | 'tinkoff') {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.4rem;
-  margin-left: 0.75rem;
+  gap: var(--space-2);
+  margin-left: var(--space-3);
 }
 
 .amount-wrap {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .amount-wrap.expense {
-  color: var(--color-expense, #f87171);
+  color: var(--color-expense);
 }
 
 .amount-wrap.income {
-  color: var(--color-income, #34d399);
+  color: var(--color-income);
 }
 
 .draft-actions {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--space-1);
 }
 
 .btn-confirm {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  background: var(--color-primary, #3b82f6);
-  color: #fff;
+  gap: var(--space-1);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   border: none;
-  border-radius: 6px;
-  padding: 0.3rem 0.6rem;
-  font-size: 0.75rem;
-  font-weight: 600;
+  border-radius: var(--radius-xs);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-caption);
+  font-weight: 500;
   cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease;
+  transition: transform var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard);
 }
 
 .btn-confirm:active {
-  transform: scale(0.96);
+  transform: scale(0.98);
 }
 
 .btn-discard {
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
+  background: color-mix(in srgb, var(--color-error) 12%, transparent);
+  color: var(--color-error);
   border: none;
-  border-radius: 6px;
-  padding: 0.3rem 0.45rem;
+  border-radius: var(--radius-xs);
+  padding: var(--space-1) var(--space-2);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -508,7 +510,7 @@ function loadSample(sampleType: 'alif' | 'chase' | 'tinkoff') {
 }
 
 .btn-discard:active {
-  transform: scale(0.96);
+  transform: scale(0.98);
 }
 
 .compact-inbox-trigger {
@@ -519,24 +521,24 @@ function loadSample(sampleType: 'alif' | 'chase' | 'tinkoff') {
 .ingest-trigger-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.75rem;
-  border-radius: 20px;
-  font-size: 0.75rem;
-  background: var(--color-surface-container, rgba(255, 255, 255, 0.05));
-  border: 1px dashed var(--color-outline-variant, rgba(255, 255, 255, 0.15));
-  color: var(--color-on-surface-variant, rgba(255, 255, 255, 0.7));
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--text-caption);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
+  color: var(--color-on-surface-variant);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
 
 .ingest-trigger-btn:hover {
-  background: var(--color-surface-variant, rgba(255, 255, 255, 0.1));
+  background: var(--color-surface-container);
   color: var(--color-on-surface);
 }
 
-.sparkle-icon {
-  color: #eab308;
+.ingest-icon {
+  color: var(--color-primary);
 }
 
 /* Modal styles */
@@ -544,40 +546,39 @@ function loadSample(sampleType: 'alif' | 'chase' | 'tinkoff') {
   position: fixed;
   inset: 0;
   z-index: 999;
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  padding: var(--space-4);
 }
 
 .modal-card {
   width: 100%;
   max-width: 440px;
-  border-radius: var(--radius-xl, 1.25rem);
-  padding: 1.25rem;
-  background: var(--color-surface, #1e1e24);
-  border: 1px solid var(--color-outline-variant, rgba(255, 255, 255, 0.15));
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
+  box-shadow: var(--shadow-lg);
 }
 
 .modal-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-2);
 }
 
 .head-title {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .head-title h4 {
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: var(--text-body);
+  font-weight: 500;
   margin: 0;
   color: var(--color-on-surface);
 }
@@ -585,105 +586,105 @@ function loadSample(sampleType: 'alif' | 'chase' | 'tinkoff') {
 .close-btn {
   background: transparent;
   border: none;
-  color: var(--color-on-surface-variant);
+  color: var(--color-muted);
   cursor: pointer;
 }
 
 .modal-desc {
-  font-size: 0.8rem;
+  font-size: var(--text-label);
   color: var(--color-on-surface-variant);
-  line-height: 1.4;
-  margin-bottom: 0.75rem;
+  line-height: 1.45;
+  margin-bottom: var(--space-3);
 }
 
 .sample-pills {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem;
-  margin-bottom: 0.85rem;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
 }
 
 .sample-label {
-  font-size: 0.7rem;
+  font-size: var(--text-caption);
   color: var(--color-muted);
 }
 
 .sample-btn {
-  font-size: 0.7rem;
-  padding: 0.2rem 0.5rem;
-  border-radius: 12px;
+  font-size: var(--text-caption);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-xs);
   background: var(--color-surface-container);
   border: 1px solid var(--color-outline-variant);
-  color: var(--color-primary, #60a5fa);
+  color: var(--color-primary);
   cursor: pointer;
 }
 
 .input-group {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  margin-bottom: 0.75rem;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
 }
 
 .input-group label {
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   color: var(--color-on-surface-variant);
 }
 
 .text-input,
 .textarea-input {
   width: 100%;
-  padding: 0.6rem;
-  border-radius: 8px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
   background: var(--color-surface-container);
   border: 1px solid var(--color-outline-variant);
   color: var(--color-on-surface);
-  font-size: 0.85rem;
+  font-size: var(--text-label);
   outline: none;
   box-sizing: border-box;
 }
 
 .text-input:focus,
 .textarea-input:focus {
-  border-color: var(--color-primary, #3b82f6);
+  border-color: var(--color-primary);
 }
 
 .error-msg {
-  color: var(--color-error, #ef4444);
-  font-size: 0.75rem;
-  margin-bottom: 0.5rem;
+  color: var(--color-error);
+  font-size: var(--text-caption);
+  margin-bottom: var(--space-2);
 }
 
 .modal-foot {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
 }
 
 .btn-secondary {
-  padding: 0.5rem 0.85rem;
-  border-radius: 8px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
   background: transparent;
   border: 1px solid var(--color-outline-variant);
   color: var(--color-on-surface-variant);
-  font-size: 0.8rem;
+  font-size: var(--text-label);
   cursor: pointer;
 }
 
 .btn-primary {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.5rem 0.95rem;
-  border-radius: 8px;
-  background: var(--color-primary, #3b82f6);
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
   border: none;
-  color: var(--color-on-primary, #fff);
-  font-size: 0.8rem;
-  font-weight: 600;
+  color: var(--color-on-primary);
+  font-size: var(--text-label);
+  font-weight: 500;
   cursor: pointer;
 }
 </style>

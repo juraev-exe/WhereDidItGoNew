@@ -47,31 +47,26 @@ export function parseDeepLink(url: string): DeepLinkAction {
   }
 }
 
-async function handleAuthTokens(rawUrl: string, onComplete?: () => void) {
+/** Extracts a PKCE authorization code from a valid `wherediditgo://` auth callback URL. */
+export function extractAuthCodeFromDeepLink(rawUrl: string): string | null {
   try {
     const parsed = new URL(rawUrl)
-    if (parsed.protocol.toLowerCase() !== 'wherediditgo:') return
+    if (parsed.protocol.toLowerCase() !== 'wherediditgo:') return null
     const host = parsed.host.toLowerCase()
-    if (host !== 'auth-callback' && host !== 'login-callback') return
+    if (host !== 'auth-callback' && host !== 'login-callback') return null
+    const code = parsed.searchParams.get('code')?.trim()
+    return code || null
+  } catch {
+    return null
+  }
+}
 
-    // Prefer PKCE authorization code exchange over implicit token params
-    const authCode = parsed.searchParams.get('code')
-    if (authCode) {
-      const { error } = await supabase.auth.exchangeCodeForSession(authCode)
-      if (!error) {
-        onComplete?.()
-      }
-      return
-    }
-
-    const hashParams = new URLSearchParams(parsed.hash.startsWith('#') ? parsed.hash.slice(1) : parsed.hash)
-    const accessToken = hashParams.get('access_token') || parsed.searchParams.get('access_token')
-    const refreshToken = hashParams.get('refresh_token') || parsed.searchParams.get('refresh_token')
-    if (accessToken && refreshToken) {
-      await supabase.auth.setSession({
-        access_token: accessToken,
-        refresh_token: refreshToken,
-      })
+async function handleAuthTokens(rawUrl: string, onComplete?: () => void) {
+  try {
+    const authCode = extractAuthCodeFromDeepLink(rawUrl)
+    if (!authCode) return
+    const { error } = await supabase.auth.exchangeCodeForSession(authCode)
+    if (!error) {
       onComplete?.()
     }
   } catch (err) {

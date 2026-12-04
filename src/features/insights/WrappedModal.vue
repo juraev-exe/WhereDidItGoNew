@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { toast } from 'vue-sonner'
 import {
   Calendar,
   CheckCircle2,
   Flame,
   Share2,
-  Sparkles,
   X,
 } from '@lucide/vue'
 import AppButton from '@/components/ui/AppButton.vue'
@@ -120,18 +120,18 @@ function resumeTimer() {
 
 async function shareWrapped() {
   void successFeedback()
-  const summaryText = `✨ WhereDidItGo Wrapped (${props.data.monthLabel})\n` +
-    `💸 Savings Rate: ${props.data.savingsRate}%\n` +
-    `🏆 Superpower: ${props.data.badge.title} (${props.data.badge.subtitle})\n` +
-    (props.data.topCategory ? `🔥 #1 Spend: ${props.data.topCategory.name}\n` : '') +
-    `100% private & local-first personal finance.`
+  const summaryText = `WhereDidItGo — ${props.data.monthLabel}\n` +
+    `Savings Rate: ${props.data.savingsRate}%\n` +
+    `Summary: ${props.data.badge.title} (${props.data.badge.subtitle})\n` +
+    (props.data.topCategory ? `Top Category: ${props.data.topCategory.name}\n` : '') +
+    `Local-first personal finance.`
 
   if (isNative()) {
     try {
       await Share.share({
-        title: `WhereDidItGo Wrapped - ${props.data.monthLabel}`,
+        title: `WhereDidItGo - ${props.data.monthLabel}`,
         text: summaryText,
-        dialogTitle: 'Share your Wrapped',
+        dialogTitle: t('insights.wrappedShareBtn', 'Copy summary'),
       })
       return
     } catch {
@@ -141,7 +141,7 @@ async function shareWrapped() {
 
   try {
     await navigator.clipboard.writeText(summaryText)
-    alert(t('insights.wrappedCopied', 'Summary copied to clipboard!'))
+    toast.success(t('insights.wrappedCopied', 'Summary copied to clipboard'))
   } catch {
     // ignore
   }
@@ -195,33 +195,32 @@ onUnmounted(() => {
       <!-- Top Header -->
       <div class="story-header">
         <div class="story-badge-pill">
-          <Sparkles :size="14" class="text-amber-300" />
-          <span>{{ data.monthLabel }} Wrapped</span>
+          <Calendar :size="14" class="pill-accent-icon" />
+          <span>{{ data.monthLabel }}</span>
         </div>
         <button type="button" class="close-btn" @click.stop="emit('close')">
-          <X :size="22" />
+          <X :size="20" />
         </button>
       </div>
 
       <!-- SLIDE 0: Overview & Savings Rate -->
       <div v-if="currentSlide === 0" class="slide-content slide-0">
-        <div class="glow-orb orb-emerald" />
-        <span class="slide-tag">{{ t('insights.wrappedTagOverview', 'THE BIG PICTURE') }}</span>
-        <h2 class="slide-title">{{ t('insights.wrappedMonthOverview', 'Your Month in Numbers') }}</h2>
+        <span class="slide-tag">{{ t('insights.wrappedTagOverview', 'Monthly overview') }}</span>
+        <h2 class="slide-title">{{ t('insights.wrappedMonthOverview', 'Month in numbers') }}</h2>
 
-        <div class="hero-metric-box surface-glass">
-          <span class="metric-caption">{{ t('insights.wrappedTotalSpent', 'Total Money Spent') }}</span>
+        <div class="hero-metric-box">
+          <span class="metric-caption">{{ t('insights.wrappedTotalSpent', 'Total spent') }}</span>
           <div class="huge-money text-rose">
             <MoneyText :amount="data.totalOutflow" />
           </div>
           <div class="sub-stats-row">
             <div class="sub-stat">
-              <span class="sub-label">{{ t('insights.wrappedInflow', 'Earned') }}</span>
+              <span class="sub-label">{{ t('insights.wrappedInflow', 'Income') }}</span>
               <span class="sub-val text-emerald"><MoneyText :amount="data.totalInflow" /></span>
             </div>
             <div class="stat-divider" />
             <div class="sub-stat">
-              <span class="sub-label">{{ t('insights.wrappedNetSavings', 'Net Saved') }}</span>
+              <span class="sub-label">{{ t('insights.wrappedNetSavings', 'Net saved') }}</span>
               <span class="sub-val" :class="data.netSavings >= 0 ? 'text-emerald' : 'text-rose'">
                 <MoneyText :amount="data.netSavings" />
               </span>
@@ -229,21 +228,21 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <div class="savings-card surface-glass">
+        <div class="savings-card">
           <div class="savings-circle">
             <strong>{{ data.savingsRate }}%</strong>
-            <small>{{ t('insights.wrappedSaved', 'SAVED') }}</small>
+            <small>{{ t('insights.wrappedSaved', 'Saved') }}</small>
           </div>
           <div class="savings-info">
-            <h4>{{ t('insights.wrappedSavingsRate', 'Savings Rate') }}</h4>
+            <h4>{{ t('insights.wrappedSavingsRate', 'Savings rate') }}</h4>
             <p v-if="data.savingsRateDelta > 0" class="text-emerald">
-              ▲ +{{ data.savingsRateDelta }}% {{ t('insights.wrappedVsLastMonth', 'higher than last month!') }}
+              +{{ data.savingsRateDelta }}% {{ t('insights.wrappedVsLastMonth', 'higher than last month') }}
             </p>
             <p v-else-if="data.savingsRate >= 20">
-              {{ t('insights.wrappedHealthyBuffer', 'Great work maintaining a solid safety buffer.') }}
+              {{ t('insights.wrappedHealthyBuffer', 'Savings buffer maintained.') }}
             </p>
             <p v-else>
-              {{ t('insights.wrappedKeepGoing', 'Every dollar tracked builds financial awareness.') }}
+              {{ t('insights.wrappedKeepGoing', 'Every tracked transaction improves budget clarity.') }}
             </p>
           </div>
         </div>
@@ -251,27 +250,26 @@ onUnmounted(() => {
 
       <!-- SLIDE 1: Top Category -->
       <div v-else-if="currentSlide === 1" class="slide-content slide-1">
-        <div class="glow-orb orb-violet" />
-        <span class="slide-tag">{{ t('insights.wrappedTagCategory', '#1 SPENDING OBSESSION') }}</span>
-        <h2 class="slide-title">{{ t('insights.wrappedWhereWent', 'Where Did It Go?') }}</h2>
+        <span class="slide-tag">{{ t('insights.wrappedTagCategory', 'Top category') }}</span>
+        <h2 class="slide-title">{{ t('insights.wrappedWhereWent', 'Spending breakdown') }}</h2>
 
-        <div v-if="data.topCategory" class="top-cat-hero surface-glass">
+        <div v-if="data.topCategory" class="top-cat-hero">
           <div
             class="top-cat-icon-halo"
-            :style="{ background: `color-mix(in srgb, ${data.topCategory.color} 30%, transparent)` }"
+            :style="{ background: `color-mix(in srgb, ${data.topCategory.color} 18%, #19191b)` }"
           >
-            <IconByName :name="data.topCategory.icon" :size="36" />
+            <IconByName :name="data.topCategory.icon" :size="32" />
           </div>
           <h3 class="top-cat-name">{{ data.topCategory.name }}</h3>
           <div class="top-cat-amount">
             <MoneyText :amount="data.topCategory.amount" />
           </div>
           <span class="top-cat-pct-badge">
-            {{ data.topCategory.percent }}% {{ t('insights.wrappedOfAllSpend', 'of all spending') }}
+            {{ data.topCategory.percent }}% {{ t('insights.wrappedOfAllSpend', 'of total spending') }}
           </span>
         </div>
 
-        <div v-if="data.topCategories.length > 1" class="runner-ups-list surface-glass">
+        <div v-if="data.topCategories.length > 1" class="runner-ups-list">
           <div
             v-for="(cat, i) in data.topCategories.slice(1)"
             :key="cat.id"
@@ -286,28 +284,27 @@ onUnmounted(() => {
 
       <!-- SLIDE 2: Splurge & Day Rhythm -->
       <div v-else-if="currentSlide === 2" class="slide-content slide-2">
-        <div class="glow-orb orb-amber" />
-        <span class="slide-tag">{{ t('insights.wrappedTagPatterns', 'SPENDING RHYTHM') }}</span>
-        <h2 class="slide-title">{{ t('insights.wrappedPatternsTitle', 'Your Daily Habits') }}</h2>
+        <span class="slide-tag">{{ t('insights.wrappedTagPatterns', 'Spending cadence') }}</span>
+        <h2 class="slide-title">{{ t('insights.wrappedPatternsTitle', 'Daily patterns') }}</h2>
 
-        <div v-if="data.biggestExpense" class="splurge-card surface-glass">
+        <div v-if="data.biggestExpense" class="splurge-card">
           <div class="splurge-header">
-            <Flame :size="20" class="text-amber-400" />
-            <span>{{ t('insights.wrappedBiggestSplurge', 'Single Biggest Outflow') }}</span>
+            <Flame :size="18" class="pill-accent-icon" />
+            <span>{{ t('insights.wrappedBiggestSplurge', 'Largest single outflow') }}</span>
           </div>
           <div class="splurge-amount">
             <MoneyText :amount="data.biggestExpense.amount" />
           </div>
-          <p class="splurge-note">“{{ data.biggestExpense.note }}”</p>
+          <p class="splurge-note">{{ data.biggestExpense.note }}</p>
           <small class="splurge-date">{{ data.biggestExpense.date }}</small>
         </div>
 
-        <div v-if="data.busiestDayOfWeek" class="day-rhythm-card surface-glass">
+        <div v-if="data.busiestDayOfWeek" class="day-rhythm-card">
           <div class="day-icon">
-            <Calendar :size="22" class="text-cyan-400" />
+            <Calendar :size="20" class="pill-accent-icon" />
           </div>
           <div>
-            <h4>{{ data.busiestDayOfWeek.dayName }}s {{ t('insights.wrappedFavDay', 'were your favorite!') }}</h4>
+            <h4>{{ data.busiestDayOfWeek.dayName }} {{ t('insights.wrappedFavDay', 'was your busiest spending day') }}</h4>
             <p>
               {{ data.busiestDayOfWeek.count }} {{ t('insights.wrappedTxsTotal', 'transactions totaling') }}
               <strong><MoneyText :amount="data.busiestDayOfWeek.totalAmount" /></strong>
@@ -316,15 +313,14 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <!-- SLIDE 3: Financial Superpower & Badge -->
+      <!-- SLIDE 3: Monthly Summary Badge -->
       <div v-else-if="currentSlide === 3" class="slide-content slide-3">
-        <div class="glow-orb orb-pink" />
-        <span class="slide-tag">{{ t('insights.wrappedTagBadge', 'SUPERPOWER UNLOCKED') }}</span>
-        <h2 class="slide-title">{{ t('insights.wrappedBadgeTitle', 'Your Financial Identity') }}</h2>
+        <span class="slide-tag">{{ t('insights.wrappedTagBadge', 'Monthly summary') }}</span>
+        <h2 class="slide-title">{{ t('insights.wrappedBadgeTitle', 'Ledger profile') }}</h2>
 
-        <div class="badge-hero-card surface-glass">
-          <div class="badge-emoji-box" :style="{ background: data.badge.gradient }">
-            <span class="badge-emoji">{{ data.badge.icon }}</span>
+        <div class="badge-hero-card">
+          <div class="badge-emoji-box">
+            <IconByName :name="data.badge.icon" :size="32" class="pill-accent-icon" />
           </div>
           <h3 class="badge-title">{{ data.badge.title }}</h3>
           <p class="badge-subtitle">{{ data.badge.subtitle }}</p>
@@ -332,38 +328,38 @@ onUnmounted(() => {
           <div class="milestones-row">
             <div class="milestone-box">
               <strong>{{ data.totalTransactions }}</strong>
-              <small>{{ t('insights.wrappedLoggedTxs', 'Logged Txs') }}</small>
+              <small>{{ t('insights.wrappedLoggedTxs', 'Entries') }}</small>
             </div>
             <div v-if="data.debtsPaidTotal > 0" class="milestone-box">
               <strong><MoneyText :amount="data.debtsPaidTotal" /></strong>
-              <small>{{ t('insights.wrappedDebtsRepaid', 'Lifetime Debts Paid') }}</small>
+              <small>{{ t('insights.wrappedDebtsRepaid', 'Debts repaid') }}</small>
             </div>
             <div class="milestone-box">
               <strong><MoneyText :amount="data.dailyAverage" /></strong>
-              <small>{{ t('insights.wrappedDailyAvg', 'Daily Burn') }}</small>
+              <small>{{ t('insights.wrappedDailyAvg', 'Daily average') }}</small>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- SLIDE 4: Master Wrapped Summary & Share -->
+      <!-- SLIDE 4: Summary & Share -->
       <div v-else-if="currentSlide === 4" class="slide-content slide-4">
-        <div class="glow-orb orb-cyan" />
-        <span class="slide-tag">{{ t('insights.wrappedTagComplete', 'READY TO SHARE') }}</span>
-        <h2 class="slide-title">{{ t('insights.wrappedSummaryTitle', 'WhereDidItGo Wrapped') }}</h2>
+        <span class="slide-tag">{{ t('insights.wrappedTagComplete', 'Summary') }}</span>
+        <h2 class="slide-title">{{ t('insights.wrappedSummaryTitle', 'Monthly Summary') }}</h2>
 
         <!-- Shareable card -->
-        <div class="summary-share-card surface-glass">
+        <div class="summary-share-card">
           <div class="share-card-header">
             <div class="brand-row">
-              <Sparkles :size="18" class="text-cyan-400" />
               <strong>WhereDidItGo</strong>
             </div>
             <span class="month-pill">{{ data.monthLabel }}</span>
           </div>
 
           <div class="share-badge-highlight">
-            <span class="share-icon">{{ data.badge.icon }}</span>
+            <div class="share-icon-box">
+              <IconByName :name="data.badge.icon" :size="20" class="pill-accent-icon" />
+            </div>
             <div>
               <h4>{{ data.badge.title }}</h4>
               <p>{{ data.badge.subtitle }}</p>
@@ -390,15 +386,15 @@ onUnmounted(() => {
           </div>
 
           <div class="privacy-seal">
-            <CheckCircle2 :size="14" class="text-emerald-400" />
-            <span>100% Local-First & Private</span>
+            <CheckCircle2 :size="14" class="text-emerald" />
+            <span>Local-first & private</span>
           </div>
         </div>
 
-        <div class="action-buttons-wrap interactive-btn">
+        <div class="action-buttons-wrap">
           <AppButton block variant="filled" size="lg" class="share-btn" @click.stop="shareWrapped">
             <Share2 :size="18" />
-            <span>{{ t('insights.wrappedShareBtn', 'Share My Wrapped') }}</span>
+            <span>{{ t('insights.wrappedShareBtn', 'Copy summary') }}</span>
           </AppButton>
           <AppButton block variant="tonal" size="md" class="close-pill-btn" @click.stop="emit('close')">
             {{ t('common.close', 'Close') }}
@@ -414,28 +410,27 @@ onUnmounted(() => {
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background: rgba(0, 0, 0, 0.88);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  background: rgba(15, 15, 16, 0.88);
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: var(--space-4);
   user-select: none;
 }
 
 .wrapped-container {
   position: relative;
   width: 100%;
-  max-width: 410px;
-  height: 92vh;
-  max-height: 800px;
-  background: radial-gradient(130% 100% at 50% 0%, #151a2a 0%, #080a10 100%);
-  border-radius: 28px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 30px 80px -10px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  max-width: 400px;
+  height: 90vh;
+  max-height: 760px;
+  background: #0f0f10;
+  border-radius: var(--radius-xl);
+  border: 1px solid rgba(237, 237, 237, 0.08);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
   display: flex;
   flex-direction: column;
-  padding: 1.25rem 1.25rem 1.5rem;
+  padding: var(--space-5);
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -443,23 +438,22 @@ onUnmounted(() => {
 /* Progress bar segments at the top */
 .progress-bars-row {
   display: flex;
-  gap: 6px;
-  margin-bottom: 0.9rem;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
 }
 
 .progress-bar-track {
   flex: 1;
-  height: 3.5px;
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 9999px;
+  height: 3px;
+  background: rgba(237, 237, 237, 0.14);
+  border-radius: var(--radius-full);
   overflow: hidden;
 }
 
 .progress-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, #2dd4bf, #38bdf8);
-  box-shadow: 0 0 10px rgba(45, 212, 191, 0.5);
-  border-radius: 9999px;
+  background: #2dd4bf;
+  border-radius: var(--radius-full);
   transition: width 0.05s linear;
 }
 
@@ -468,164 +462,118 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1.2rem;
+  margin-bottom: var(--space-4);
   z-index: 10;
 }
 
 .story-badge-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #f1f5f9;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  background: #141415;
+  border: 1px solid rgba(237, 237, 237, 0.08);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: #ededed;
+}
+
+.pill-accent-icon {
+  color: #2dd4bf;
 }
 
 .close-btn {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #141415;
+  border: 1px solid rgba(237, 237, 237, 0.08);
   border-radius: 50%;
   width: 36px;
   height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #e2e8f0;
+  color: #a1a1a6;
   cursor: pointer;
-  transition: transform 0.15s ease, background 0.15s ease;
+  transition: transform var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
 
 .close-btn:hover {
-  background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
+  background: #19191b;
+  color: #ededed;
 }
 
 .close-btn:active {
-  transform: scale(0.92);
+  transform: scale(0.96);
 }
 
-/* Slide general content */
+/* Slide content */
 .slide-content {
   position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  animation: slideFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: slideFadeIn var(--duration-normal) var(--ease-standard) both;
   z-index: 5;
 }
 
 @keyframes slideFadeIn {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.97);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
 .slide-tag {
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
+  font-size: var(--text-caption);
+  font-weight: 500;
   color: #2dd4bf;
-  text-transform: uppercase;
-  margin-bottom: 0.35rem;
+  margin-bottom: var(--space-1);
 }
 
 .slide-title {
-  font-size: 1.7rem;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  background: linear-gradient(135deg, #ffffff 40%, #cbd5e1 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  margin: 0 0 1.25rem;
-  line-height: 1.2;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.625rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #ededed;
+  margin: 0 0 var(--space-5);
+  line-height: 1.15;
 }
 
-/* Glow Orbs */
-.glow-orb {
-  position: absolute;
-  width: 280px;
-  height: 280px;
-  border-radius: 50%;
-  filter: blur(80px);
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0.35;
-}
-
-.orb-emerald {
-  background: #10b981;
-  top: 10%;
-  left: 20%;
-}
-
-.orb-violet {
-  background: #8b5cf6;
-  top: 25%;
-  right: 10%;
-}
-
-.orb-amber {
-  background: #f59e0b;
-  top: 15%;
-  left: 15%;
-}
-
-.orb-pink {
-  background: #ec4899;
-  top: 20%;
-  right: 15%;
-}
-
-.orb-cyan {
-  background: #06b6d4;
-  top: 10%;
-  left: 25%;
-}
-
-/* Glass components */
+/* Editorial surfaces */
 .hero-metric-box {
-  padding: 1.35rem;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  margin-bottom: 1rem;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: #141415;
+  border: 1px solid rgba(237, 237, 237, 0.08);
+  margin-bottom: var(--space-3);
 }
 
 .metric-caption {
-  font-size: 0.8rem;
-  color: #94a3b8;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: var(--text-caption);
+  color: #85858b;
+  font-weight: 500;
 }
 
 .huge-money {
-  font-size: 2.35rem;
-  font-weight: 900;
-  letter-spacing: -0.03em;
-  margin: 0.35rem 0 0.85rem;
+  font-size: 2.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: var(--space-1) 0 var(--space-3);
+  font-variant-numeric: tabular-nums;
 }
 
 .sub-stats-row {
   display: flex;
   align-items: center;
   justify-content: space-around;
-  padding-top: 0.85rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: var(--space-3);
+  border-top: 1px solid rgba(237, 237, 237, 0.08);
 }
 
 .sub-stat {
@@ -635,75 +583,71 @@ onUnmounted(() => {
 }
 
 .sub-label {
-  font-size: 0.72rem;
-  color: #94a3b8;
-  text-transform: uppercase;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-size: var(--text-caption);
+  color: #85858b;
+  font-weight: 500;
 }
 
 .sub-val {
-  font-size: 1.05rem;
-  font-weight: 800;
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-divider {
   width: 1px;
   height: 28px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(237, 237, 237, 0.08);
 }
 
 .savings-card {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 1.15rem;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: #141415;
+  border: 1px solid rgba(237, 237, 237, 0.08);
 }
 
 .savings-circle {
-  width: 66px;
-  height: 66px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
-  background: conic-gradient(#10b981 0% 80%, rgba(255, 255, 255, 0.1) 80% 100%);
+  background: #19191b;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 2px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+  border: 1px solid rgba(45, 212, 191, 0.35);
 }
 
 .savings-circle strong {
-  font-size: 1.1rem;
-  font-weight: 900;
-  color: #fff;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: #ededed;
+  font-variant-numeric: tabular-nums;
 }
 
 .savings-circle small {
-  font-size: 0.55rem;
-  font-weight: 800;
-  color: #a7f3d0;
-  letter-spacing: 0.05em;
+  font-size: 10px;
+  font-weight: 500;
+  color: #2dd4bf;
 }
 
 .savings-info h4 {
-  font-size: 0.98rem;
-  font-weight: 800;
-  margin: 0 0 3px;
-  color: #fff;
+  font-size: var(--text-body);
+  font-weight: 500;
+  margin: 0 0 2px;
+  color: #ededed;
 }
 
 .savings-info p {
-  font-size: 0.82rem;
-  color: #94a3b8;
+  font-size: var(--text-label);
+  color: #a1a1a6;
   margin: 0;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 /* Slide 1 Top Category */
@@ -711,150 +655,143 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 1.6rem 1rem;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  margin-bottom: 1rem;
+  padding: var(--space-6) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: #141415;
+  border: 1px solid rgba(237, 237, 237, 0.08);
+  margin-bottom: var(--space-3);
   text-align: center;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
 }
 
 .top-cat-icon-halo {
-  width: 76px;
-  height: 76px;
-  border-radius: 50%;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(237, 237, 237, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 0.85rem;
-  box-shadow: 0 0 35px rgba(139, 92, 246, 0.45);
+  margin-bottom: var(--space-3);
+  color: #ededed;
 }
 
 .top-cat-name {
-  font-size: 1.3rem;
-  font-weight: 800;
-  color: #fff;
-  margin: 0 0 0.35rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: #ededed;
+  margin: 0 0 var(--space-1);
 }
 
 .top-cat-amount {
-  font-size: 2rem;
-  font-weight: 900;
+  font-size: 1.875rem;
+  font-weight: 600;
   letter-spacing: -0.02em;
-  color: #fff;
-  margin-bottom: 0.5rem;
+  color: #ededed;
+  margin-bottom: var(--space-2);
+  font-variant-numeric: tabular-nums;
 }
 
 .top-cat-pct-badge {
   display: inline-block;
-  padding: 4px 12px;
-  border-radius: 9999px;
-  background: rgba(139, 92, 246, 0.25);
-  border: 1px solid rgba(139, 92, 246, 0.35);
-  color: #ddd6fe;
-  font-size: 0.78rem;
-  font-weight: 700;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-xs);
+  background: #19191b;
+  border: 1px solid rgba(237, 237, 237, 0.08);
+  color: #2dd4bf;
+  font-size: var(--text-caption);
+  font-weight: 500;
 }
 
 .runner-ups-list {
-  padding: 0.9rem 1.2rem;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: #141415;
+  border: 1px solid rgba(237, 237, 237, 0.08);
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  gap: var(--space-2);
 }
 
 .runner-up-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.88rem;
+  font-size: var(--text-label);
 }
 
 .runner-rank {
-  font-weight: 800;
-  color: #94a3b8;
-  width: 26px;
+  font-weight: 500;
+  color: #85858b;
+  width: 24px;
 }
 
 .runner-name {
   flex: 1;
-  color: #e2e8f0;
-  font-weight: 500;
+  color: #ededed;
+  font-weight: 400;
 }
 
 .runner-amt {
-  font-weight: 700;
-  color: #fff;
+  font-weight: 500;
+  color: #ededed;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Slide 2 Splurge & Rhythm */
 .splurge-card {
-  padding: 1.35rem;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  margin-bottom: 1rem;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: #141415;
+  border: 1px solid rgba(237, 237, 237, 0.08);
+  margin-bottom: var(--space-3);
 }
 
 .splurge-header {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.8rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #fbbf24;
-  margin-bottom: 0.5rem;
+  gap: var(--space-2);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: #a1a1a6;
+  margin-bottom: var(--space-2);
 }
 
 .splurge-amount {
-  font-size: 2rem;
-  font-weight: 900;
-  color: #fff;
+  font-size: 1.875rem;
+  font-weight: 600;
+  color: #ededed;
   letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .splurge-note {
-  font-size: 0.95rem;
-  color: #e2e8f0;
-  margin: 0.35rem 0;
-  font-style: italic;
+  font-size: var(--text-body);
+  color: #ededed;
+  margin: var(--space-1) 0;
 }
 
 .splurge-date {
-  font-size: 0.75rem;
-  color: #94a3b8;
-  font-weight: 600;
+  font-size: var(--text-caption);
+  color: #85858b;
+  font-weight: 400;
 }
 
 .day-rhythm-card {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 1.15rem;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: #141415;
+  border: 1px solid rgba(237, 237, 237, 0.08);
 }
 
 .day-icon {
-  width: 50px;
-  height: 50px;
-  border-radius: 16px;
-  background: rgba(6, 182, 212, 0.2);
-  border: 1px solid rgba(6, 182, 212, 0.3);
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: #19191b;
+  border: 1px solid rgba(237, 237, 237, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -862,60 +799,54 @@ onUnmounted(() => {
 }
 
 .day-rhythm-card h4 {
-  font-size: 0.98rem;
-  font-weight: 800;
+  font-size: var(--text-body);
+  font-weight: 500;
   margin: 0 0 2px;
-  color: #fff;
+  color: #ededed;
 }
 
 .day-rhythm-card p {
-  font-size: 0.82rem;
-  color: #94a3b8;
+  font-size: var(--text-caption);
+  color: #a1a1a6;
   margin: 0;
 }
 
-/* Slide 3 Superpower Badge */
+/* Slide 3 Badge */
 .badge-hero-card {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 1.85rem 1.25rem;
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  padding: var(--space-6) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: #141415;
+  border: 1px solid rgba(237, 237, 237, 0.08);
 }
 
 .badge-emoji-box {
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-lg);
+  background: #19191b;
+  border: 1px solid rgba(237, 237, 237, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 1rem;
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
-  border: 2px solid rgba(255, 255, 255, 0.2);
-}
-
-.badge-emoji {
-  font-size: 2.85rem;
+  margin-bottom: var(--space-4);
 }
 
 .badge-title {
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: #fff;
-  margin: 0 0 0.35rem;
+  font-size: 1.375rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: #ededed;
+  margin: 0 0 var(--space-1);
 }
 
 .badge-subtitle {
-  font-size: 0.88rem;
-  color: #cbd5e1;
-  margin: 0 0 1.5rem;
+  font-size: var(--text-label);
+  color: #a1a1a6;
+  margin: 0 0 var(--space-5);
   line-height: 1.4;
 }
 
@@ -923,8 +854,8 @@ onUnmounted(() => {
   display: flex;
   width: 100%;
   justify-content: space-around;
-  padding-top: 1rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: var(--space-4);
+  border-top: 1px solid rgba(237, 237, 237, 0.08);
 }
 
 .milestone-box {
@@ -934,29 +865,25 @@ onUnmounted(() => {
 }
 
 .milestone-box strong {
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: #fff;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: #ededed;
+  font-variant-numeric: tabular-nums;
 }
 
 .milestone-box small {
-  font-size: 0.72rem;
-  color: #94a3b8;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-weight: 600;
+  font-size: var(--text-caption);
+  color: #85858b;
+  font-weight: 400;
 }
 
 /* Slide 4 Summary & Share */
 .summary-share-card {
-  padding: 1.35rem;
-  border-radius: 24px;
-  background: linear-gradient(170deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  margin-bottom: 1.25rem;
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: #141415;
+  border: 1px solid rgba(237, 237, 237, 0.08);
+  margin-bottom: var(--space-4);
   display: flex;
   flex-direction: column;
 }
@@ -965,155 +892,139 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-4);
 }
 
 .brand-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: #ffffff;
-  font-size: 0.95rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  gap: var(--space-2);
+  color: #ededed;
+  font-size: var(--text-body);
+  font-weight: 500;
 }
 
 .month-pill {
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #cbd5e1;
+  font-size: var(--text-caption);
+  font-weight: 500;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-xs);
+  background: #19191b;
+  border: 1px solid rgba(237, 237, 237, 0.08);
+  color: #a1a1a6;
 }
 
 .share-badge-highlight {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
-  padding: 0.85rem 1rem;
-  border-radius: 18px;
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.14) 0%, rgba(45, 212, 191, 0.08) 100%);
-  border: 1px solid rgba(56, 189, 248, 0.28);
-  margin-bottom: 1rem;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: #19191b;
+  border: 1px solid rgba(237, 237, 237, 0.08);
+  margin-bottom: var(--space-4);
 }
 
-.share-icon {
-  font-size: 2.2rem;
+.share-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: #141415;
+  border: 1px solid rgba(237, 237, 237, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 
 .share-badge-highlight h4 {
-  font-size: 1.05rem;
-  font-weight: 800;
+  font-size: var(--text-body);
+  font-weight: 500;
   margin: 0;
-  color: #f8fafc;
-  letter-spacing: -0.01em;
+  color: #ededed;
 }
 
 .share-badge-highlight p {
-  font-size: 0.78rem;
+  font-size: var(--text-caption);
   margin: 2px 0 0;
-  color: #94a3b8;
+  color: #a1a1a6;
   line-height: 1.35;
 }
 
 .share-stats-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
 }
 
 .share-stat {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 0.75rem 0.85rem;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: transform 0.2s ease;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: #19191b;
+  border: 1px solid rgba(237, 237, 237, 0.08);
 }
 
 .share-stat small {
-  font-size: 0.68rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #94a3b8;
+  font-size: var(--text-caption);
+  font-weight: 400;
+  color: #85858b;
 }
 
 .share-stat strong {
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: #f8fafc;
-  letter-spacing: -0.02em;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #ededed;
+  font-variant-numeric: tabular-nums;
 }
 
 .privacy-seal {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #34d399;
-  background: rgba(16, 185, 129, 0.1);
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  border-radius: 9999px;
-  padding: 6px 14px;
+  gap: var(--space-1);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: #4ade80;
+  background: #19191b;
+  border: 1px solid rgba(74, 222, 128, 0.24);
+  border-radius: var(--radius-xs);
+  padding: var(--space-1) var(--space-3);
   margin: 0 auto;
 }
 
 .action-buttons-wrap {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: var(--space-2);
 }
 
 .share-btn {
-  background: linear-gradient(135deg, #0ea5e9 0%, #14b8a6 100%) !important;
-  color: #ffffff !important;
-  font-weight: 700 !important;
-  border-radius: 9999px !important;
-  height: 48px !important;
-  border: none !important;
-  box-shadow: 0 10px 25px -4px rgba(14, 165, 233, 0.45) !important;
-  letter-spacing: -0.01em;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
-}
-
-.share-btn:active {
-  transform: scale(0.97) !important;
+  background: #ededed;
+  color: #141415;
+  font-weight: 500;
+  border-radius: var(--radius-md);
+  height: 44px;
 }
 
 .close-pill-btn {
-  background: rgba(255, 255, 255, 0.07) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  color: #e2e8f0 !important;
-  border-radius: 9999px !important;
-  height: 44px !important;
-  font-weight: 600 !important;
-  transition: transform 0.15s ease !important;
+  background: #19191b;
+  border: 1px solid rgba(237, 237, 237, 0.08);
+  color: #ededed;
+  border-radius: var(--radius-md);
+  height: 44px;
+  font-weight: 500;
 }
 
-.close-pill-btn:active {
-  transform: scale(0.97) !important;
-}
-
-/* Colors */
+/* Semantic text tones */
 .text-rose {
-  color: #f43f5e;
+  color: #f87171;
 }
 
 .text-emerald {
-  color: #10b981;
+  color: #4ade80;
 }
 </style>

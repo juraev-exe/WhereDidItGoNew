@@ -161,26 +161,21 @@ const essentialRatioLabel = computed(() =>
   flex-direction: column;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-3);
+  padding: var(--space-3);
   border-radius: var(--radius-lg);
-  border: 1px solid color-mix(in srgb, var(--color-outline) 12%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, white 24%, transparent),
-    var(--shadow-sm);
-  transition: transform var(--duration-fast) var(--ease-spring),
-              box-shadow var(--duration-fast) var(--ease-standard);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
+  box-shadow: var(--shadow-sm);
+  transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
   user-select: none;
 }
 
 .kpi-card:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, white 32%, transparent),
-    var(--shadow-md);
+  background: var(--color-surface-container);
 }
 
 .kpi-card:active {
-  transform: scale(0.98);
+  transform: scale(0.99);
 }
 
 .card-top {
@@ -191,40 +186,33 @@ const essentialRatioLabel = computed(() =>
 }
 
 .card-icon-squircle {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
-  color: var(--color-primary);
+  background: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
+  color: var(--color-on-surface-variant);
 }
 
-.icon-burn {
-  background: color-mix(in srgb, var(--color-warning) 16%, transparent);
-  color: var(--color-warning);
-}
-
-.icon-projected {
-  background: color-mix(in srgb, var(--color-tertiary) 15%, transparent);
-  color: var(--color-tertiary);
-}
-
+.icon-burn,
+.icon-projected,
 .icon-split {
-  background: color-mix(in srgb, var(--color-success) 15%, transparent);
-  color: var(--color-success);
+  background: var(--color-surface-container);
+  color: var(--color-on-surface-variant);
 }
 
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: var(--space-1);
   font-size: var(--text-caption);
-  font-weight: 700;
+  font-weight: 500;
   padding: 2px var(--space-2);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-xs);
   background: var(--color-surface-container);
   color: var(--color-on-surface);
   line-height: 1.2;
@@ -272,7 +260,7 @@ const essentialRatioLabel = computed(() =>
 
 .kpi-label {
   font-size: var(--text-caption);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-muted);
   line-height: 1.2;
   white-space: nowrap;
@@ -282,15 +270,15 @@ const essentialRatioLabel = computed(() =>
 
 .kpi-figure {
   font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 700;
+  font-size: 1.25rem;
+  font-weight: 500;
   color: var(--color-on-surface);
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
 
 .kpi-sub {
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   color: var(--color-muted);
   line-height: 1.3;
   margin: 0;

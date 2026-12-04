@@ -92,18 +92,36 @@ export function parseMoneyToMinor(input: string | number | null | undefined): nu
 /** True when the amount field is a running calculation, not a single number. */
 export function amountHasExpression(input: string): boolean {
   const expr = input.replace(/[−–—]/g, '-').replace(/\s/g, '')
-  return /[+]/.test(expr) || /[0-9.]-/.test(expr)
+  return /[+]/.test(expr) || /[0-9.,]-/.test(expr)
+}
+
+function normalizeNumberToken(tok: string): string {
+  if (tok.includes(',') && tok.includes('.')) {
+    return tok.lastIndexOf(',') > tok.lastIndexOf('.')
+      ? tok.replace(/\./g, '').replace(',', '.')
+      : tok.replace(/,/g, '')
+  }
+  if (tok.includes(',')) {
+    if (/^\d{1,3}(,\d{3})+$/.test(tok)) return tok.replace(/,/g, '')
+    const last = tok.lastIndexOf(',')
+    return tok.slice(0, last).replace(/,/g, '') + '.' + tok.slice(last + 1)
+  }
+  if (tok.indexOf('.') !== tok.lastIndexOf('.')) {
+    if (/^\d{1,3}(\.\d{3})+$/.test(tok)) return tok.replace(/\./g, '')
+    const last = tok.lastIndexOf('.')
+    return tok.slice(0, last).replace(/\./g, '') + '.' + tok.slice(last + 1)
+  }
+  return tok
 }
 
 export function evaluateAmountExpression(input: string): number {
   const expr = input
     .trim()
-    .replace(/,/g, '.')
     .replace(/[−–—]/g, '-')
     .replace(/\s/g, '')
-  if (!expr || expr === '-' || expr === '+' || expr === '.') return 0
+  if (!expr || expr === '-' || expr === '+' || expr === '.' || expr === ',') return 0
 
-  const tokens = expr.match(/(\d+\.?\d*|\.\d+|[+-])/g)
+  const tokens = expr.match(/(\d[\d.,]*|[.,]\d+|[+-])/g)
   if (!tokens) return 0
 
   let total = 0
@@ -121,7 +139,7 @@ export function evaluateAmountExpression(input: string): number {
       expectingNumber = true
       continue
     }
-    const n = Number.parseFloat(tok)
+    const n = Number.parseFloat(normalizeNumberToken(tok))
     if (!Number.isFinite(n)) continue
     total += sign * n
     hasNumber = true

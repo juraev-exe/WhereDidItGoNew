@@ -132,6 +132,7 @@ async function syncAccountBalances(
   localManualBases: Map<string, number>,
   remoteAccounts: Database['public']['Tables']['accounts']['Row'][],
   remoteTransactions: Database['public']['Tables']['transactions']['Row'][],
+  pulledAccountIds: ReadonlySet<string> = new Set(),
 ): Promise<void> {
   const remoteManualBases = new Map<string, number>()
   const remoteAccMap = new Map(remoteAccounts.map((a) => [a.id, a]))
@@ -157,7 +158,9 @@ async function syncAccountBalances(
 
   const allAccs = await db.accounts.toArray()
   for (const acc of allAccs) {
-    acc.balance = localManualBases.get(acc.id) ?? remoteManualBases.get(acc.id) ?? 0
+    acc.balance = pulledAccountIds.has(acc.id)
+      ? (remoteManualBases.get(acc.id) ?? localManualBases.get(acc.id) ?? 0)
+      : (localManualBases.get(acc.id) ?? remoteManualBases.get(acc.id) ?? 0)
   }
 
   const allTxs = await db.transactions.toArray()
@@ -183,6 +186,82 @@ async function syncAccountBalances(
 }
 
 /**
+ * Pure timestamp comparison for two-way sync of entities carrying `updatedAt` / `updated_at`.
+ * Never pushes a stale local row over a newer remote row.
+ */
+export function diffTimestampedRows<
+  L extends { id: string; updatedAt: string },
+  R extends { id: string; updated_at: string },
+>(localRows: ReadonlyArray<L>, remoteRows: ReadonlyArray<R>): { toPush: L[]; toPull: R[] } {
+  const remoteMap = new Map(remoteRows.map((r) => [r.id, r]))
+  const localMap = new Map(localRows.map((l) => [l.id, l]))
+
+  const toPush = localRows.filter((l) => {
+    const r = remoteMap.get(l.id)
+    if (!r) return true
+    return new Date(l.updatedAt).getTime() > new Date(r.updated_at).getTime()
+  })
+
+  const toPull = remoteRows.filter((r) => {
+    const l = localMap.get(r.id)
+    if (!l) return true
+    return new Date(r.updated_at).getTime() > new Date(l.updatedAt).getTime()
+  })
+
+  return { toPush, toPull }
+}
+
+/**
+ * Pure diff for entities without local `updatedAt`, using `lastSyncAt` vs remote `updated_at`
+ * and field equality so unchanged rows are skipped and remote updates after `lastSyncAt` win.
+ */
+export function diffUntimestampedRows<
+  L extends { id: string },
+  R extends { id: string; updated_at: string },
+>(
+  localRows: ReadonlyArray<L>,
+  remoteRows: ReadonlyArray<R>,
+  lastSyncAt: string | null,
+  isEqual: (local: L, remote: R) => boolean,
+): { toPush: L[]; toPull: R[] } {
+  const remoteMap = new Map(remoteRows.map((r) => [r.id, r]))
+  const localMap = new Map(localRows.map((l) => [l.id, l]))
+  const lastSyncMs = lastSyncAt ? new Date(lastSyncAt).getTime() : Number.NaN
+
+  const toPush: L[] = []
+  const toPull: R[] = []
+
+  for (const l of localRows) {
+    const r = remoteMap.get(l.id)
+    if (!r) {
+      toPush.push(l)
+      continue
+    }
+    if (isEqual(l, r)) continue
+    const remoteMs = new Date(r.updated_at).getTime()
+    if (!Number.isNaN(lastSyncMs) && remoteMs > lastSyncMs) continue
+    toPush.push(l)
+  }
+
+  for (const r of remoteRows) {
+    const l = localMap.get(r.id)
+    if (!l) {
+      toPull.push(r)
+      continue
+    }
+    if (isEqual(l, r)) continue
+    const remoteMs = new Date(r.updated_at).getTime()
+    if (!Number.isNaN(lastSyncMs) && remoteMs > lastSyncMs) {
+      toPull.push(r)
+    }
+  }
+
+  return { toPush, toPull }
+}
+
+let activeSyncPromise: Promise<SyncStats> | null = null
+
+/**
  * Two-way granular sync between local Dexie and Supabase tables.
  *
  * NOTE ON DELETIONS:
@@ -191,6 +270,14 @@ async function syncAccountBalances(
  * requires adding a `deleted_at: string | null` tombstone column or a local tombstone ledger.
  */
 export async function syncTwoWay(): Promise<SyncStats> {
+  if (activeSyncPromise) return activeSyncPromise
+  activeSyncPromise = runSyncTwoWay().finally(() => {
+    activeSyncPromise = null
+  })
+  return activeSyncPromise
+}
+
+async function runSyncTwoWay(): Promise<SyncStats> {
   if (!isSupabaseConfigured) {
     throw new Error('Supabase is not configured.')
   }
@@ -203,17 +290,26 @@ export async function syncTwoWay(): Promise<SyncStats> {
   let pushed = 0
   const now = new Date().toISOString()
 
-  // 1. Fetch Local Data
-  const [localAccounts, localCategories, localBudgets, localGoals, localTxs, localRecurring, localDebts] =
-    await Promise.all([
-      db.accounts.toArray(),
-      db.categories.toArray(),
-      db.budgets.toArray(),
-      db.goals.toArray(),
-      db.transactions.toArray(),
-      db.recurring.toArray(),
-      db.debts.toArray(),
-    ])
+  // 1. Fetch Local Data & lastSyncAt
+  const [
+    localAccounts,
+    localCategories,
+    localBudgets,
+    localGoals,
+    localTxs,
+    localRecurring,
+    localDebts,
+    lastSyncAt,
+  ] = await Promise.all([
+    db.accounts.toArray(),
+    db.categories.toArray(),
+    db.budgets.toArray(),
+    db.goals.toArray(),
+    db.transactions.toArray(),
+    db.recurring.toArray(),
+    db.debts.toArray(),
+    getLastSyncAt(),
+  ])
 
   // Track initial manual bases for local accounts to avoid balance corruption when remote txs arrive
   const localManualBases = new Map<string, number>()
@@ -237,9 +333,7 @@ export async function syncTwoWay(): Promise<SyncStats> {
     }
   }
 
-  let accountsNeedRecalculation = false
-
-  // 2. Fetch Remote Data for User
+  // 2. Fetch Remote Data for User BEFORE pushing anything
   const [remoteAccs, remoteCats, remoteBudgets, remoteGoals, remoteTxs, remoteRecs, remoteDebts] =
     await Promise.all([
       supabase.from('accounts').select('*').eq('user_id', user.id),
@@ -263,9 +357,98 @@ export async function syncTwoWay(): Promise<SyncStats> {
     throw new Error(`Cloud sync pull failed: ${firstFetchError.message}`)
   }
 
-  // Process Accounts
-  if (localAccounts.length > 0) {
-    const accRows: Database['public']['Tables']['accounts']['Insert'][] = localAccounts.map((a) => ({
+  // 3. Compute diffs across all 7 entities before mutating remote or local
+  const accDiff = diffUntimestampedRows(
+    localAccounts,
+    remoteAccs.data || [],
+    lastSyncAt,
+    (l, r) =>
+      l.name === r.name &&
+      l.type === r.type &&
+      l.balance === r.balance &&
+      l.currency === r.currency &&
+      l.color === r.color &&
+      l.archived === r.archived,
+  )
+
+  const sameSubcategories = (
+    localSubs: Category['subcategories'],
+    remoteSubs: unknown,
+  ): boolean => {
+    const ls = localSubs || []
+    const rs = Array.isArray(remoteSubs) ? (remoteSubs as Array<Record<string, unknown>>) : []
+    if (ls.length !== rs.length) return false
+    return ls.every((sub, idx) => {
+      const rSub = rs[idx]
+      return (
+        rSub != null &&
+        sub.id === rSub.id &&
+        sub.name === rSub.name &&
+        (sub.icon || '') === (typeof rSub.icon === 'string' ? rSub.icon : '')
+      )
+    })
+  }
+
+  const catDiff = diffUntimestampedRows(
+    localCategories,
+    remoteCats.data || [],
+    lastSyncAt,
+    (l, r) =>
+      l.name === r.name &&
+      l.kind === r.kind &&
+      l.icon === r.icon &&
+      l.color === r.color &&
+      l.sortOrder === r.sort_order &&
+      sameSubcategories(l.subcategories, r.subcategories),
+  )
+
+  const txDiff = diffTimestampedRows(localTxs, remoteTxs.data || [])
+
+  const budgetDiff = diffUntimestampedRows(
+    localBudgets,
+    remoteBudgets.data || [],
+    lastSyncAt,
+    (l, r) =>
+      l.categoryId === r.category_id &&
+      l.month === r.month &&
+      l.limitAmount === r.limit_amount &&
+      Boolean(l.rollover) === Boolean(r.rollover),
+  )
+
+  const goalDiff = diffUntimestampedRows(
+    localGoals,
+    remoteGoals.data || [],
+    lastSyncAt,
+    (l, r) =>
+      l.name === r.name &&
+      l.targetAmount === r.target_amount &&
+      l.currentAmount === r.current_amount &&
+      (l.deadline || null) === (r.deadline || null) &&
+      l.color === r.color &&
+      l.icon === r.icon,
+  )
+
+  const debtDiff = diffTimestampedRows(localDebts, remoteDebts.data || [])
+
+  const remoteRecMap = new Map((remoteRecs.data || []).map((r) => [r.id, r]))
+  const localRecMap = new Map(localRecurring.map((l) => [l.id, l]))
+  const recDiff = diffUntimestampedRows(
+    localRecurring,
+    remoteRecs.data || [],
+    lastSyncAt,
+    (l, r) =>
+      l.type === r.type &&
+      l.amount === r.amount &&
+      l.accountId === r.account_id &&
+      l.categoryId === r.category_id &&
+      (l.note || '') === (r.note || '') &&
+      l.dayOfMonth === r.day_of_month &&
+      (l.lastPostedMonth || null) === (r.last_posted_month || null),
+  )
+
+  // 4. Push local-winning rows to Supabase (in dependency order: accounts/categories -> txs/budgets/goals/debts/recurring)
+  if (accDiff.toPush.length > 0) {
+    const accRows: Database['public']['Tables']['accounts']['Insert'][] = accDiff.toPush.map((a) => ({
       id: a.id,
       user_id: user.id,
       name: a.name,
@@ -282,33 +465,8 @@ export async function syncTwoWay(): Promise<SyncStats> {
     pushed += accRows.length
   }
 
-  if (remoteAccs.data && remoteAccs.data.length > 0) {
-    const localMap = new Map(localAccounts.map((a) => [a.id, a]))
-    const incoming: Account[] = []
-    for (const r of remoteAccs.data) {
-      if (!localMap.has(r.id)) {
-        incoming.push({
-          id: r.id,
-          name: r.name,
-          type: r.type as Account['type'],
-          balance: r.balance,
-          currency: r.currency,
-          color: r.color,
-          archived: r.archived,
-          createdAt: r.created_at,
-        })
-      }
-    }
-    if (incoming.length > 0) {
-      await db.accounts.bulkPut(incoming)
-      pulled += incoming.length
-      accountsNeedRecalculation = true
-    }
-  }
-
-  // Process Categories
-  if (localCategories.length > 0) {
-    const catRows: Database['public']['Tables']['categories']['Insert'][] = localCategories.map((c) => ({
+  if (catDiff.toPush.length > 0) {
+    const catRows: Database['public']['Tables']['categories']['Insert'][] = catDiff.toPush.map((c) => ({
       id: c.id,
       user_id: user.id,
       name: c.name,
@@ -325,31 +483,8 @@ export async function syncTwoWay(): Promise<SyncStats> {
     pushed += catRows.length
   }
 
-  if (remoteCats.data && remoteCats.data.length > 0) {
-    const localMap = new Map(localCategories.map((c) => [c.id, c]))
-    const incoming: Category[] = []
-    for (const r of remoteCats.data) {
-      if (!localMap.has(r.id)) {
-        incoming.push({
-          id: r.id,
-          name: r.name,
-          kind: r.kind,
-          icon: r.icon,
-          color: r.color,
-          sortOrder: r.sort_order,
-          subcategories: Array.isArray(r.subcategories) ? (r.subcategories as unknown as Category['subcategories']) : [],
-        })
-      }
-    }
-    if (incoming.length > 0) {
-      await db.categories.bulkPut(incoming)
-      pulled += incoming.length
-    }
-  }
-
-  // Process Transactions
-  if (localTxs.length > 0) {
-    const txRows: Database['public']['Tables']['transactions']['Insert'][] = localTxs.map((t) => ({
+  if (txDiff.toPush.length > 0) {
+    const txRows: Database['public']['Tables']['transactions']['Insert'][] = txDiff.toPush.map((t) => ({
       id: t.id,
       user_id: user.id,
       type: t.type,
@@ -369,46 +504,8 @@ export async function syncTwoWay(): Promise<SyncStats> {
     pushed += txRows.length
   }
 
-  if (remoteTxs.data && remoteTxs.data.length > 0) {
-    const localMap = new Map(localTxs.map((t) => [t.id, t]))
-    const incoming: Transaction[] = []
-    for (const r of remoteTxs.data) {
-      const local = localMap.get(r.id)
-      if (!local || new Date(r.updated_at) > new Date(local.updatedAt)) {
-        const splits = Array.isArray(r.splits) && r.splits.length > 0
-          ? (r.splits as unknown as TransactionSplit[])
-          : undefined
-        incoming.push({
-          id: r.id,
-          type: r.type,
-          amount: r.amount,
-          accountId: r.account_id,
-          toAccountId: r.to_account_id || undefined,
-          categoryId: r.category_id || undefined,
-          subcategoryId: r.subcategory_id || undefined,
-          note: r.note || '',
-          date: r.date,
-          ...(splits ? { splits } : {}),
-          createdAt: r.created_at,
-          updatedAt: r.updated_at,
-        })
-      }
-    }
-    if (incoming.length > 0) {
-      await db.transactions.bulkPut(incoming)
-      pulled += incoming.length
-      accountsNeedRecalculation = true
-    }
-  }
-
-  // Recalculate account balances if any transactions or accounts were pulled
-  if (accountsNeedRecalculation) {
-    await syncAccountBalances(localManualBases, remoteAccs.data || [], remoteTxs.data || [])
-  }
-
-  // Process Budgets
-  if (localBudgets.length > 0) {
-    const budgetRows: Database['public']['Tables']['budgets']['Insert'][] = localBudgets.map((b) => ({
+  if (budgetDiff.toPush.length > 0) {
+    const budgetRows: Database['public']['Tables']['budgets']['Insert'][] = budgetDiff.toPush.map((b) => ({
       id: b.id,
       user_id: user.id,
       category_id: b.categoryId,
@@ -423,29 +520,8 @@ export async function syncTwoWay(): Promise<SyncStats> {
     pushed += budgetRows.length
   }
 
-  if (remoteBudgets.data && remoteBudgets.data.length > 0) {
-    const localMap = new Map(localBudgets.map((b) => [b.id, b]))
-    const incoming: Budget[] = []
-    for (const r of remoteBudgets.data) {
-      if (!localMap.has(r.id)) {
-        incoming.push({
-          id: r.id,
-          categoryId: r.category_id,
-          month: r.month,
-          limitAmount: r.limit_amount,
-          rollover: r.rollover,
-        })
-      }
-    }
-    if (incoming.length > 0) {
-      await db.budgets.bulkPut(incoming)
-      pulled += incoming.length
-    }
-  }
-
-  // Process Goals
-  if (localGoals.length > 0) {
-    const goalRows: Database['public']['Tables']['goals']['Insert'][] = localGoals.map((g) => ({
+  if (goalDiff.toPush.length > 0) {
+    const goalRows: Database['public']['Tables']['goals']['Insert'][] = goalDiff.toPush.map((g) => ({
       id: g.id,
       user_id: user.id,
       name: g.name,
@@ -462,32 +538,8 @@ export async function syncTwoWay(): Promise<SyncStats> {
     pushed += goalRows.length
   }
 
-  if (remoteGoals.data && remoteGoals.data.length > 0) {
-    const localMap = new Map(localGoals.map((g) => [g.id, g]))
-    const incoming: Goal[] = []
-    for (const r of remoteGoals.data) {
-      if (!localMap.has(r.id)) {
-        incoming.push({
-          id: r.id,
-          name: r.name,
-          targetAmount: r.target_amount,
-          currentAmount: r.current_amount,
-          deadline: r.deadline || undefined,
-          color: r.color,
-          icon: r.icon,
-          createdAt: r.created_at,
-        })
-      }
-    }
-    if (incoming.length > 0) {
-      await db.goals.bulkPut(incoming)
-      pulled += incoming.length
-    }
-  }
-
-  // Process Debts
-  if (localDebts.length > 0) {
-    const debtRows: Database['public']['Tables']['debts']['Insert'][] = localDebts.map((d) => ({
+  if (debtDiff.toPush.length > 0) {
+    const debtRows: Database['public']['Tables']['debts']['Insert'][] = debtDiff.toPush.map((d) => ({
       id: d.id,
       user_id: user.id,
       type: d.type,
@@ -505,13 +557,138 @@ export async function syncTwoWay(): Promise<SyncStats> {
     pushed += debtRows.length
   }
 
-  if (remoteDebts.data && remoteDebts.data.length > 0) {
-    const localMap = new Map(localDebts.map((d) => [d.id, d]))
-    const incoming: Debt[] = []
-    for (const r of remoteDebts.data) {
-      const local = localMap.get(r.id)
-      if (!local || new Date(r.updated_at) > new Date(local.updatedAt)) {
-        incoming.push({
+  const recLocalPostedFixes: Array<{ id: string; lastPostedMonth: string }> = []
+  if (recDiff.toPush.length > 0) {
+    const recRows: Database['public']['Tables']['recurring']['Insert'][] = recDiff.toPush.map((rec) => {
+      const remotePosted = remoteRecMap.get(rec.id)?.last_posted_month || undefined
+      const maxPosted =
+        [rec.lastPostedMonth, remotePosted].filter((v): v is string => Boolean(v)).sort().at(-1) || null
+      if (maxPosted && maxPosted !== rec.lastPostedMonth) {
+        recLocalPostedFixes.push({ id: rec.id, lastPostedMonth: maxPosted })
+      }
+      return {
+        id: rec.id,
+        user_id: user.id,
+        type: rec.type,
+        amount: rec.amount,
+        account_id: rec.accountId,
+        category_id: rec.categoryId,
+        note: rec.note || '',
+        day_of_month: rec.dayOfMonth,
+        last_posted_month: maxPosted,
+        created_at: rec.createdAt || now,
+        updated_at: now,
+      }
+    })
+    const { error } = await supabase.from('recurring').upsert(recRows, { onConflict: 'id' })
+    if (error) throw new Error(`Cloud sync recurring push failed: ${error.message}`)
+    pushed += recRows.length
+  }
+
+  // 5. Apply all remote-winning rows atomically in a single Dexie transaction
+  await db.transaction(
+    'rw',
+    [db.accounts, db.categories, db.budgets, db.goals, db.transactions, db.recurring, db.debts, db.meta],
+    async () => {
+      let accountsNeedRecalculation = false
+
+      if (accDiff.toPull.length > 0) {
+        const incoming: Account[] = accDiff.toPull.map((r) => ({
+          id: r.id,
+          name: r.name,
+          type: r.type as Account['type'],
+          balance: r.balance,
+          currency: r.currency,
+          color: r.color,
+          archived: r.archived,
+          createdAt: r.created_at,
+        }))
+        await db.accounts.bulkPut(incoming)
+        pulled += incoming.length
+        accountsNeedRecalculation = true
+      }
+
+      if (catDiff.toPull.length > 0) {
+        const incoming: Category[] = catDiff.toPull.map((r) => ({
+          id: r.id,
+          name: r.name,
+          kind: r.kind,
+          icon: r.icon,
+          color: r.color,
+          sortOrder: r.sort_order,
+          subcategories: Array.isArray(r.subcategories)
+            ? (r.subcategories as unknown as Category['subcategories'])
+            : [],
+        }))
+        await db.categories.bulkPut(incoming)
+        pulled += incoming.length
+      }
+
+      if (txDiff.toPull.length > 0) {
+        const incoming: Transaction[] = txDiff.toPull.map((r) => {
+          const splits =
+            Array.isArray(r.splits) && r.splits.length > 0
+              ? (r.splits as unknown as TransactionSplit[])
+              : undefined
+          return {
+            id: r.id,
+            type: r.type,
+            amount: r.amount,
+            accountId: r.account_id,
+            toAccountId: r.to_account_id || undefined,
+            categoryId: r.category_id || undefined,
+            subcategoryId: r.subcategory_id || undefined,
+            note: r.note || '',
+            date: r.date,
+            ...(splits ? { splits } : {}),
+            createdAt: r.created_at,
+            updatedAt: r.updated_at,
+          }
+        })
+        await db.transactions.bulkPut(incoming)
+        pulled += incoming.length
+        accountsNeedRecalculation = true
+      }
+
+      if (accountsNeedRecalculation) {
+        const pulledAccountIds = new Set(accDiff.toPull.map((r) => r.id))
+        await syncAccountBalances(
+          localManualBases,
+          remoteAccs.data || [],
+          remoteTxs.data || [],
+          pulledAccountIds,
+        )
+      }
+
+      if (budgetDiff.toPull.length > 0) {
+        const incoming: Budget[] = budgetDiff.toPull.map((r) => ({
+          id: r.id,
+          categoryId: r.category_id,
+          month: r.month,
+          limitAmount: r.limit_amount,
+          rollover: r.rollover,
+        }))
+        await db.budgets.bulkPut(incoming)
+        pulled += incoming.length
+      }
+
+      if (goalDiff.toPull.length > 0) {
+        const incoming: Goal[] = goalDiff.toPull.map((r) => ({
+          id: r.id,
+          name: r.name,
+          targetAmount: r.target_amount,
+          currentAmount: r.current_amount,
+          deadline: r.deadline || undefined,
+          color: r.color,
+          icon: r.icon,
+          createdAt: r.created_at,
+        }))
+        await db.goals.bulkPut(incoming)
+        pulled += incoming.length
+      }
+
+      if (debtDiff.toPull.length > 0) {
+        const incoming: Debt[] = debtDiff.toPull.map((r) => ({
           id: r.id,
           type: r.type,
           personName: r.person_name,
@@ -522,60 +699,42 @@ export async function syncTwoWay(): Promise<SyncStats> {
           note: r.note || undefined,
           createdAt: r.created_at,
           updatedAt: r.updated_at,
-        })
+        }))
+        await db.debts.bulkPut(incoming)
+        pulled += incoming.length
       }
-    }
-    if (incoming.length > 0) {
-      await db.debts.bulkPut(incoming)
-      pulled += incoming.length
-    }
-  }
 
-  // Process Recurring
-  if (localRecurring.length > 0) {
-    const recRows: Database['public']['Tables']['recurring']['Insert'][] = localRecurring.map((rec) => ({
-      id: rec.id,
-      user_id: user.id,
-      type: rec.type,
-      amount: rec.amount,
-      account_id: rec.accountId,
-      category_id: rec.categoryId,
-      note: rec.note || '',
-      day_of_month: rec.dayOfMonth,
-      last_posted_month: rec.lastPostedMonth || null,
-      created_at: rec.createdAt || now,
-      updated_at: now,
-    }))
-    const { error } = await supabase.from('recurring').upsert(recRows, { onConflict: 'id' })
-    if (error) throw new Error(`Cloud sync recurring push failed: ${error.message}`)
-    pushed += recRows.length
-  }
-
-  if (remoteRecs.data && remoteRecs.data.length > 0) {
-    const localMap = new Map(localRecurring.map((r) => [r.id, r]))
-    const incoming: Recurring[] = []
-    for (const r of remoteRecs.data) {
-      if (!localMap.has(r.id)) {
-        incoming.push({
-          id: r.id,
-          type: r.type,
-          amount: r.amount,
-          accountId: r.account_id,
-          categoryId: r.category_id,
-          note: r.note || '',
-          dayOfMonth: r.day_of_month,
-          lastPostedMonth: r.last_posted_month || undefined,
-          createdAt: r.created_at,
+      if (recDiff.toPull.length > 0) {
+        const incoming: Recurring[] = recDiff.toPull.map((r) => {
+          const localPosted = localRecMap.get(r.id)?.lastPostedMonth
+          const maxPosted =
+            [localPosted, r.last_posted_month || undefined]
+              .filter((v): v is string => Boolean(v))
+              .sort()
+              .at(-1)
+          return {
+            id: r.id,
+            type: r.type,
+            amount: r.amount,
+            accountId: r.account_id,
+            categoryId: r.category_id,
+            note: r.note || '',
+            dayOfMonth: r.day_of_month,
+            ...(maxPosted ? { lastPostedMonth: maxPosted } : {}),
+            createdAt: r.created_at,
+          }
         })
+        await db.recurring.bulkPut(incoming)
+        pulled += incoming.length
       }
-    }
-    if (incoming.length > 0) {
-      await db.recurring.bulkPut(incoming)
-      pulled += incoming.length
-    }
-  }
 
-  await db.meta.put({ key: 'supabaseLastSyncAt', value: now })
+      for (const fix of recLocalPostedFixes) {
+        await db.recurring.update(fix.id, { lastPostedMonth: fix.lastPostedMonth })
+      }
+
+      await db.meta.put({ key: 'supabaseLastSyncAt', value: now })
+    },
+  )
 
   return { pulled, pushed, syncedAt: now }
 }

@@ -308,25 +308,23 @@ function exhaustionLabel(cat: BudgetRunwayCategory) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: var(--space-1);
   pointer-events: none;
 }
 
 .gauge-pct {
   font-family: var(--font-display);
-  font-size: 1.75rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: 1.625rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1;
   color: var(--color-on-surface);
 }
 
 .gauge-label {
   font-size: var(--text-caption);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .gauge-footer {
@@ -339,18 +337,18 @@ function exhaustionLabel(cat: BudgetRunwayCategory) {
 
 .gauge-days {
   font-size: var(--text-caption);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-muted);
 }
 
 .gauge-severity-badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   font-size: var(--text-caption);
-  font-weight: 700;
+  font-weight: 500;
   padding: 2px var(--space-2);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-xs);
 }
 
 /* ── Severity colours ──────────────────────────────────────────── */
@@ -385,19 +383,17 @@ function exhaustionLabel(cat: BudgetRunwayCategory) {
 }
 
 .cat-item {
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   overflow: hidden;
-  transition: transform var(--duration-fast) var(--ease-spring),
-              box-shadow var(--duration-fast) var(--ease-standard);
+  transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
 }
 
 .cat-item:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-sm);
+  background: var(--color-surface-container);
 }
 
 .cat-item:active {
-  transform: scale(0.98) translateY(0);
+  transform: scale(0.99);
 }
 
 .cat-btn {
@@ -441,7 +437,7 @@ function exhaustionLabel(cat: BudgetRunwayCategory) {
 }
 
 .cat-name {
-  font-weight: 650;
+  font-weight: 500;
   font-size: var(--text-body);
   white-space: nowrap;
   overflow: hidden;
@@ -450,9 +446,9 @@ function exhaustionLabel(cat: BudgetRunwayCategory) {
 
 .cat-pct {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.1rem;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
   flex-shrink: 0;
 }
 
@@ -512,7 +508,7 @@ function exhaustionLabel(cat: BudgetRunwayCategory) {
 }
 
 .cat-remaining {
-  font-weight: 650;
+  font-weight: 500;
 }
 
 .cat-remaining--neg {

@@ -139,55 +139,41 @@ const iconBg = computed(() => {
   gap: var(--space-3);
   align-items: center;
   width: 100%;
-  padding: var(--space-3) var(--space-3);
-  margin: 1px 0;
+  padding: var(--space-3);
+  margin: 0;
   border-radius: var(--radius-md);
   text-align: left;
   min-height: var(--touch-min);
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  will-change: transform;
   transition:
     background var(--duration-fast) var(--ease-standard),
-    transform 140ms var(--ease-spring-snappy);
+    transform var(--duration-fast) var(--ease-standard);
   cursor: pointer;
-  animation: fadeSlideUp var(--duration-entrance) var(--ease-emphasized) both;
 }
-
-/* Frequency of use: rows render constantly, so keep the stagger tight. */
-.row:nth-child(2) { animation-delay: 30ms; }
-.row:nth-child(3) { animation-delay: 60ms; }
-.row:nth-child(4) { animation-delay: 90ms; }
-.row:nth-child(n+5) { animation-delay: 120ms; }
 
 .row:hover {
-  background: color-mix(in srgb, var(--color-surface-container) 60%, transparent);
-}
-
-.row:active {
-  transform: scale(0.978);
-  transition-duration: 60ms;
   background: var(--color-surface-container);
 }
 
+.row:active {
+  transform: scale(0.985);
+  background: var(--color-surface-container-high);
+}
+
 .icon {
-  width: 42px;
-  height: 42px;
-  border-radius: var(--radius-md);
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
   display: grid;
   place-items: center;
   color: var(--color-on-surface);
-  transition: transform var(--duration-fast) var(--ease-standard);
-}
-
-.row:hover .icon {
-  transform: scale(1.05);
 }
 
 .meta {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   min-width: 0;
 }
 
@@ -195,7 +181,7 @@ const iconBg = computed(() => {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-weight: 600;
+  font-weight: 500;
   font-size: var(--text-body);
   min-width: 0;
   color: var(--color-on-surface);
@@ -210,16 +196,14 @@ const iconBg = computed(() => {
 .split-badge {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 1px 6px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  border-radius: var(--radius-sm, 6px);
-  background: color-mix(in srgb, var(--color-primary, #6366f1) 14%, transparent);
-  color: var(--color-primary, #6366f1);
-  border: 1px solid color-mix(in srgb, var(--color-primary, #6366f1) 24%, transparent);
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-container);
+  color: var(--color-primary);
+  border: 1px solid var(--color-outline-variant);
   flex-shrink: 0;
   line-height: 1.2;
 }
@@ -234,10 +218,9 @@ const iconBg = computed(() => {
 
 .amount {
   font-variant-numeric: tabular-nums;
-  font-weight: 650;
-  font-size: 0.98rem;
+  font-weight: 500;
+  font-size: var(--text-body);
   white-space: nowrap;
-  letter-spacing: -0.01em;
 }
 
 .amount--income {

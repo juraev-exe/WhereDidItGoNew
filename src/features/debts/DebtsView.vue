@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppButton from '@/components/ui/AppButton.vue'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
@@ -42,7 +42,6 @@ function setFilter(next: Filter) {
 }
 
 onMounted(() => debtsStore.start())
-onUnmounted(() => debtsStore.stop())
 
 const filteredDebts = computed(() => {
   if (filter.value === 'lent') {
@@ -423,63 +422,63 @@ h1 {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--space-1);
-  padding: 4px;
+  padding: var(--space-1);
   background: var(--color-surface-container);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
 }
 
 .seg button {
-  min-height: 38px;
-  border-radius: var(--radius-full);
-  font-weight: 600;
+  min-height: 36px;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
   font-size: var(--text-caption);
   color: var(--color-muted);
   background: transparent;
   border: none;
   cursor: pointer;
   white-space: nowrap;
-  padding: 0 8px;
+  padding: 0 var(--space-2);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background var(--duration-normal) var(--ease-emphasized),
-              color var(--duration-normal) var(--ease-emphasized),
-              box-shadow var(--duration-normal) var(--ease-emphasized),
-              transform var(--duration-fast) var(--ease-spring-snappy);
+  transition: background var(--duration-fast) var(--ease-standard),
+              color var(--duration-fast) var(--ease-standard),
+              transform var(--duration-fast) var(--ease-standard);
 }
 
 .seg button:active {
-  transform: scale(0.95);
+  transform: scale(0.98);
 }
 
 .seg button.active {
   background: var(--color-surface);
   color: var(--color-on-surface);
-  box-shadow: var(--shadow-sm), 0 2px 8px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--color-outline-variant);
+  box-shadow: var(--shadow-sm);
 }
 
-/* Summary Cards matching Budgets style */
+/* Summary Cards */
 .summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
   padding: var(--space-4);
-  border-radius: var(--radius-xl);
-  animation: fadeSlideUp var(--duration-entrance) var(--ease-emphasized) both;
+  border-radius: var(--radius-lg);
 }
 
 .summary span {
   display: block;
   font-size: var(--text-caption);
   color: var(--color-muted);
-  margin-bottom: 4px;
-  font-weight: 600;
+  margin-bottom: var(--space-1);
+  font-weight: 500;
 }
 
 .summary strong {
   display: block;
   font-family: var(--font-display);
   font-size: var(--text-title);
+  font-weight: 500;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -497,8 +496,6 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  animation: scaleSpring var(--duration-entrance) var(--ease-emphasized) both;
-  animation-delay: 80ms;
 }
 
 .card {
@@ -506,15 +503,14 @@ h1 {
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   text-align: left;
   width: 100%;
-  transition: transform var(--duration-fast) var(--ease-spring), box-shadow var(--duration-fast) var(--ease-standard);
+  transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
 }
 
 .card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  background: var(--color-surface-container);
 }
 
 .card-top {
@@ -525,29 +521,29 @@ h1 {
 }
 
 .avatar-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
   display: grid;
   place-items: center;
-  font-weight: 700;
+  font-weight: 500;
   font-size: var(--text-body);
 }
 
 .avatar-lent {
-  background: color-mix(in srgb, var(--color-income) 18%, transparent);
+  background: color-mix(in srgb, var(--color-income) 14%, transparent);
   color: var(--color-income);
 }
 
 .avatar-borrowed {
-  background: color-mix(in srgb, var(--color-expense) 18%, transparent);
+  background: color-mix(in srgb, var(--color-expense) 14%, transparent);
   color: var(--color-expense);
 }
 
 .meta {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--space-1);
   min-width: 0;
 }
 
@@ -558,27 +554,25 @@ h1 {
 }
 
 .person-name {
-  font-weight: 600;
+  font-weight: 500;
   font-size: var(--text-body);
   color: var(--color-on-surface);
 }
 
 .type-pill {
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px var(--space-2);
   border-radius: var(--radius-xs);
-  letter-spacing: 0.04em;
 }
 
 .pill-lent {
-  background: color-mix(in srgb, var(--color-income) 14%, transparent);
+  background: color-mix(in srgb, var(--color-income) 12%, transparent);
   color: var(--color-income);
 }
 
 .pill-borrowed {
-  background: color-mix(in srgb, var(--color-expense) 14%, transparent);
+  background: color-mix(in srgb, var(--color-expense) 12%, transparent);
   color: var(--color-expense);
 }
 
@@ -593,11 +587,10 @@ h1 {
 .due-date {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: var(--space-1);
 }
 
 .note-text {
-  font-style: italic;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -611,7 +604,7 @@ h1 {
 
 .remaining {
   font-size: var(--text-body);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .total-orig {
@@ -641,7 +634,7 @@ h1 {
 
 .pay-btn {
   color: var(--color-primary);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .settled-tag {
@@ -650,7 +643,7 @@ h1 {
   gap: var(--space-1);
   font-size: var(--text-caption);
   color: var(--color-income);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .delete-btn {
@@ -676,7 +669,7 @@ h1 {
 
 .field span {
   font-size: var(--text-label);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-muted);
 }
 
@@ -706,7 +699,7 @@ h1 {
 
 .due--overdue {
   color: var(--color-expense);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .due--soon {

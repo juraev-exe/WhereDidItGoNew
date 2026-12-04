@@ -1,5 +1,5 @@
 import type { Category, TransactionType } from '@/types/finance'
-import { todayISO } from '@/lib/dates'
+import { isValidISODate, todayISO } from '@/lib/dates'
 import { matchCategory } from '@/services/smsParser'
 
 export interface ParsedReceipt {
@@ -96,7 +96,8 @@ export function extractReceiptDate(text: string): string {
   const isoMatch = text.match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/)
   if (isoMatch) {
     const [, y, m, d] = isoMatch
-    return `${y}-${m!.padStart(2, '0')}-${d!.padStart(2, '0')}`
+    const candidate = `${y}-${m!.padStart(2, '0')}-${d!.padStart(2, '0')}`
+    if (isValidISODate(candidate)) return candidate
   }
 
   // Pattern 2: (DD/MM/YYYY or MM/DD/YYYY)
@@ -119,8 +120,9 @@ export function extractReceiptDate(text: string): string {
       month = numB
     }
 
-    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
-      return `${y}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+    const candidate = `${y}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+    if (isValidISODate(candidate)) {
+      return candidate
     }
   }
 

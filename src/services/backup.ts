@@ -341,12 +341,56 @@ export function validateBackup(data: unknown): BackupPayload {
   }
 }
 
+/**
+ * Merges incoming backup `AppMeta` onto existing `db.meta` rows so device-level
+ * security/UI preferences (PIN hash, biometrics, color scheme, cycle start day, etc.)
+ * are never wiped during a Replace restore.
+ */
+export function mergeMetaRowsForReplace(
+  existingRows: ReadonlyArray<{ key: string; value: string }>,
+  meta: AppMeta,
+): { key: string; value: string }[] {
+  const map = new Map(existingRows.map((r) => [r.key, r.value]))
+  map.set('onboardingDone', meta.onboardingDone ? 'true' : 'false')
+  map.set('currency', meta.currency)
+  map.set('theme', meta.theme)
+  map.set('locale', meta.locale)
+  map.set('currencyPosition', meta.currencyPosition)
+  map.set('heroMetric', meta.heroMetric)
+  map.set('hideAmounts', meta.privacyMode === 'all' || meta.hideAmounts ? 'true' : 'false')
+  map.set('privacyMode', meta.privacyMode)
+  if (meta.lastBackupAt) {
+    map.set('lastBackupAt', meta.lastBackupAt)
+  }
+  map.delete('supabaseLastSyncAt')
+  map.delete('lastCelebratedStreak')
+  return Array.from(map.entries()).map(([key, value]) => ({ key, value }))
+}
+
+/** Preserves newer local `lastPostedMonth` so merging an older backup never re-posts past recurring items. */
+export function mergeRecurringPreservingProgress(
+  existingRows: ReadonlyArray<Recurring>,
+  incomingRows: ReadonlyArray<Recurring> | undefined,
+): Recurring[] {
+  if (!incomingRows?.length) return []
+  const existingMap = new Map(existingRows.map((r) => [r.id, r]))
+  return incomingRows.map((incoming) => {
+    const existing = existingMap.get(incoming.id)
+    if (!existing?.lastPostedMonth) return incoming
+    if (!incoming.lastPostedMonth || existing.lastPostedMonth > incoming.lastPostedMonth) {
+      return { ...incoming, lastPostedMonth: existing.lastPostedMonth }
+    }
+    return incoming
+  })
+}
+
 export async function replaceFromBackup(payload: BackupPayload): Promise<void> {
   const data = clonePlain(validateBackup(payload))
   await db.transaction(
     'rw',
     [db.accounts, db.categories, db.budgets, db.transactions, db.goals, db.recurring, db.debts, db.meta, db.drafts],
     async () => {
+      const existingMeta = await db.meta.toArray()
       await Promise.all([
         db.accounts.clear(),
         db.categories.clear(),
@@ -365,22 +409,7 @@ export async function replaceFromBackup(payload: BackupPayload): Promise<void> {
       if (data.goals?.length) await db.goals.bulkAdd(data.goals)
       if (data.recurring?.length) await db.recurring.bulkAdd(data.recurring)
       if (data.debts?.length) await db.debts.bulkAdd(data.debts)
-      await db.meta.bulkPut([
-        { key: 'onboardingDone', value: data.meta.onboardingDone ? 'true' : 'false' },
-        { key: 'currency', value: data.meta.currency },
-        { key: 'theme', value: data.meta.theme },
-        { key: 'locale', value: data.meta.locale },
-        { key: 'currencyPosition', value: data.meta.currencyPosition },
-        { key: 'heroMetric', value: data.meta.heroMetric },
-        {
-          key: 'hideAmounts',
-          value: data.meta.privacyMode === 'all' || data.meta.hideAmounts ? 'true' : 'false',
-        },
-        { key: 'privacyMode', value: data.meta.privacyMode },
-        ...(data.meta.lastBackupAt
-          ? [{ key: 'lastBackupAt', value: data.meta.lastBackupAt }]
-          : []),
-      ])
+      await db.meta.bulkPut(mergeMetaRowsForReplace(existingMeta, data.meta))
     },
   )
 }
@@ -462,7 +491,10 @@ export async function mergeFromBackup(payload: BackupPayload): Promise<void> {
       await upsertById(db.budgets, data.budgets)
       await upsertById(db.transactions, data.transactions)
       await upsertById(db.goals, data.goals)
-      await upsertById(db.recurring, data.recurring)
+      if (data.recurring?.length) {
+        const existingRec = await db.recurring.toArray()
+        await db.recurring.bulkPut(mergeRecurringPreservingProgress(existingRec, data.recurring))
+      }
       await upsertById(db.debts, data.debts)
 
       // 4. Upsert accounts

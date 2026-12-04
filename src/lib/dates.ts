@@ -33,8 +33,20 @@ export function monthRange(key: string): { start: string; end: string } {
   return { start: format(start, 'yyyy-MM-dd'), end: format(end, 'yyyy-MM-dd') }
 }
 
+/** True when `iso` is a real calendar date formatted as `YYYY-MM-DD`. */
+export function isValidISODate(iso: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+  if (!m) return false
+  const year = Number(m[1])
+  const month = Number(m[2])
+  const day = Number(m[3])
+  const dt = new Date(year, month - 1, day)
+  return dt.getFullYear() === year && dt.getMonth() === month - 1 && dt.getDate() === day
+}
+
 export function monthKey(date: Date | string = new Date()): string {
-  const d = typeof date === 'string' ? parseISO(date) : date
+  const raw = typeof date === 'string' ? parseISO(date) : date
+  const d = Number.isNaN(raw.getTime()) ? new Date() : raw
   if (cycleStartDay <= 1) return format(d, 'yyyy-MM')
   // Days before the cycle start belong to the previous key.
   const shifted = d.getDate() < cycleStartDay ? addMonths(d, -1) : d

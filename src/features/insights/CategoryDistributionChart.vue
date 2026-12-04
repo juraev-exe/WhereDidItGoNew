@@ -7,7 +7,6 @@ import {
   ChevronRight,
   ExternalLink,
   Layers,
-  Sparkles,
   X,
 } from '@lucide/vue'
 import IconByName from '@/components/ui/IconByName.vue'
@@ -308,7 +307,7 @@ const donutSlices = computed<DonutSlice[]>(() => {
               class="btn-drilldown"
               @click.stop="openDrillDown(row.categoryId, selectedSubcategoryId || undefined)"
             >
-              <Sparkles :size="14" />
+              <Layers :size="14" />
               {{ t('insights.drillDownTitle', { category: activeSubcategory?.name || row.name, count: activeSubcategory?.txCount || row.txCount }) }}
             </button>
 
@@ -406,14 +405,14 @@ const donutSlices = computed<DonutSlice[]>(() => {
 
 .header h2 {
   font-size: var(--text-title);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: -0.01em;
 }
 
 .lede {
   font-size: var(--text-body);
   color: var(--color-muted);
-  margin-top: 2px;
+  margin-top: var(--space-1);
 }
 
 /* Donut */
@@ -442,24 +441,23 @@ const donutSlices = computed<DonutSlice[]>(() => {
 .donut-track {
   fill: none;
   stroke: var(--color-surface-container-high);
-  stroke-width: 13;
+  stroke-width: 12;
 }
 
 .donut-slice {
   fill: none;
-  stroke-width: 13;
+  stroke-width: 12;
   cursor: pointer;
-  stroke-linecap: round;
-  transition: all var(--duration-fast) var(--ease-standard);
+  stroke-linecap: butt;
+  transition: stroke-width var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard);
 }
 
 .donut-slice:hover {
-  stroke-width: 16;
+  stroke-width: 15;
 }
 
 .donut-slice.active {
-  stroke-width: 17;
-  filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.25));
+  stroke-width: 16;
 }
 
 .donut-center {
@@ -484,12 +482,12 @@ const donutSlices = computed<DonutSlice[]>(() => {
   align-items: center;
   justify-content: center;
   color: #fff;
-  margin-bottom: 2px;
+  margin-bottom: var(--space-1);
 }
 
 .center-label {
-  font-size: 0.6875rem;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 500;
   color: var(--color-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -498,19 +496,19 @@ const donutSlices = computed<DonutSlice[]>(() => {
 }
 
 .center-val {
-  font-size: 0.9375rem;
-  font-weight: 750;
+  font-size: var(--text-body);
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 
 .center-sub {
-  font-size: 0.6875rem;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 500;
   color: var(--color-primary);
 }
 
 .center-hint {
-  font-size: 0.5625rem;
+  font-size: 10px;
   color: var(--color-muted);
   opacity: 0.8;
 }
@@ -525,7 +523,7 @@ const donutSlices = computed<DonutSlice[]>(() => {
 .cat-item {
   border-radius: var(--radius-md);
   border: 1px solid transparent;
-  transition: all var(--duration-fast);
+  transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
 }
 
 .cat-item.active {
@@ -668,14 +666,14 @@ const donutSlices = computed<DonutSlice[]>(() => {
 .sub-item {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   padding: var(--space-2) var(--space-3);
   background: var(--color-surface-container-high);
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   cursor: pointer;
   text-align: left;
-  transition: all var(--duration-fast);
+  transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
 }
 
 .sub-item:hover {
@@ -691,11 +689,11 @@ const donutSlices = computed<DonutSlice[]>(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .sub-name {
-  font-weight: 550;
+  font-weight: 500;
   color: var(--color-on-surface);
   white-space: nowrap;
   overflow: hidden;
@@ -704,12 +702,12 @@ const donutSlices = computed<DonutSlice[]>(() => {
 
 .sub-pct {
   color: var(--color-muted);
-  font-size: 0.6875rem;
+  font-size: 11px;
 }
 
 .sub-amt {
-  font-size: 0.8125rem;
-  font-weight: 650;
+  font-size: var(--text-label);
+  font-weight: 500;
 }
 
 /* Action buttons */
@@ -724,14 +722,14 @@ const donutSlices = computed<DonutSlice[]>(() => {
 .btn-activity {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.75rem;
-  font-weight: 650;
-  padding: 6px 12px;
-  border-radius: var(--radius-full);
+  gap: var(--space-1);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
   border: none;
   cursor: pointer;
-  transition: all var(--duration-fast);
+  transition: background-color var(--duration-fast) var(--ease-standard), filter var(--duration-fast) var(--ease-standard);
 }
 
 .btn-drilldown {
@@ -740,7 +738,7 @@ const donutSlices = computed<DonutSlice[]>(() => {
 }
 
 .btn-drilldown:hover {
-  filter: brightness(1.1);
+  filter: brightness(0.94);
 }
 
 .btn-activity {
@@ -761,7 +759,7 @@ const donutSlices = computed<DonutSlice[]>(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-md);
 }
 
 .drilldown-header {
@@ -787,8 +785,8 @@ const donutSlices = computed<DonutSlice[]>(() => {
 }
 
 .drilldown-header h3 {
-  font-size: 0.9375rem;
-  font-weight: 700;
+  font-size: var(--text-body);
+  font-weight: 500;
   margin: 0;
 }
 
@@ -858,7 +856,7 @@ const donutSlices = computed<DonutSlice[]>(() => {
 /* Transitions */
 .drill-enter-active,
 .drill-leave-active {
-  transition: all var(--duration-medium) var(--ease-emphasized);
+  transition: opacity var(--duration-normal) var(--ease-standard), transform var(--duration-normal) var(--ease-standard);
 }
 
 .drill-enter-from,

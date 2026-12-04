@@ -1,68 +1,68 @@
 :root {
-  /* Apple Design System — iOS System Light */
-  --color-primary: #007aff;
+  /* Paper Ledger Light */
+  --color-primary: #0b6e6a;
   --color-on-primary: #ffffff;
-  --color-primary-container: #e5f1ff;
-  --color-on-primary-container: #0040dd;
+  --color-primary-container: #d8ece8;
+  --color-on-primary-container: #073835;
 
-  --color-secondary: #8e8e93;
+  --color-secondary: #5b554c;
   --color-on-secondary: #ffffff;
-  --color-secondary-container: #f2f2f7;
-  --color-on-secondary-container: #1c1c1e;
+  --color-secondary-container: #efe9df;
+  --color-on-secondary-container: #1a1815;
 
-  --color-tertiary: #5856d6;
+  --color-tertiary: #1f7a74;
   --color-on-tertiary: #ffffff;
-  --color-tertiary-container: #eedffc;
-  --color-on-tertiary-container: #2c0e5e;
+  --color-tertiary-container: #e3f0ee;
+  --color-on-tertiary-container: #093633;
 
-  --color-expense: #ff3b30;
-  --color-income: #34c759;
-  --color-transfer: #5856d6;
+  --color-expense: #b91c1c;
+  --color-income: #15803d;
+  --color-transfer: #475569;
 
-  --color-background: #f2f2f7;
-  --color-on-background: #000000;
-  --color-surface: #ffffff;
-  --color-on-surface: #000000;
-  --color-surface-container: #e5e5ea;
-  --color-surface-container-high: #d1d1d6;
-  --color-surface-container-highest: #c7c7cc;
-  --color-surface-variant: #f2f2f7;
-  --color-on-surface-variant: #3a3a3c;
-  --color-outline: rgba(0, 0, 0, 0.12);
-  --color-outline-variant: rgba(0, 0, 0, 0.06);
+  --color-background: #f7f4ee;
+  --color-on-background: #1a1815;
+  --color-surface: #fdfbf7;
+  --color-on-surface: #1a1815;
+  --color-surface-container: #efe9df;
+  --color-surface-container-high: #e6dfd2;
+  --color-surface-container-highest: #dcd4c5;
+  --color-surface-variant: #f7f4ee;
+  --color-on-surface-variant: #5b554c;
+  --color-outline: rgba(26, 24, 21, 0.14);
+  --color-outline-variant: rgba(26, 24, 21, 0.08);
 
-  --color-error: #ff3b30;
+  --color-error: #b91c1c;
   --color-on-error: #ffffff;
-  --color-success: #34c759;
-  --color-warning: #ff9500;
+  --color-success: #15803d;
+  --color-warning: #b45309;
 
-  --color-muted: #8e8e93;
+  --color-muted: #686259;
 
-  /* Typography — Apple SF Pro Stack */
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "Outfit", system-ui, sans-serif;
-  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Outfit", system-ui, sans-serif;
-  --font-mono: -apple-system, "SF Pro Rounded", "SF Mono", Menlo, Consolas, monospace;
+  /* Typography */
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
 
-  --text-display: 2.375rem;
-  --text-headline: clamp(1.375rem, 6.2vw, 1.75rem);
-  --text-title: 1.25rem;
-  --text-body: 1.0625rem;
-  --text-label: 0.875rem;
-  --text-caption: 0.8125rem;
+  --text-display: 2.25rem;
+  --text-headline: clamp(1.375rem, 6vw, 1.75rem);
+  --text-title: 1.125rem;
+  --text-body: 0.9375rem;
+  --text-label: 0.8125rem;
+  --text-caption: 0.75rem;
 
-  --leading-tight: 1.15;
-  --leading-normal: 1.45;
-  --leading-relaxed: 1.6;
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
 
-  /* Optical Tracking (Letter Spacing) — Apple WWDC UI Typography standard */
-  --tracking-display: -0.028em;
+  /* Tracking */
+  --tracking-display: -0.025em;
   --tracking-headline: -0.018em;
-  --tracking-title: -0.012em;
-  --tracking-body: -0.004em;
-  --tracking-label: 0.005em;
-  --tracking-caption: 0.012em;
+  --tracking-title: -0.01em;
+  --tracking-body: 0em;
+  --tracking-label: 0em;
+  --tracking-caption: 0.005em;
 
-  /* Spacing */
+  /* Spacing (4px baseline) */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -73,356 +73,271 @@
   --space-10: 40px;
   --space-12: 48px;
 
-  /* Apple Inset Shape & Radii */
+  /* Nested Radii */
   --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
-  --radius-xl: 30px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
   --radius-full: 9999px;
 
-  /* Elevation & Apple Materials */
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
-  --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.06);
-  --glow-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 28%, transparent), 0 4px 16px color-mix(in srgb, var(--color-primary) 22%, transparent);
-  --glow-accent: 0 0 0 3px color-mix(in srgb, var(--color-tertiary) 28%, transparent), 0 4px 16px color-mix(in srgb, var(--color-tertiary) 22%, transparent);
+  /* Quiet Elevation */
+  --shadow-sm: 0 1px 2px rgba(26, 24, 21, 0.05);
+  --shadow-md: 0 4px 12px rgba(26, 24, 21, 0.07);
+  --shadow-lg: 0 12px 28px rgba(26, 24, 21, 0.12);
 
-  /* Apple Motion & Physics */
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-spring-snappy: cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  --ease-spring-gentle: cubic-bezier(0.34, 1.3, 0.64, 1);
-  --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Motion — single crisp curve */
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring-gentle: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --duration-instant: 100ms;
+  --duration-instant: 120ms;
   --duration-fast: 150ms;
-  --duration-normal: 250ms;
-  /* Snappy timing: UI motion stays under 300ms (see motion-and-ux-laws skill). */
+  --duration-normal: 200ms;
   --duration-slow: 300ms;
-  --duration-entrance: 280ms;
+  --duration-entrance: 220ms;
 
   /* Layout */
   --touch-min: 44px;
   --nav-height: 64px;
-  --fab-size: 56px;
+  --fab-size: 52px;
   --content-max: 720px;
 
   --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
   --safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
-
-  /* Soft accent-colored glow behind the page, derived from whichever color
-     scheme is active — follows --color-primary automatically, no per-scheme
-     duplication needed. */
-  --bg-tint: radial-gradient(
-    ellipse 140% 55% at 50% -12%,
-    color-mix(in srgb, var(--color-primary) 10%, transparent),
-    transparent 60%
-  );
 }
 
 [data-theme='dark'] {
-  --color-primary: #0a84ff;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #003380;
-  --color-on-primary-container: #d0e4ff;
+  --color-primary: #2dd4bf;
+  --color-on-primary: #07221f;
+  --color-primary-container: #12332f;
+  --color-on-primary-container: #99f6e4;
 
-  --color-secondary: #8e8e93;
-  --color-on-secondary: #ffffff;
-  --color-secondary-container: #2c2c2e;
-  --color-on-secondary-container: #ebebf5;
+  --color-secondary: #a1a1a6;
+  --color-on-secondary: #141415;
+  --color-secondary-container: #19191b;
+  --color-on-secondary-container: #ededed;
 
-  --color-tertiary: #bf5af2;
-  --color-on-tertiary: #ffffff;
-  --color-tertiary-container: #431263;
-  --color-on-tertiary-container: #f5e1ff;
+  --color-tertiary: #5eead4;
+  --color-on-tertiary: #07221f;
+  --color-tertiary-container: #142a27;
+  --color-on-tertiary-container: #ccfbf1;
 
-  --color-expense: #ff453a;
-  --color-income: #30d158;
-  --color-transfer: #5e5ce6;
+  --color-expense: #f87171;
+  --color-income: #4ade80;
+  --color-transfer: #94a3b8;
 
-  --color-background: #000000;
-  --color-on-background: #ffffff;
-  --color-surface: #1c1c1e;
-  --color-on-surface: #ffffff;
-  --color-surface-container: #2c2c2e;
-  --color-surface-container-high: #3a3a3c;
-  --color-surface-container-highest: #48484a;
-  --color-surface-variant: #2c2c2e;
-  --color-on-surface-variant: #ebebf5;
-  --color-outline: rgba(255, 255, 255, 0.14);
-  --color-outline-variant: rgba(255, 255, 255, 0.08);
+  --color-background: #0f0f10;
+  --color-on-background: #ededed;
+  --color-surface: #141415;
+  --color-on-surface: #ededed;
+  --color-surface-container: #19191b;
+  --color-surface-container-high: #232325;
+  --color-surface-container-highest: #2c2c2f;
+  --color-surface-variant: #19191b;
+  --color-on-surface-variant: #a1a1a6;
+  --color-outline: rgba(237, 237, 237, 0.14);
+  --color-outline-variant: rgba(237, 237, 237, 0.08);
 
-  --color-error: #ff453a;
-  --color-on-error: #ffffff;
-  --color-success: #30d158;
-  --color-warning: #ffd60a;
+  --color-error: #f87171;
+  --color-on-error: #1f0808;
+  --color-success: #4ade80;
+  --color-warning: #eab308;
 
-  --color-muted: #8e8e93;
+  --color-muted: #85858b;
 
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.6);
-  --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.7);
-  --glow-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 32%, transparent), 0 4px 18px color-mix(in srgb, var(--color-primary) 26%, transparent);
-  --glow-accent: 0 0 0 3px color-mix(in srgb, var(--color-tertiary) 32%, transparent), 0 4px 18px color-mix(in srgb, var(--color-tertiary) 26%, transparent);
+  --shadow-sm: none;
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.32);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.48);
 }
 
 [data-theme='oled'] {
-  --color-primary: #0a84ff;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #002766;
-  --color-on-primary-container: #b3d7ff;
+  --color-primary: #2dd4bf;
+  --color-on-primary: #000000;
+  --color-primary-container: #0c2623;
+  --color-on-primary-container: #99f6e4;
 
-  --color-secondary: #8e8e93;
-  --color-on-secondary: #ffffff;
-  --color-secondary-container: #1c1c1e;
-  --color-on-secondary-container: #ffffff;
+  --color-secondary: #a1a1a6;
+  --color-on-secondary: #000000;
+  --color-secondary-container: #141416;
+  --color-on-secondary-container: #ededed;
 
-  --color-tertiary: #bf5af2;
-  --color-on-tertiary: #ffffff;
-  --color-tertiary-container: #340c4f;
-  --color-on-tertiary-container: #eedffc;
+  --color-tertiary: #5eead4;
+  --color-on-tertiary: #000000;
+  --color-tertiary-container: #0c2623;
+  --color-on-tertiary-container: #ccfbf1;
 
-  --color-expense: #ff453a;
-  --color-income: #30d158;
-  --color-transfer: #5e5ce6;
+  --color-expense: #f87171;
+  --color-income: #4ade80;
+  --color-transfer: #94a3b8;
 
   --color-background: #000000;
-  --color-on-background: #ffffff;
+  --color-on-background: #ededed;
   --color-surface: #0a0a0c;
-  --color-on-surface: #ffffff;
-  --color-surface-container: #151518;
-  --color-surface-container-high: #202024;
-  --color-surface-container-highest: #2c2c30;
-  --color-surface-variant: #151518;
-  --color-on-surface-variant: #ffffff;
-  --color-outline: rgba(255, 255, 255, 0.16);
-  --color-outline-variant: rgba(255, 255, 255, 0.10);
+  --color-on-surface: #ededed;
+  --color-surface-container: #141416;
+  --color-surface-container-high: #1e1e22;
+  --color-surface-container-highest: #28282d;
+  --color-surface-variant: #141416;
+  --color-on-surface-variant: #a1a1a6;
+  --color-outline: rgba(237, 237, 237, 0.14);
+  --color-outline-variant: rgba(237, 237, 237, 0.08);
 
-  --color-error: #ff453a;
-  --color-on-error: #ffffff;
-  --color-success: #30d158;
-  --color-warning: #ffd60a;
+  --color-error: #f87171;
+  --color-on-error: #1f0808;
+  --color-success: #4ade80;
+  --color-warning: #eab308;
 
-  --color-muted: #8e8e93;
+  --color-muted: #85858b;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.95);
-  --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.98);
-  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 1);
-  --glow-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 40%, transparent), 0 4px 20px color-mix(in srgb, var(--color-primary) 35%, transparent);
-  --glow-accent: 0 0 0 3px color-mix(in srgb, var(--color-tertiary) 40%, transparent), 0 4px 20px color-mix(in srgb, var(--color-tertiary) 35%, transparent);
+  --shadow-sm: none;
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.65);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.85);
 }
 
-/* Color Scheme Themes (Primary, Container & Glow Accents) */
+/* Curated Accent Palettes */
 [data-color-scheme='teal'] {
   --color-primary: #0b6e6a;
   --color-on-primary: #ffffff;
-  --color-primary-container: #c8efeb;
-  --color-on-primary-container: #003734;
-  --color-tertiary: #2a9d8f;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 28%, transparent), 0 4px 16px color-mix(in srgb, var(--color-primary) 22%, transparent);
+  --color-primary-container: #d8ece8;
+  --color-on-primary-container: #073835;
+  --color-tertiary: #1f7a74;
 }
 [data-theme='dark'][data-color-scheme='teal'] {
-  --color-primary: #14b8a6;
-  --color-on-primary: #042f2c;
-  --color-primary-container: #0f3d39;
+  --color-primary: #2dd4bf;
+  --color-on-primary: #07221f;
+  --color-primary-container: #12332f;
   --color-on-primary-container: #99f6e4;
-  --color-tertiary: #2dd4bf;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 32%, transparent), 0 4px 18px color-mix(in srgb, var(--color-primary) 26%, transparent);
+  --color-tertiary: #5eead4;
 }
 [data-theme='oled'][data-color-scheme='teal'] {
   --color-primary: #2dd4bf;
   --color-on-primary: #000000;
-  --color-primary-container: #062b27;
+  --color-primary-container: #0c2623;
   --color-on-primary-container: #99f6e4;
-  --color-tertiary: #2dd4bf;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 40%, transparent), 0 4px 20px color-mix(in srgb, var(--color-primary) 35%, transparent);
+  --color-tertiary: #5eead4;
 }
 
 [data-color-scheme='blue'] {
-  --color-primary: #2563eb;
+  --color-primary: #1d4ed8;
   --color-on-primary: #ffffff;
-  --color-primary-container: #dbeafe;
-  --color-on-primary-container: #1e40af;
-  --color-tertiary: #0284c7;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 28%, transparent), 0 4px 16px color-mix(in srgb, var(--color-primary) 22%, transparent);
+  --color-primary-container: #e0eaff;
+  --color-on-primary-container: #1e3a8a;
+  --color-tertiary: #2563eb;
 }
 [data-theme='dark'][data-color-scheme='blue'] {
-  --color-primary: #3b82f6;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #1e3a8a;
-  --color-on-primary-container: #bfdbfe;
-  --color-tertiary: #38bdf8;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 32%, transparent), 0 4px 18px color-mix(in srgb, var(--color-primary) 26%, transparent);
+  --color-primary: #60a5fa;
+  --color-on-primary: #0b1c36;
+  --color-primary-container: #172554;
+  --color-on-primary-container: #dbeafe;
+  --color-tertiary: #93c5fd;
 }
 [data-theme='oled'][data-color-scheme='blue'] {
   --color-primary: #60a5fa;
   --color-on-primary: #000000;
-  --color-primary-container: #172554;
+  --color-primary-container: #111c3d;
   --color-on-primary-container: #dbeafe;
-  --color-tertiary: #38bdf8;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 40%, transparent), 0 4px 20px color-mix(in srgb, var(--color-primary) 35%, transparent);
-}
-
-[data-color-scheme='purple'] {
-  --color-primary: #7c3aed;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #ede9fe;
-  --color-on-primary-container: #4c1d95;
-  --color-tertiary: #9333ea;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 28%, transparent), 0 4px 16px color-mix(in srgb, var(--color-primary) 22%, transparent);
-}
-[data-theme='dark'][data-color-scheme='purple'] {
-  --color-primary: #a855f7;
-  --color-on-primary: #2e1065;
-  --color-primary-container: #581c87;
-  --color-on-primary-container: #f3e8ff;
-  --color-tertiary: #c084fc;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 32%, transparent), 0 4px 18px color-mix(in srgb, var(--color-primary) 26%, transparent);
-}
-[data-theme='oled'][data-color-scheme='purple'] {
-  --color-primary: #c084fc;
-  --color-on-primary: #000000;
-  --color-primary-container: #3b0764;
-  --color-on-primary-container: #f3e8ff;
-  --color-tertiary: #c084fc;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 40%, transparent), 0 4px 20px color-mix(in srgb, var(--color-primary) 35%, transparent);
+  --color-tertiary: #93c5fd;
 }
 
 [data-color-scheme='rose'] {
-  --color-primary: #e11d48;
+  --color-primary: #be123c;
   --color-on-primary: #ffffff;
-  --color-primary-container: #ffe4e6;
-  --color-on-primary-container: #881337;
-  --color-tertiary: #f43f5e;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 28%, transparent), 0 4px 16px color-mix(in srgb, var(--color-primary) 22%, transparent);
+  --color-primary-container: #fce7ec;
+  --color-on-primary-container: #6e0e26;
+  --color-tertiary: #e11d48;
 }
 [data-theme='dark'][data-color-scheme='rose'] {
-  --color-primary: #fb7185;
-  --color-on-primary: #4c0519;
-  --color-primary-container: #881337;
+  --color-primary: #fda4af;
+  --color-on-primary: #3b0816;
+  --color-primary-container: #4c0d1f;
   --color-on-primary-container: #ffe4e6;
-  --color-tertiary: #fda4af;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 32%, transparent), 0 4px 18px color-mix(in srgb, var(--color-primary) 26%, transparent);
+  --color-tertiary: #fecdd3;
 }
 [data-theme='oled'][data-color-scheme='rose'] {
-  --color-primary: #fb7185;
+  --color-primary: #fda4af;
   --color-on-primary: #000000;
-  --color-primary-container: #4c0519;
+  --color-primary-container: #380816;
   --color-on-primary-container: #ffe4e6;
-  --color-tertiary: #fda4af;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 40%, transparent), 0 4px 20px color-mix(in srgb, var(--color-primary) 35%, transparent);
+  --color-tertiary: #fecdd3;
 }
 
 [data-color-scheme='amber'] {
-  --color-primary: #d97706;
+  --color-primary: #b45309;
   --color-on-primary: #ffffff;
-  --color-primary-container: #fef3c7;
-  --color-on-primary-container: #78350f;
-  --color-tertiary: #b45309;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 28%, transparent), 0 4px 16px color-mix(in srgb, var(--color-primary) 22%, transparent);
+  --color-primary-container: #f9eed9;
+  --color-on-primary-container: #5c2a06;
+  --color-tertiary: #d97706;
 }
 [data-theme='dark'][data-color-scheme='amber'] {
   --color-primary: #fbbf24;
-  --color-on-primary: #451a03;
-  --color-primary-container: #78350f;
+  --color-on-primary: #2d1403;
+  --color-primary-container: #452208;
   --color-on-primary-container: #fef3c7;
-  --color-tertiary: #fde68a;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 32%, transparent), 0 4px 18px color-mix(in srgb, var(--color-primary) 26%, transparent);
+  --color-tertiary: #fcd34d;
 }
 [data-theme='oled'][data-color-scheme='amber'] {
   --color-primary: #fbbf24;
   --color-on-primary: #000000;
-  --color-primary-container: #451a03;
+  --color-primary-container: #331906;
   --color-on-primary-container: #fef3c7;
-  --color-tertiary: #fde68a;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 40%, transparent), 0 4px 20px color-mix(in srgb, var(--color-primary) 35%, transparent);
+  --color-tertiary: #fcd34d;
 }
 
 [data-color-scheme='obsidian'] {
-  --color-primary: #475569;
+  --color-primary: #334155;
   --color-on-primary: #ffffff;
-  --color-primary-container: #e2e8f0;
+  --color-primary-container: #e6eaef;
   --color-on-primary-container: #0f172a;
-  --color-tertiary: #334155;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 28%, transparent), 0 4px 16px color-mix(in srgb, var(--color-primary) 22%, transparent);
+  --color-tertiary: #475569;
 }
 [data-theme='dark'][data-color-scheme='obsidian'] {
-  --color-primary: #94a3b8;
-  --color-on-primary: #0f172a;
-  --color-primary-container: #1e293b;
-  --color-on-primary-container: #f8fafc;
-  --color-tertiary: #cbd5e1;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 32%, transparent), 0 4px 18px color-mix(in srgb, var(--color-primary) 26%, transparent);
+  --color-primary: #ededed;
+  --color-on-primary: #141415;
+  --color-primary-container: #232325;
+  --color-on-primary-container: #ededed;
+  --color-tertiary: #a1a1a6;
 }
 [data-theme='oled'][data-color-scheme='obsidian'] {
-  --color-primary: #e2e8f0;
+  --color-primary: #ededed;
   --color-on-primary: #000000;
-  --color-primary-container: #18181b;
-  --color-on-primary-container: #ffffff;
-  --color-tertiary: #cbd5e1;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, var(--color-primary) 40%, transparent), 0 4px 20px color-mix(in srgb, var(--color-primary) 35%, transparent);
+  --color-primary-container: #1a1a1d;
+  --color-on-primary-container: #ededed;
+  --color-tertiary: #a1a1a6;
 }
 
 [data-color-scheme='luxury-navy'] {
-  --color-primary: #ff6e42;
+  --color-primary: #c2410c;
   --color-on-primary: #ffffff;
-  --color-primary-container: #003550;
-  --color-on-primary-container: #ffded4;
-  --color-tertiary: #004e72;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #ff6e42 28%, transparent), 0 4px 16px color-mix(in srgb, #ff6e42 22%, transparent);
+  --color-primary-container: #f8e9e1;
+  --color-on-primary-container: #5c1c05;
+  --color-tertiary: #0e4a67;
 }
 [data-theme='dark'][data-color-scheme='luxury-navy'] {
-  --color-primary: #ff6e42;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #092634;
-  --color-on-primary-container: #ffded4;
-  --color-tertiary: #004e72;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #ff6e42 35%, transparent), 0 4px 20px color-mix(in srgb, #ff6e42 28%, transparent);
+  --color-primary: #fb923c;
+  --color-on-primary: #290e04;
+  --color-primary-container: #102a38;
+  --color-on-primary-container: #ffedd5;
+  --color-tertiary: #67b2d6;
 }
 [data-theme='oled'][data-color-scheme='luxury-navy'] {
-  --color-primary: #ff6e42;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #092634;
-  --color-on-primary-container: #ffded4;
-  --color-tertiary: #004e72;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #ff6e42 40%, transparent), 0 4px 20px color-mix(in srgb, #ff6e42 35%, transparent);
-}
-
-[data-color-scheme='violet-peach'] {
-  --color-primary: #a855f7;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #f3e8ff;
-  --color-on-primary-container: #3b0764;
-  --color-tertiary: #fcc2eb;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #a855f7 28%, transparent), 0 4px 16px color-mix(in srgb, #a855f7 22%, transparent);
-}
-[data-theme='dark'][data-color-scheme='violet-peach'] {
-  --color-primary: #c084fc;
-  --color-on-primary: #2e1065;
-  --color-primary-container: #391a77;
-  --color-on-primary-container: #fedfcb;
-  --color-tertiary: #fcc2eb;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #c084fc 32%, transparent), 0 4px 18px color-mix(in srgb, #c084fc 26%, transparent);
-}
-[data-theme='oled'][data-color-scheme='violet-peach'] {
-  --color-primary: #c084fc;
+  --color-primary: #fb923c;
   --color-on-primary: #000000;
-  --color-primary-container: #261152;
-  --color-on-primary-container: #fedfcb;
-  --color-tertiary: #fcc2eb;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #c084fc 40%, transparent), 0 4px 20px color-mix(in srgb, #c084fc 35%, transparent);
+  --color-primary-container: #0b1f29;
+  --color-on-primary-container: #ffedd5;
+  --color-tertiary: #67b2d6;
 }
 
 /* Custom Global Font Families */
 :root[data-font='system'],
 [data-font='system'] {
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", system-ui, sans-serif !important;
-  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif !important;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif !important;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif !important;
 }
 :root[data-font='outfit'],
 [data-font='outfit'] {
@@ -438,11 +353,6 @@
 [data-font='jakarta'] {
   --font-display: 'Plus Jakarta Sans', -apple-system, sans-serif !important;
   --font-body: 'Plus Jakarta Sans', -apple-system, sans-serif !important;
-}
-:root[data-font='caveat'],
-[data-font='caveat'] {
-  --font-display: 'Caveat', cursive, sans-serif !important;
-  --font-body: 'Caveat', cursive, sans-serif !important;
 }
 :root[data-font='poppins'],
 [data-font='poppins'] {
@@ -462,7 +372,7 @@
 :root[data-font='fraunces'],
 [data-font='fraunces'] {
   --font-display: 'Fraunces', Georgia, serif !important;
-  --font-body: 'Fraunces', Georgia, serif !important;
+  --font-body: 'Inter', -apple-system, sans-serif !important;
 }
 :root[data-font='jetbrains-mono'],
 [data-font='jetbrains-mono'] {
@@ -470,167 +380,27 @@
   --font-body: 'JetBrains Mono', ui-monospace, monospace !important;
 }
 
-/* ── Navy Cyan ────────────────────────────────────────────────────────────
-   Deep Navy #1C1C28 · Cyan #1EC1CB · Burgundy #1A0A0F · Blush Pink #F6E6EA
-   Cyan is a light accent, so text on it is near-black rather than white. */
+/* Navy Cyan */
 [data-color-scheme='navy-cyan'] {
-  --color-primary: #1ec1cb;
-  --color-on-primary: #08202a;
-  --color-primary-container: #f6e6ea;
-  --color-on-primary-container: #1a0a0f;
-  --color-tertiary: #1c1c28;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #1ec1cb 28%, transparent), 0 4px 16px color-mix(in srgb, #1ec1cb 22%, transparent);
+  --color-primary: #0e7490;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #e0f2f7;
+  --color-on-primary-container: #083344;
+  --color-tertiary: #1e293b;
 }
 [data-theme='dark'][data-color-scheme='navy-cyan'] {
-  --color-primary: #1ec1cb;
-  --color-on-primary: #08202a;
-  --color-primary-container: #1c1c28;
-  --color-on-primary-container: #a5edf2;
-  --color-tertiary: #f6e6ea;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #1ec1cb 35%, transparent), 0 4px 20px color-mix(in srgb, #1ec1cb 28%, transparent);
+  --color-primary: #22d3ee;
+  --color-on-primary: #062129;
+  --color-primary-container: #13252f;
+  --color-on-primary-container: #cffafe;
+  --color-tertiary: #67e8f9;
 }
 [data-theme='oled'][data-color-scheme='navy-cyan'] {
-  --color-primary: #1ec1cb;
-  --color-on-primary: #08202a;
-  --color-primary-container: #1a0a0f;
-  --color-on-primary-container: #a5edf2;
-  --color-tertiary: #f6e6ea;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #1ec1cb 40%, transparent), 0 4px 20px color-mix(in srgb, #1ec1cb 35%, transparent);
-}
-
-/* ── Tiffany & Dark Gray (Combo 01) ───────────────────────────────────────
-   Tiffany #21F1A8 · Dark Gray #171717 */
-[data-color-scheme='tiffany'] {
-  --color-primary: #0dbd81;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #d6faee;
-  --color-on-primary-container: #064e35;
-  --color-tertiary: #21F1A8;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #0dbd81 28%, transparent), 0 4px 16px color-mix(in srgb, #0dbd81 22%, transparent);
-}
-[data-theme='dark'][data-color-scheme='tiffany'] {
-  --color-primary: #21F1A8;
-  --color-on-primary: #063725;
-  --color-primary-container: #171717;
-  --color-on-primary-container: #a7fbe0;
-  --color-tertiary: #21F1A8;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #21F1A8 35%, transparent), 0 4px 20px color-mix(in srgb, #21F1A8 28%, transparent);
-}
-[data-theme='oled'][data-color-scheme='tiffany'] {
-  --color-primary: #21F1A8;
+  --color-primary: #22d3ee;
   --color-on-primary: #000000;
-  --color-primary-container: #0a1f17;
-  --color-on-primary-container: #a7fbe0;
-  --color-tertiary: #21F1A8;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #21F1A8 40%, transparent), 0 4px 20px color-mix(in srgb, #21F1A8 35%, transparent);
-}
-
-/* ── True Pink & Chill White (Combo 02) ───────────────────────────────────
-   True Pink #FD1843 · Chill White #FFF9FA */
-[data-color-scheme='true-pink'] {
-  --color-primary: #FD1843;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #FFF9FA;
-  --color-on-primary-container: #8e041e;
-  --color-tertiary: #ff4d6d;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #FD1843 28%, transparent), 0 4px 16px color-mix(in srgb, #FD1843 22%, transparent);
-}
-[data-theme='dark'][data-color-scheme='true-pink'] {
-  --color-primary: #ff4d6d;
-  --color-on-primary: #3f020d;
-  --color-primary-container: #590616;
-  --color-on-primary-container: #FFF9FA;
-  --color-tertiary: #FD1843;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #FD1843 35%, transparent), 0 4px 20px color-mix(in srgb, #FD1843 28%, transparent);
-}
-[data-theme='oled'][data-color-scheme='true-pink'] {
-  --color-primary: #ff4d6d;
-  --color-on-primary: #000000;
-  --color-primary-container: #2d020a;
-  --color-on-primary-container: #FFF9FA;
-  --color-tertiary: #FD1843;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #FD1843 40%, transparent), 0 4px 20px color-mix(in srgb, #FD1843 35%, transparent);
-}
-
-/* ── Charcoal Violet & Cyber Lime (Combo 03) ──────────────────────────────
-   Charcoal Violet #3C1A47 · Cyber Lime #B6FF00 */
-[data-color-scheme='cyber-violet'] {
-  --color-primary: #3C1A47;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #f4ffcc;
-  --color-on-primary-container: #3C1A47;
-  --color-tertiary: #84b800;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #3C1A47 28%, transparent), 0 4px 16px color-mix(in srgb, #3C1A47 22%, transparent);
-}
-[data-theme='dark'][data-color-scheme='cyber-violet'] {
-  --color-primary: #B6FF00;
-  --color-on-primary: #1f0b27;
-  --color-primary-container: #3C1A47;
-  --color-on-primary-container: #e8ff99;
-  --color-tertiary: #B6FF00;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #B6FF00 35%, transparent), 0 4px 20px color-mix(in srgb, #B6FF00 28%, transparent);
-}
-[data-theme='oled'][data-color-scheme='cyber-violet'] {
-  --color-primary: #B6FF00;
-  --color-on-primary: #000000;
-  --color-primary-container: #220e29;
-  --color-on-primary-container: #e8ff99;
-  --color-tertiary: #B6FF00;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #B6FF00 40%, transparent), 0 4px 20px color-mix(in srgb, #B6FF00 35%, transparent);
-}
-
-/* ── Lime Sprout & Fresh Canopy (Combo 05) ────────────────────────────────
-   Lime Sprout #E4FD97 · Fresh Canopy #2D3E2C */
-[data-color-scheme='lime-canopy'] {
-  --color-primary: #2D3E2C;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #f4fed5;
-  --color-on-primary-container: #172316;
-  --color-tertiary: #648461;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #2D3E2C 28%, transparent), 0 4px 16px color-mix(in srgb, #2D3E2C 22%, transparent);
-}
-[data-theme='dark'][data-color-scheme='lime-canopy'] {
-  --color-primary: #d7f57a;
-  --color-on-primary: #172316;
-  --color-primary-container: #2D3E2C;
-  --color-on-primary-container: #f4fed5;
-  --color-tertiary: #E4FD97;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #E4FD97 35%, transparent), 0 4px 20px color-mix(in srgb, #E4FD97 28%, transparent);
-}
-[data-theme='oled'][data-color-scheme='lime-canopy'] {
-  --color-primary: #E4FD97;
-  --color-on-primary: #000000;
-  --color-primary-container: #1a261a;
-  --color-on-primary-container: #f4fed5;
-  --color-tertiary: #E4FD97;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #E4FD97 40%, transparent), 0 4px 20px color-mix(in srgb, #E4FD97 35%, transparent);
-}
-
-/* ── Milky & Mantis (Combo 06) ────────────────────────────────────────────
-   Milky #FFFDF1 · Mantis #59C749 */
-[data-color-scheme='milky-mantis'] {
-  --color-primary: #3ca42d;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #FFFDF1;
-  --color-on-primary-container: #1a5b11;
-  --color-tertiary: #59C749;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #3ca42d 28%, transparent), 0 4px 16px color-mix(in srgb, #3ca42d 22%, transparent);
-}
-[data-theme='dark'][data-color-scheme='milky-mantis'] {
-  --color-primary: #6be05a;
-  --color-on-primary: #0e3508;
-  --color-primary-container: #1a5b11;
-  --color-on-primary-container: #e2f9de;
-  --color-tertiary: #59C749;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #59C749 35%, transparent), 0 4px 20px color-mix(in srgb, #59C749 28%, transparent);
-}
-[data-theme='oled'][data-color-scheme='milky-mantis'] {
-  --color-primary: #6be05a;
-  --color-on-primary: #000000;
-  --color-primary-container: #0d2e07;
-  --color-on-primary-container: #e2f9de;
-  --color-tertiary: #59C749;
-  --glow-primary: 0 0 0 3px color-mix(in srgb, #59C749 40%, transparent), 0 4px 20px color-mix(in srgb, #59C749 35%, transparent);
+  --color-primary-container: #0c1a21;
+  --color-on-primary-container: #cffafe;
+  --color-tertiary: #67e8f9;
 }
 
 /* ═══════════════════════════════════════════════

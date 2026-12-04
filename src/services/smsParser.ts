@@ -1,5 +1,5 @@
 import type { Category, TransactionType } from '@/types/finance'
-import { todayISO } from '@/lib/dates'
+import { isValidISODate, todayISO } from '@/lib/dates'
 
 export interface ParsedBankMessage {
   amount: number
@@ -293,9 +293,8 @@ function extractSmsDate(text: string): string {
     const y = Number(isoMatch[1])
     const m = Number(isoMatch[2])
     const d = Number(isoMatch[3])
-    if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
-      return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
-    }
+    const candidate = `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+    if (isValidISODate(candidate)) return candidate
   }
 
   // 2. DD.MM.YYYY or DD.MM.YY
@@ -305,9 +304,8 @@ function extractSmsDate(text: string): string {
     const m = Number(dotMatch[2])
     let y = Number(dotMatch[3])
     if (y < 100) y += 2000
-    if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
-      return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
-    }
+    const candidate = `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+    if (isValidISODate(candidate)) return candidate
   }
 
   // 3. DD/MM/YYYY or DD/MM/YY
@@ -317,20 +315,19 @@ function extractSmsDate(text: string): string {
     const m = Number(slashMatch[2])
     let y = Number(slashMatch[3])
     if (y < 100) y += 2000
-    if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
-      return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
-    }
+    const candidate = `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+    if (isValidISODate(candidate)) return candidate
   }
 
-  // 4. DD.MM followed by optional time (e.g., "15.04 12:30" or "15.04 v 12:30")
-  const shortDotMatch = /\b(\d{1,2})\.(\d{1,2})(?:\s+(?:[vвat]\s*)?\d{1,2}:\d{2})?\b/.exec(text)
+  // 4. DD.MM followed by explicit time (e.g., "15.04 12:30" or "15.04 v 12:30")
+  // Requiring time avoids mistaking decimal amounts like "10.05 TJS" for May 10.
+  const shortDotMatch = /\b(\d{1,2})\.(\d{1,2})\s+(?:[vвat]\s*)?\d{1,2}:\d{2}\b/i.exec(text)
   if (shortDotMatch) {
     const d = Number(shortDotMatch[1])
     const m = Number(shortDotMatch[2])
     const currentYear = new Date().getFullYear()
-    if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
-      return `${currentYear}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
-    }
+    const candidate = `${currentYear}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+    if (isValidISODate(candidate)) return candidate
   }
 
   return todayISO()

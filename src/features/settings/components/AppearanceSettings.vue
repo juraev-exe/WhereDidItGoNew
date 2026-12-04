@@ -16,34 +16,26 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const settings = useSettingsStore()
 
-const COLOR_SCHEMES: { id: ColorScheme; label: string; gradient: string; color: string }[] = [
-  { id: 'teal', label: 'Emerald Teal', gradient: 'linear-gradient(135deg, #0b6e6a, #2a9d8f)', color: '#0b6e6a' },
-  { id: 'tiffany', label: 'Tiffany & Dark Gray', gradient: 'linear-gradient(135deg, #171717, #21F1A8)', color: '#21F1A8' },
-  { id: 'true-pink', label: 'True Pink & Chill White', gradient: 'linear-gradient(135deg, #FD1843, #FFF9FA)', color: '#FD1843' },
-  { id: 'cyber-violet', label: 'Charcoal Violet & Cyber Lime', gradient: 'linear-gradient(135deg, #3C1A47, #B6FF00)', color: '#B6FF00' },
-  { id: 'lime-canopy', label: 'Lime Sprout & Fresh Canopy', gradient: 'linear-gradient(135deg, #2D3E2C, #E4FD97)', color: '#E4FD97' },
-  { id: 'milky-mantis', label: 'Milky & Mantis', gradient: 'linear-gradient(135deg, #FFFDF1, #59C749)', color: '#59C749' },
-  { id: 'luxury-navy', label: 'Midnight Coral', gradient: 'linear-gradient(135deg, #004e72, #ff6e42)', color: '#ff6e42' },
-  { id: 'violet-peach', label: 'Celestial Peach', gradient: 'linear-gradient(135deg, #391a77, #fedfcb)', color: '#a855f7' },
-  { id: 'navy-cyan', label: 'Navy Cyan', gradient: 'linear-gradient(135deg, #1c1c28, #1ec1cb)', color: '#1ec1cb' },
-  { id: 'blue', label: 'Ocean Blue', gradient: 'linear-gradient(135deg, #2563eb, #3b82f6)', color: '#2563eb' },
-  { id: 'purple', label: 'Royal Purple', gradient: 'linear-gradient(135deg, #7c3aed, #c084fc)', color: '#7c3aed' },
-  { id: 'rose', label: 'Rose Coral', gradient: 'linear-gradient(135deg, #e11d48, #f43f5e)', color: '#e11d48' },
-  { id: 'amber', label: 'Sunset Amber', gradient: 'linear-gradient(135deg, #d97706, #f59e0b)', color: '#d97706' },
-  { id: 'obsidian', label: 'Obsidian Slate', gradient: 'linear-gradient(135deg, #374151, #6b7280)', color: '#475569' },
+const COLOR_SCHEMES: { id: ColorScheme; label: string; color: string }[] = [
+  { id: 'teal', label: 'Emerald Teal', color: '#0b6e6a' },
+  { id: 'blue', label: 'Ocean Blue', color: '#1d4ed8' },
+  { id: 'amber', label: 'Sunset Amber', color: '#b45309' },
+  { id: 'obsidian', label: 'Obsidian Slate', color: '#334155' },
+  { id: 'luxury-navy', label: 'Midnight Coral', color: '#c2410c' },
+  { id: 'navy-cyan', label: 'Navy Cyan', color: '#0e7490' },
+  { id: 'rose', label: 'Rose Coral', color: '#be123c' },
 ]
 
 const FONT_FAMILIES: { id: AppFont; label: string; fontStyle: string; sample: string }[] = [
   { id: 'system', label: 'SF Pro / System', fontStyle: '-apple-system, sans-serif', sample: 'Aa 123' },
-  { id: 'outfit', label: 'Outfit (Modern)', fontStyle: "'Outfit', sans-serif", sample: 'Aa 123' },
   { id: 'inter', label: 'Inter (Crisp UI)', fontStyle: "'Inter', sans-serif", sample: 'Aa 123' },
+  { id: 'outfit', label: 'Outfit (Modern)', fontStyle: "'Outfit', sans-serif", sample: 'Aa 123' },
   { id: 'jakarta', label: 'Plus Jakarta', fontStyle: "'Plus Jakarta Sans', sans-serif", sample: 'Aa 123' },
   { id: 'poppins', label: 'Poppins (Geometric)', fontStyle: "'Poppins', sans-serif", sample: 'Aa 123' },
   { id: 'manrope', label: 'Manrope (Fintech)', fontStyle: "'Manrope', sans-serif", sample: 'Aa 123' },
   { id: 'space-grotesk', label: 'Space Grotesk', fontStyle: "'Space Grotesk', sans-serif", sample: 'Aa 123' },
   { id: 'fraunces', label: 'Fraunces (Serif)', fontStyle: "'Fraunces', serif", sample: 'Aa 123' },
   { id: 'jetbrains-mono', label: 'JetBrains Mono', fontStyle: "'JetBrains Mono', monospace", sample: 'Aa 123' },
-  { id: 'caveat', label: 'Caveat (Script)', fontStyle: "'Caveat', cursive", sample: 'Aa 123' },
 ]
 
 const languageOptions = computed(() =>
@@ -123,7 +115,7 @@ async function onLocale(code: string) {
       </div>
     </div>
 
-    <!-- Color Scheme & Gradient Selector -->
+    <!-- Color Scheme Selector -->
     <div class="field">
       <span class="label">{{ t('settings.colorScheme') }}</span>
       <div class="color-schemes-grid">
@@ -138,8 +130,8 @@ async function onLocale(code: string) {
           :title="s.label"
           @click="onColorScheme(s.id)"
         >
-          <span class="scheme-preview" :style="{ background: s.gradient }">
-            <Check v-if="settings.colorScheme === s.id" :size="16" class="scheme-check" />
+          <span class="scheme-preview" :style="{ background: s.color }">
+            <Check v-if="settings.colorScheme === s.id" :size="16" stroke-width="1.75" class="scheme-check" />
           </span>
           <span class="scheme-label">{{ s.label }}</span>
         </button>
@@ -204,24 +196,25 @@ async function onLocale(code: string) {
   border-radius: 50%;
   background: var(--color-surface-container);
   color: var(--color-on-surface);
-  border: none;
+  border: 1px solid var(--color-outline-variant);
   cursor: pointer;
-  transition: transform var(--duration-fast) var(--ease-spring-snappy);
+  transition: transform var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
 
 .back-btn:active {
-  transform: scale(0.92);
+  transform: scale(0.96);
 }
 
 .subpage-header h2 {
   font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 700;
+  font-size: var(--text-title);
+  font-weight: 500;
   color: var(--color-on-surface);
 }
 
 .card {
   background: var(--color-surface);
+  border: 1px solid var(--color-outline-variant);
   border-radius: var(--radius-lg);
   padding: var(--space-4);
   box-shadow: var(--shadow-sm);
@@ -243,7 +236,7 @@ async function onLocale(code: string) {
 
 .label {
   font-size: var(--text-label);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-muted);
 }
 
@@ -251,34 +244,33 @@ async function onLocale(code: string) {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-1);
-  padding: 4px;
+  padding: var(--space-1);
   background: var(--color-surface-container);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
 }
 
 .seg-btn {
-  min-height: 38px;
-  border-radius: var(--radius-full);
+  min-height: 36px;
+  border-radius: var(--radius-sm);
   font-size: var(--text-label);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-muted);
   border: none;
   background: transparent;
   cursor: pointer;
-  transition: background var(--duration-normal) var(--ease-emphasized),
-              color var(--duration-normal) var(--ease-emphasized),
-              box-shadow var(--duration-normal) var(--ease-emphasized),
-              transform var(--duration-fast) var(--ease-spring-snappy);
+  transition: background var(--duration-fast) var(--ease-standard),
+              color var(--duration-fast) var(--ease-standard);
 }
 
 .seg-btn:active {
-  transform: scale(0.95);
+  transform: scale(0.98);
 }
 
 .seg-btn--on {
   background: var(--color-surface);
   color: var(--color-on-surface);
-  box-shadow: var(--shadow-sm), 0 2px 8px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--color-outline-variant);
+  box-shadow: var(--shadow-sm);
 }
 
 .color-schemes-grid {
@@ -293,59 +285,48 @@ async function onLocale(code: string) {
   align-items: center;
   gap: var(--space-1);
   padding: var(--space-2);
-  border-radius: var(--radius-lg);
-  border: 1.5px solid transparent;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-outline-variant);
   background: var(--color-surface-container);
   cursor: pointer;
-  transition: transform var(--duration-fast) var(--ease-spring-snappy),
-              background var(--duration-fast) var(--ease-standard),
+  transition: background var(--duration-fast) var(--ease-standard),
               border-color var(--duration-fast) var(--ease-standard),
-              box-shadow var(--duration-fast) var(--ease-standard);
+              transform var(--duration-fast) var(--ease-standard);
   position: relative;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .scheme-btn:hover {
-    background: color-mix(in srgb, var(--swatch-color) 12%, var(--color-surface-container-high));
-    border-color: color-mix(in srgb, var(--swatch-color) 40%, transparent);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--swatch-color) 25%, transparent);
+    background: var(--color-surface-container-high);
+    border-color: var(--color-outline);
   }
 }
 
 .scheme-btn:active {
-  transform: scale(0.96) translateY(0);
+  transform: scale(0.98);
 }
 
 .scheme-btn--active {
   border-color: var(--swatch-color);
-  background: color-mix(in srgb, var(--swatch-color) 16%, var(--color-surface-container));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--swatch-color) 25%, transparent), 0 4px 12px color-mix(in srgb, var(--swatch-color) 28%, transparent);
+  background: color-mix(in srgb, var(--swatch-color) 10%, var(--color-surface-container));
 }
 
 .scheme-preview {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  box-shadow: var(--shadow-sm);
-  transition: transform var(--duration-fast) var(--ease-spring);
-}
-
-.scheme-btn--active .scheme-preview {
-  transform: scale(1.08);
+  border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 .scheme-check {
   color: #ffffff;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
-  animation: popSpring 0.3s var(--ease-spring) both;
 }
 
 .scheme-label {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--color-on-surface);
   text-align: center;
 }
@@ -360,8 +341,8 @@ async function onLocale(code: string) {
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
-  padding: 2px 2px var(--space-2);
-  margin: -2px -2px calc(var(--space-2) * -1);
+  padding: var(--space-1);
+  margin: calc(var(--space-1) * -1);
   scrollbar-width: none;
 }
 
@@ -375,15 +356,15 @@ async function onLocale(code: string) {
   align-items: flex-start;
   gap: var(--space-2);
   padding: var(--space-4);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-surface-container);
-  border: 1.5px solid transparent;
+  border: 1px solid var(--color-outline-variant);
   cursor: pointer;
   position: relative;
   scroll-snap-align: start;
-  transition: transform var(--duration-fast) var(--ease-spring-snappy),
-              border-color var(--duration-fast) var(--ease-standard),
-              background-color var(--duration-fast) var(--ease-standard);
+  transition: border-color var(--duration-fast) var(--ease-standard),
+              background-color var(--duration-fast) var(--ease-standard),
+              transform var(--duration-fast) var(--ease-standard);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -393,25 +374,24 @@ async function onLocale(code: string) {
 }
 
 .font-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.98);
 }
 
 .font-btn--active {
   border-color: var(--color-primary);
-  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface-container));
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 20%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface-container));
 }
 
 .font-sample {
-  font-size: 1.6rem;
-  font-weight: 700;
+  font-size: 1.5rem;
+  font-weight: 500;
   color: var(--color-on-surface);
   line-height: 1.1;
 }
 
 .font-label {
   font-size: var(--text-label);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--color-muted);
   white-space: normal;
   line-height: 1.25;

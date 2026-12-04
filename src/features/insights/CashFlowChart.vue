@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ArrowDownLeft, ArrowUpRight, Calendar, Sparkles, X } from '@lucide/vue'
+import { ArrowDownLeft, ArrowUpRight, Calendar, X } from '@lucide/vue'
 import MoneyText from '@/components/ui/MoneyText.vue'
 import { tickFeedback } from '@/services/native/haptics'
 import {
@@ -285,7 +285,7 @@ function formatTickLabel(row: DaySpend): string {
 
     <!-- Empty state when no activity -->
     <div v-else class="chart-empty">
-      <Sparkles :size="24" class="empty-icon" />
+      <Calendar :size="22" class="empty-icon" />
       <p>{{ t('insights.noTransactions') }}</p>
     </div>
   </section>
@@ -316,22 +316,22 @@ function formatTickLabel(row: DaySpend): string {
 
 .header-titles h2 {
   font-size: var(--text-title);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: -0.01em;
 }
 
 .lede {
   font-size: var(--text-body);
   color: var(--color-muted);
-  margin-top: 2px;
+  margin-top: var(--space-1);
 }
 
 .bucket-seg {
   display: flex;
-  gap: 3px;
+  gap: var(--space-1);
   background: var(--color-surface-container);
-  padding: 3px;
-  border-radius: var(--radius-full);
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
   align-self: flex-start;
 }
 
@@ -344,13 +344,13 @@ function formatTickLabel(row: DaySpend): string {
 .seg-btn {
   border: none;
   background: transparent;
-  padding: 6px 14px;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-label);
+  font-weight: 500;
   color: var(--color-muted);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all var(--duration-fast) var(--ease-standard);
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
   white-space: nowrap;
 }
 
@@ -360,8 +360,9 @@ function formatTickLabel(row: DaySpend): string {
 
 .seg-btn.active {
   background: var(--color-surface);
-  color: var(--color-primary);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  color: var(--color-on-surface);
+  border: 1px solid var(--color-outline-variant);
+  box-shadow: var(--shadow-sm);
 }
 
 /* Totals Overview */
@@ -378,15 +379,15 @@ function formatTickLabel(row: DaySpend): string {
 .total-metric {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
 .metric-label {
   display: flex;
   align-items: center;
-  gap: 4px;
-  font-size: 0.75rem;
-  font-weight: 550;
+  gap: var(--space-1);
+  font-size: var(--text-caption);
+  font-weight: 500;
   color: var(--color-muted);
 }
 
@@ -615,10 +616,10 @@ function formatTickLabel(row: DaySpend): string {
 }
 
 .tick-label {
-  font-size: 0.625rem;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 500;
   color: var(--color-muted);
-  margin-top: 6px;
+  margin-top: var(--space-1);
   white-space: nowrap;
 }
 
@@ -635,14 +636,14 @@ function formatTickLabel(row: DaySpend): string {
   gap: var(--space-2);
   padding-top: var(--space-2);
   border-top: 1px solid var(--color-outline-variant);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
 }
 
 .legend-item {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-weight: 600;
+  gap: var(--space-2);
+  font-weight: 500;
   color: var(--color-muted);
 }
 
@@ -662,8 +663,7 @@ function formatTickLabel(row: DaySpend): string {
 
 .legend-hint {
   color: var(--color-muted);
-  font-style: italic;
-  font-size: 0.6875rem;
+  font-size: 11px;
 }
 
 .chart-empty {
@@ -683,7 +683,7 @@ function formatTickLabel(row: DaySpend): string {
 /* Transitions */
 .pop-enter-active,
 .pop-leave-active {
-  transition: all var(--duration-fast) var(--ease-standard);
+  transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
 }
 
 .pop-enter-from,

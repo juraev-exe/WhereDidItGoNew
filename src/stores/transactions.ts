@@ -8,7 +8,7 @@ import { nowISO, todayISO } from '@/lib/dates'
 import { useAccountsStore } from '@/stores/accounts'
 import { usePremiumStore } from '@/stores/premium'
 import { recordTransactionForAdPacing } from '@/services/native/ads'
-import { validateSplits } from '@/services/splits'
+import { resolveUpdatedSplits, validateSplits } from '@/services/splits'
 import type { Transaction, TransactionSplit, TransactionType } from '@/types/finance'
 
 export interface TxInput {
@@ -164,12 +164,7 @@ export const useTransactionsStore = defineStore('transactions', () => {
       subcategoryId: input.type === 'transfer' ? undefined : input.subcategoryId || undefined,
       note: input.note?.trim() ?? '',
       date: input.date ?? existing.date,
-      splits:
-        input.type === 'transfer'
-          ? undefined
-          : input.splits !== undefined
-            ? (input.splits.length ? input.splits : undefined)
-            : existing.splits,
+      splits: resolveUpdatedSplits(input.type, input.splits, existing.splits),
       updatedAt: nowISO(),
     }
 

@@ -301,7 +301,7 @@ onUnmounted(() => {
 
 .select--open .select-trigger {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 22%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 18%, transparent);
 }
 
 .select-trigger:disabled {
@@ -315,18 +315,18 @@ onUnmounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 550;
+  font-weight: 500;
 }
 
 .select-value--placeholder {
   color: var(--color-muted);
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .select-chevron {
   flex-shrink: 0;
   color: var(--color-muted);
-  transition: transform var(--duration-normal) var(--ease-spring), color var(--duration-fast) var(--ease-standard);
+  transition: transform var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
 
 .select--open .select-chevron {
@@ -339,13 +339,11 @@ onUnmounted(() => {
   padding: var(--space-1);
   overflow-y: auto;
   list-style: none;
-  border-radius: var(--radius-lg);
-  border: 1px solid color-mix(in srgb, var(--color-outline) 22%, transparent);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-outline);
   background: var(--color-surface);
-  box-shadow: var(--shadow-lg), 0 10px 30px rgba(0, 0, 0, 0.18);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  animation: selectPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  box-shadow: var(--shadow-lg);
+  animation: selectPop var(--duration-fast) var(--ease-standard) both;
 }
 
 .select-option {
@@ -355,15 +353,15 @@ onUnmounted(() => {
   gap: var(--space-3);
   min-height: 44px;
   padding: 0 var(--space-3);
-  border-radius: calc(var(--radius-md) - 2px);
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  font-weight: 550;
+  font-weight: 400;
   font-size: var(--text-body);
   transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
 }
 
 .select-option:active:not(.select-option--disabled) {
-  transform: scale(0.98);
+  transform: scale(0.99);
 }
 
 .select-option-label {
@@ -379,7 +377,7 @@ onUnmounted(() => {
 
 .select-option--selected {
   color: var(--color-primary);
-  font-weight: 600;
+  font-weight: 500;
   background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface-container));
 }
 
@@ -391,7 +389,7 @@ onUnmounted(() => {
 .select-check {
   flex-shrink: 0;
   color: var(--color-primary);
-  animation: checkPop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: checkPop var(--duration-fast) var(--ease-standard) both;
 }
 
 .select-backdrop {
@@ -402,25 +400,22 @@ onUnmounted(() => {
 }
 
 @keyframes selectPop {
-  0% {
+  from {
     opacity: 0;
-    transform: scale(0.93) translateY(-6px);
+    transform: translateY(-4px);
   }
-  100% {
+  to {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: translateY(0);
   }
 }
 
 @keyframes checkPop {
-  0% {
-    transform: scale(0.85);
+  from {
+    transform: scale(0.9);
     opacity: 0;
   }
-  70% {
-    transform: scale(1.18);
-  }
-  100% {
+  to {
     transform: scale(1);
     opacity: 1;
   }

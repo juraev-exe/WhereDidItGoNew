@@ -1,7 +1,8 @@
 import { format, parseISO, differenceInCalendarDays, startOfDay } from 'date-fns'
-import { isInMonth, monthKey, previousMonthKey, monthRange, parseLocalDay } from '@/lib/dates'
+import { isInMonth, monthKey, monthLabel as formatMonthLabel, previousMonthKey, monthRange, parseLocalDay, weekdayLabels } from '@/lib/dates'
 import type { Budget, Category, Debt, Transaction } from '@/types/finance'
-import i18n from '@/i18n'
+import i18n, { isAppLocale, toIntlLocale } from '@/i18n'
+import { flattenTransactionSplits } from './splits'
 import { budgetProgress } from './stats'
 
 export interface WrappedCategory {
@@ -86,9 +87,10 @@ export function computeWrappedData(
     } else if (t.type === 'expense') {
       totalOutflow += t.amount
 
-      // Category accumulation
-      const cid = t.categoryId || 'uncategorized'
-      spendByCat.set(cid, (spendByCat.get(cid) || 0) + t.amount)
+      // Category accumulation (respecting split allocations)
+      for (const part of flattenTransactionSplits(t)) {
+        spendByCat.set(part.categoryId, (spendByCat.get(part.categoryId) || 0) + part.amount)
+      }
 
       // Day of week
       try {
@@ -153,10 +155,16 @@ export function computeWrappedData(
       maxDayIdx = i
     }
   }
+  const rawLocale = String(i18n.global.locale.value || 'en')
+  const appLocale = isAppLocale(rawLocale) ? rawLocale : 'en'
+  const intlLocale = toIntlLocale(appLocale)
+  const localizedDayNames =
+    appLocale === 'en' ? DAY_NAMES : weekdayLabels(intlLocale, 'short')
+
   const busiestDayOfWeek =
     maxDayCount > 0
       ? {
-          dayName: DAY_NAMES[maxDayIdx],
+          dayName: localizedDayNames[maxDayIdx] ?? DAY_NAMES[maxDayIdx],
           count: maxDayCount,
           totalAmount: dayOfWeekSpend[maxDayIdx],
         }
@@ -183,10 +191,10 @@ export function computeWrappedData(
   // Achievement Badge determination
   let badge: WrappedBadge = {
     id: 'mindful-tracker',
-    title: String(i18n.global.t('insights.badgeMindfulTrackerTitle', 'Mindful Tracker')),
-    subtitle: String(i18n.global.t('insights.badgeMindfulTrackerSub', 'Taking charge of personal financial awareness')),
-    icon: '✨',
-    gradient: 'linear-gradient(135deg, #06b6d4, #3b82f6)',
+    title: String(i18n.global.t('insights.badgeMindfulTrackerTitle', 'Consistent Ledger')),
+    subtitle: String(i18n.global.t('insights.badgeMindfulTrackerSub', 'Tracking personal spending consistently')),
+    icon: 'file-text',
+    gradient: 'var(--color-surface-container)',
   }
 
   const progress = budgetProgress(budgets, transactions, categories, targetMonth)
@@ -197,51 +205,55 @@ export function computeWrappedData(
   if (allWithinBudget && savingsRate >= 20) {
     badge = {
       id: 'budget-guardian',
-      title: String(i18n.global.t('insights.badgeBudgetGuardianTitle', 'Budget Guardian')),
-      subtitle: String(i18n.global.t('insights.badgeBudgetGuardianSub', { count: progress.length }, `Stayed 100% within limits across all ${progress.length} envelopes`)),
-      icon: '🛡️',
-      gradient: 'linear-gradient(135deg, #10b981, #06b6d4)',
+      title: String(i18n.global.t('insights.badgeBudgetGuardianTitle', 'Within Budget')),
+      subtitle: String(i18n.global.t('insights.badgeBudgetGuardianSub', { count: progress.length }, `Stayed within limits across all ${progress.length} budgets`)),
+      icon: 'shield-check',
+      gradient: 'var(--color-surface-container)',
     }
   } else if (savingsRate >= 40 && totalInflow > 0) {
     badge = {
       id: 'savings-titan',
-      title: String(i18n.global.t('insights.badgeSavingsTitanTitle', 'Savings Titan')),
-      subtitle: String(i18n.global.t('insights.badgeSavingsTitanSub', { rate: savingsRate }, `Incredible ${savingsRate}% savings rate achieved this month`)),
-      icon: '💎',
-      gradient: 'linear-gradient(135deg, #10b981, #059669)',
+      title: String(i18n.global.t('insights.badgeSavingsTitanTitle', 'High Savings')),
+      subtitle: String(i18n.global.t('insights.badgeSavingsTitanSub', { rate: savingsRate }, `Saved ${savingsRate}% of inflow this month`)),
+      icon: 'trending-up',
+      gradient: 'var(--color-surface-container)',
     }
   } else if (savingsRate >= 20 && totalInflow > 0) {
     badge = {
       id: 'frugal-master',
-      title: String(i18n.global.t('insights.badgeFrugalMasterTitle', 'Frugal Master')),
-      subtitle: String(i18n.global.t('insights.badgeFrugalMasterSub', 'Maintained a healthy 20%+ savings buffer')),
-      icon: '🛡️',
-      gradient: 'linear-gradient(135deg, #3b82f6, #6366f1)',
+      title: String(i18n.global.t('insights.badgeFrugalMasterTitle', 'Steady Saver')),
+      subtitle: String(i18n.global.t('insights.badgeFrugalMasterSub', 'Maintained a 20%+ savings rate')),
+      icon: 'piggy-bank',
+      gradient: 'var(--color-surface-container)',
     }
   } else if (lifetimeDebtsPaidTotal > 0 && debts.some(d => d.type === 'borrowed')) {
     badge = {
       id: 'debt-crusher',
-      title: String(i18n.global.t('insights.badgeDebtCrusherTitle', 'Debt Crusher')),
-      subtitle: String(i18n.global.t('insights.badgeDebtCrusherSub', 'Actively paying down loans and liabilities (Lifetime)')),
-      icon: '⚡',
-      gradient: 'linear-gradient(135deg, #ec4899, #f43f5e)',
+      title: String(i18n.global.t('insights.badgeDebtCrusherTitle', 'Debt Progress')),
+      subtitle: String(i18n.global.t('insights.badgeDebtCrusherSub', 'Paying down active balances')),
+      icon: 'credit-card',
+      gradient: 'var(--color-surface-container)',
     }
   } else if (monthTxs.length >= 20) {
     badge = {
       id: 'consistency-champion',
-      title: String(i18n.global.t('insights.badgeConsistencyChampionTitle', 'Consistency Champion')),
-      subtitle: String(i18n.global.t('insights.badgeConsistencyChampionSub', { count: monthTxs.length }, `Logged ${monthTxs.length} transactions with meticulous detail`)),
-      icon: '🏆',
-      gradient: 'linear-gradient(135deg, #f59e0b, #d97706)',
+      title: String(i18n.global.t('insights.badgeConsistencyChampionTitle', 'Active Ledger')),
+      subtitle: String(i18n.global.t('insights.badgeConsistencyChampionSub', { count: monthTxs.length }, `Logged ${monthTxs.length} transactions this month`)),
+      icon: 'award',
+      gradient: 'var(--color-surface-container)',
     }
   }
 
-  // Month label (e.g. "August 2026")
+  // Month label (e.g. "August 2026" in en, localized in ru/tj)
   let monthLabel = targetMonth
   try {
-    const parts = targetMonth.split('-')
-    const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, 1)
-    monthLabel = format(d, 'MMMM yyyy')
+    if (appLocale === 'en') {
+      const parts = targetMonth.split('-')
+      const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, 1)
+      monthLabel = format(d, 'MMMM yyyy')
+    } else {
+      monthLabel = formatMonthLabel(targetMonth, intlLocale)
+    }
   } catch {
     // fallback
   }

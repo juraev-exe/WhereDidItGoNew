@@ -82,17 +82,27 @@ export const useBudgetsStore = defineStore('budgets', () => {
     await db.budgets.bulkDelete(rows.map((b) => b.id))
   }
 
+  const carryPromises = new Map<string, Promise<'copied' | 'none'>>()
+
   async function carryForwardIfNeeded(month = monthKey()): Promise<'copied' | 'none'> {
-    const existingCount = await db.budgets.where('month').equals(month).count()
-    if (existingCount) return 'none'
-    const prev = previousMonthKey(month)
-    const sourceCount = await db.budgets.where('month').equals(prev).count()
-    if (!sourceCount) return 'none'
-    const skipped = await db.meta.get(`budgetCopySkipped:${month}`)
-    if (skipped?.value === 'true') return 'none'
-    await copyMonth(prev, month)
-    await db.meta.put({ key: `budgetAutoCopied:${month}`, value: 'true' })
-    return 'copied'
+    const inflight = carryPromises.get(month)
+    if (inflight) return inflight
+    const promise = (async (): Promise<'copied' | 'none'> => {
+      const existingCount = await db.budgets.where('month').equals(month).count()
+      if (existingCount) return 'none'
+      const prev = previousMonthKey(month)
+      const sourceCount = await db.budgets.where('month').equals(prev).count()
+      if (!sourceCount) return 'none'
+      const skipped = await db.meta.get(`budgetCopySkipped:${month}`)
+      if (skipped?.value === 'true') return 'none'
+      await copyMonth(prev, month)
+      await db.meta.put({ key: `budgetAutoCopied:${month}`, value: 'true' })
+      return 'copied'
+    })().finally(() => {
+      carryPromises.delete(month)
+    })
+    carryPromises.set(month, promise)
+    return promise
   }
 
   async function skipCarry(month: string) {

@@ -66,7 +66,7 @@ const penalty = 1 * 15 + 1 * 5 + 1 * 1
 const healthScore = Math.max(0, Math.min(100, Math.round(100 - penalty)))
 test('health score penalized correctly', healthScore, 79)
 
-import { auditTransactionSplits } from '../src/services/dataCleaning.ts'
+import { auditTransactionSplits, rebalanceSplitAmounts } from '../src/services/dataCleaning.ts'
 
 // 7. Split Transactions Diagnostics
 const badSplitTx = {
@@ -83,6 +83,26 @@ const badSplitTx = {
 const splitAnomalies = auditTransactionSplits(badSplitTx)
 test('detects split sum mismatch anomaly', splitAnomalies.length > 0, true)
 test('anomaly type is split_sum_mismatch', splitAnomalies[0]?.type, 'split_sum_mismatch')
+
+// 8. Split Overshoot Rebalance Never Produces Non-Positive Splits
+const rebalancedOvershoot = rebalanceSplitAmounts(
+  [
+    { id: 's1', amount: 3000, categoryId: 'cat_valid' },
+    { id: 's2', amount: 1000, categoryId: 'cat_valid' },
+  ],
+  2000,
+)
+test('overshoot rebalance sum matches target', rebalancedOvershoot.reduce((s, r) => s + r.amount, 0), 2000)
+test('overshoot rebalance keeps all splits positive', rebalancedOvershoot.every((r) => r.amount > 0), true)
+
+const rebalancedNaN = rebalanceSplitAmounts(
+  [
+    { id: 's1', amount: Number.NaN, categoryId: 'cat_valid' },
+    { id: 's2', amount: Number.POSITIVE_INFINITY, categoryId: 'cat_valid' },
+  ],
+  Number.NaN,
+)
+test('non-finite rebalance terminates with finite positive integers', rebalancedNaN.every((r) => Number.isInteger(r.amount) && r.amount >= 1), true)
 
 console.log(`\nResults: ${failures === 0 ? 'All data autocleaning checks passed.' : `${failures} failures found.`}`)
 if (failures > 0) process.exit(1)

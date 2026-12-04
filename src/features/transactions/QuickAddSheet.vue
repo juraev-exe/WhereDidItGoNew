@@ -429,7 +429,7 @@ async function save() {
           : isSplit.value
             ? undefined
             : subcategoryId.value || undefined,
-      splits: isSplit.value ? finalSplits : undefined,
+      splits: isSplit.value ? finalSplits : [],
       note: note.value.trim(),
       date: date.value,
     }
@@ -819,8 +819,6 @@ async function remove() {
   inset: 0;
   z-index: 1000;
   background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -841,7 +839,7 @@ async function remove() {
   overflow-y: auto;
   scrollbar-width: none;
   border: 1px solid var(--color-outline-variant);
-  animation: scaleSpring var(--duration-entrance) var(--ease-emphasized) both;
+  animation: scaleSpring var(--duration-entrance) var(--ease-standard) both;
 }
 
 .modal-header {
@@ -853,7 +851,7 @@ async function remove() {
 .modal-title {
   font-family: var(--font-display);
   font-size: var(--text-title);
-  font-weight: 600;
+  font-weight: 500;
   margin: 0;
   color: var(--color-on-surface);
 }
@@ -863,7 +861,7 @@ async function remove() {
   border: none;
   color: var(--color-muted);
   cursor: pointer;
-  padding: 4px;
+  padding: var(--space-1);
   border-radius: var(--radius-full);
   display: grid;
   place-items: center;
@@ -891,21 +889,20 @@ async function remove() {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.55rem 0.95rem;
-  border-radius: var(--radius-full);
-  background: linear-gradient(135deg, rgba(var(--color-primary-rgb, 14, 165, 233), 0.12), rgba(var(--color-primary-rgb, 14, 165, 233), 0.04));
-  border: 1px solid rgba(var(--color-primary-rgb, 14, 165, 233), 0.35);
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
   color: var(--color-primary);
   font-size: var(--text-label);
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
-  transition: transform var(--duration-fast), background var(--duration-fast), box-shadow var(--duration-fast);
-  box-shadow: 0 2px 8px rgba(var(--color-primary-rgb, 14, 165, 233), 0.08);
+  transition: transform var(--duration-fast) var(--ease-standard), background var(--duration-fast) var(--ease-standard);
 }
 
 .scan-receipt-pill:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 .scan-pill-icon {
@@ -917,53 +914,55 @@ async function remove() {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-1);
-  padding: 4px;
+  padding: var(--space-1);
   background: var(--color-surface-container);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
 }
 
 .seg button {
-  min-height: 38px;
-  border-radius: var(--radius-full);
-  font-weight: 600;
+  min-height: 36px;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
   font-size: var(--text-label);
   color: var(--color-muted);
   background: transparent;
   border: none;
   cursor: pointer;
   transition:
-    background var(--duration-normal) var(--ease-emphasized),
-    color var(--duration-normal) var(--ease-emphasized),
-    box-shadow var(--duration-normal) var(--ease-emphasized),
-    transform var(--duration-fast) var(--ease-spring-snappy);
+    background var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
 }
 
 .seg button:active {
-  transform: scale(0.95);
+  transform: scale(0.98);
 }
 
 .seg button.active {
   background: var(--color-surface);
   color: var(--color-on-surface);
-  box-shadow: var(--shadow-sm), 0 2px 8px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--color-outline-variant);
+  box-shadow: var(--shadow-sm);
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .field span {
   font-size: var(--text-caption);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-muted);
 }
 
 .field-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-2);
 }
 
 .add-cat-btn {
@@ -971,31 +970,31 @@ async function remove() {
   align-items: center;
   gap: var(--space-1);
   font-size: var(--text-caption);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-primary);
   background: var(--color-primary-container);
   padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   border: none;
   cursor: pointer;
-  transition: transform var(--duration-fast) var(--ease-spring-snappy), box-shadow var(--duration-fast);
+  transition: transform var(--duration-fast) var(--ease-standard), filter var(--duration-fast) var(--ease-standard);
 }
 
 .add-cat-btn:hover {
-  transform: translateY(-1px);
+  filter: brightness(0.96);
 }
 
 .add-cat-btn:active {
-  transform: scale(0.95) translateY(0);
+  transform: scale(0.98);
 }
 
 .field input,
 .date-picker-btn {
   width: 100%;
-  min-height: 46px;
+  min-height: 44px;
   padding: 0 var(--space-3);
   border-radius: var(--radius-md);
-  border: 1.5px solid var(--color-outline-variant);
+  border: 1px solid var(--color-outline-variant);
   background: var(--color-surface-container);
   color: var(--color-on-surface);
   font-size: var(--text-body);
@@ -1007,17 +1006,17 @@ async function remove() {
   transition: border-color var(--duration-fast), background var(--duration-fast), box-shadow var(--duration-fast);
 }
 
-.amount-input {
+.field input.amount-input {
   font-family: var(--font-display);
-  font-size: 1.25rem !important;
-  font-weight: 600;
+  font-size: 1.25rem;
+  font-weight: 500;
 }
 
 .field input:focus,
 .date-picker-btn:hover {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 18%, transparent);
 }
 
 .date-icon {
@@ -1030,22 +1029,21 @@ async function remove() {
   align-items: center;
   gap: var(--space-2);
   overflow-x: auto;
-  padding: 4px 2px;
+  padding: var(--space-1) 0;
 }
 
 .subcat-pill {
   min-height: 32px;
   padding: 0 var(--space-3);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   background: var(--color-surface-container);
-  border: 1.5px solid var(--color-outline-variant);
+  border: 1px solid var(--color-outline-variant);
   font-size: var(--text-caption);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-muted);
-  transition: transform var(--duration-fast) var(--ease-spring-snappy),
+  transition: transform var(--duration-fast) var(--ease-standard),
               background var(--duration-fast) var(--ease-standard),
               border-color var(--duration-fast) var(--ease-standard),
-              box-shadow var(--duration-fast) var(--ease-standard),
               color var(--duration-fast) var(--ease-standard);
 }
 
@@ -1053,21 +1051,18 @@ async function remove() {
   .subcat-pill:hover {
     background: var(--color-surface-container-high);
     color: var(--color-on-surface);
-    transform: translateY(-1px);
   }
 }
 
 .subcat-pill:active {
-  transform: scale(0.95) translateY(0);
+  transform: scale(0.98);
 }
 
 .subcat-pill--active {
-  background: color-mix(in srgb, var(--sub-color, var(--color-primary)) 16%, var(--color-surface));
+  background: color-mix(in srgb, var(--sub-color, var(--color-primary)) 12%, var(--color-surface));
   border-color: var(--sub-color, var(--color-primary));
   color: var(--sub-color, var(--color-primary));
-  font-weight: 700;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sub-color, var(--color-primary)) 20%, transparent);
-  transform: scale(1.03);
+  font-weight: 600;
 }
 
 .repeat-row {
@@ -1192,8 +1187,9 @@ async function remove() {
 
 .cat-header-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 
 .split-toggle-btn {
@@ -1201,14 +1197,16 @@ async function remove() {
   align-items: center;
   gap: var(--space-1);
   font-size: var(--text-caption);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-on-surface-variant);
   background: var(--color-surface-container);
   border: 1px solid var(--color-outline-variant);
   padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all var(--duration-fast) var(--ease-standard);
+  transition: background-color var(--duration-fast) var(--ease-standard),
+              color var(--duration-fast) var(--ease-standard),
+              border-color var(--duration-fast) var(--ease-standard);
 }
 
 .split-toggle-btn:hover {
@@ -1217,7 +1215,7 @@ async function remove() {
 }
 
 .split-toggle-btn--active {
-  background: color-mix(in srgb, var(--color-primary) 15%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
   color: var(--color-primary);
   border-color: var(--color-primary);
 }
@@ -1230,9 +1228,9 @@ async function remove() {
 }
 
 .split-row-card {
-  background: var(--color-surface-container-low, var(--color-surface-container));
+  background: var(--color-surface-container);
   border: 1px solid var(--color-outline-variant);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   padding: var(--space-2) var(--space-3);
   display: flex;
   flex-direction: column;
@@ -1246,11 +1244,9 @@ async function remove() {
 }
 
 .split-row-index {
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: var(--text-caption);
+  font-weight: 500;
   color: var(--color-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .split-delete-btn {
@@ -1338,16 +1334,16 @@ async function remove() {
 .add-split-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
   background: var(--color-surface-container);
   border: 1px dashed var(--color-outline-variant);
-  border-radius: var(--radius-full);
-  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-3);
   font-size: var(--text-caption);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-primary);
   cursor: pointer;
-  transition: all var(--duration-fast);
+  transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
 }
 
 .add-split-btn:hover {
@@ -1356,21 +1352,21 @@ async function remove() {
 }
 
 .split-summary-badge {
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: var(--radius-full);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-xs);
   display: inline-flex;
   align-items: center;
 }
 
 .split-badge--ok {
-  background: color-mix(in srgb, #22c55e 15%, transparent);
-  color: #16a34a;
+  background: color-mix(in srgb, var(--color-income) 12%, transparent);
+  color: var(--color-income);
 }
 
 .split-badge--warn {
-  background: color-mix(in srgb, #f59e0b 15%, transparent);
-  color: #d97706;
+  background: color-mix(in srgb, var(--color-warning) 14%, transparent);
+  color: var(--color-warning);
 }
 </style>

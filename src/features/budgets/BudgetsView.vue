@@ -287,38 +287,37 @@ const editCategory = computed(() => categories.byId(editCategoryId.value))
 
 h1 {
   font-size: var(--text-headline);
-  margin-bottom: var(--space-3);
+  margin: 0;
 }
 
 .seg {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: var(--space-1);
-  padding: 4px;
+  padding: var(--space-1);
   margin-bottom: var(--space-3);
   background: var(--color-surface-container);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
 }
 
 .seg button {
-  min-height: 40px;
-  border-radius: var(--radius-full);
-  font-weight: 600;
+  min-height: 36px;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
   font-size: var(--text-label);
   color: var(--color-muted);
   white-space: nowrap;
-  padding: 0 var(--space-1);
+  padding: 0 var(--space-2);
   border: none;
   background: transparent;
   cursor: pointer;
-  transition: background var(--duration-normal) var(--ease-emphasized),
-              color var(--duration-normal) var(--ease-emphasized),
-              box-shadow var(--duration-normal) var(--ease-emphasized),
-              transform var(--duration-fast) var(--ease-spring-snappy);
+  transition: background var(--duration-fast) var(--ease-standard),
+              color var(--duration-fast) var(--ease-standard),
+              transform var(--duration-fast) var(--ease-standard);
 }
 
 .seg button:active {
-  transform: scale(0.95);
+  transform: scale(0.98);
 }
 
 @media (max-width: 360px) {
@@ -330,7 +329,8 @@ h1 {
 .seg button.active {
   background: var(--color-surface);
   color: var(--color-on-surface);
-  box-shadow: var(--shadow-sm), 0 2px 8px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--color-outline-variant);
+  box-shadow: var(--shadow-sm);
 }
 
 .seg button:focus-visible {
@@ -343,16 +343,15 @@ h1 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
   padding: var(--space-4);
-  border-radius: var(--radius-xl);
-  animation: fadeSlideUp var(--duration-entrance) var(--ease-emphasized) both;
+  border-radius: var(--radius-lg);
 }
 
 .summary span {
   display: block;
   font-size: var(--text-caption);
   color: var(--color-muted);
-  margin-bottom: 4px;
-  font-weight: 600;
+  margin-bottom: var(--space-1);
+  font-weight: 500;
 }
 
 .summary strong {
@@ -361,14 +360,13 @@ h1 {
   overflow-wrap: anywhere;
   font-family: var(--font-display);
   font-size: var(--text-title);
+  font-weight: 500;
 }
 
 .list {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  animation: scaleSpring var(--duration-entrance) var(--ease-emphasized) both;
-  animation-delay: 80ms;
 }
 
 .card {
@@ -376,20 +374,21 @@ h1 {
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   text-align: left;
   width: 100%;
   cursor: pointer;
-  transition: transform var(--duration-fast) var(--ease-spring), box-shadow var(--duration-fast) var(--ease-standard);
+  transition: background-color var(--duration-fast) var(--ease-standard),
+              border-color var(--duration-fast) var(--ease-standard),
+              transform var(--duration-fast) var(--ease-standard);
 }
 
 .card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  background: var(--color-surface-container);
 }
 
 .card:active {
-  transform: scale(0.985) translateY(0);
+  transform: scale(0.99);
 }
 
 .card-top {
@@ -400,22 +399,17 @@ h1 {
 }
 
 .icon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
   display: grid;
   place-items: center;
-  transition: transform var(--duration-fast) var(--ease-spring);
-}
-
-.card:hover .icon {
-  transform: scale(1.08);
 }
 
 .meta {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   min-width: 0;
 }
 
@@ -426,7 +420,7 @@ h1 {
 
 .remain {
   font-size: var(--text-label);
-  font-weight: 650;
+  font-weight: 500;
   color: var(--color-income);
   text-align: right;
 }
@@ -452,25 +446,26 @@ h1 {
   gap: var(--space-2);
   min-height: 40px;
   padding: 0 var(--space-4);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   background: var(--color-surface-container);
   border: 1px solid var(--color-outline-variant);
   font-size: var(--text-label);
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
-  transition: transform var(--duration-fast) var(--ease-spring-snappy), background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
+  transition: background var(--duration-fast) var(--ease-standard),
+              border-color var(--duration-fast) var(--ease-standard),
+              transform var(--duration-fast) var(--ease-standard);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .chip:hover {
     background: var(--color-surface-container-high);
-    transform: translateY(-1px);
-    border-color: var(--color-primary);
+    border-color: var(--color-outline);
   }
 }
 
 .chip:active {
-  transform: scale(0.95) translateY(0);
+  transform: scale(0.98);
 }
 
 .sheet {

@@ -110,13 +110,16 @@ function computeWidgetData() {
     budgetPercent,
     budgetStatus,
     budgetDaysLeft: daysLeft,
+    masked: settings.pinEnabled || settings.privacyMode !== 'none',
   }
 }
 
 let storesStarted = false
+let foregroundPromise: Promise<void> | null = null
+const bootError = ref<string | null>(null)
 
 async function startUnlockedSession() {
-  if (storesStarted || !settings.isUnlocked) return
+  if (storesStarted || !settings.ready || !settings.isUnlocked) return
   storesStarted = true
   accounts.start()
   categories.start()
@@ -131,15 +134,29 @@ async function startUnlockedSession() {
 }
 
 async function runForegroundJobs() {
-  if (!settings.isUnlocked) return
-  await recurring.postDue()
-  const copied = await budgets.carryForwardIfNeeded()
-  if (copied === 'copied') ui.notifyBudgetCopied(monthKey())
-  void updateAppWidgets(computeWidgetData())
-  void scheduleRecurringReminders(recurring.items, categories.categories)
-  if (supabaseStore.autoSyncEnabled && supabaseStore.isAuthenticated) {
-    void supabaseStore.syncNow().catch(() => {})
-  }
+  if (!settings.ready || !settings.isUnlocked) return
+  if (foregroundPromise) return foregroundPromise
+  foregroundPromise = (async () => {
+    try {
+      await recurring.postDue()
+      const copied = await budgets.carryForwardIfNeeded()
+      if (copied === 'copied') ui.notifyBudgetCopied(monthKey())
+      void updateAppWidgets(computeWidgetData())
+      const [recItems, catItems] = await Promise.all([
+        recurring.items.length ? Promise.resolve(recurring.items) : db.recurring.toArray(),
+        categories.categories.length ? Promise.resolve(categories.categories) : db.categories.toArray(),
+      ])
+      void scheduleRecurringReminders(recItems, catItems)
+      if (supabaseStore.autoSyncEnabled && supabaseStore.isAuthenticated) {
+        void supabaseStore.syncNow().catch(() => {})
+      }
+    } catch (err) {
+      console.error('[foreground] background job failed', err)
+    }
+  })().finally(() => {
+    foregroundPromise = null
+  })
+  return foregroundPromise
 }
 
 watch(
@@ -149,8 +166,11 @@ watch(
     () => transactions.streak.current,
     () => transactions.streak.activeToday,
     () => budgets.budgets.length,
+    () => settings.pinEnabled,
+    () => settings.privacyMode,
   ],
   () => {
+    if (!settings.ready) return
     void updateAppWidgets(computeWidgetData())
   },
 )
@@ -179,7 +199,8 @@ function needsOnboardingRedirect() {
   return !settings.onboardingDone && current.name !== 'onboarding' && current.meta.preview !== true
 }
 
-onMounted(async () => {
+async function initializeApp() {
+  bootError.value = null
   try {
     // The initial navigation resolves asynchronously, so without this the gate
     // below would inspect the start location (no name, no meta) instead of the
@@ -201,64 +222,71 @@ onMounted(async () => {
       await router.replace('/onboarding')
     }
   } catch (err) {
-    // Startup is best-effort. Anything here can fail on a bad network or a
-    // stale lazy chunk (a rejected navigation, an IndexedDB open error), and
-    // none of it is worth stranding the user behind a splash they cannot
-    // dismiss — surface the error and carry on to the finally below.
     console.error('[boot] initialization did not complete', err)
+    if (!settings.ready) {
+      bootError.value = err instanceof Error ? err.message : 'Database initialization failed'
+    }
   } finally {
     // Must always run: the splash is native chrome the web layer alone cannot
     // dismiss, so skipping it leaves the app looking permanently frozen.
     await hideSplash()
   }
+}
+
+onMounted(async () => {
+  await initializeApp()
 
   if (isNative()) {
-    removeDeepLinks = await initDeepLinks({
-      onAddTransaction: () => ui.openAdd(),
-      onScanReceipt: () => ui.openScan(),
-      onOpenBudgets: () => {
-        void router.push('/budgets')
-      },
-    })
-    appStateHandle = await App.addListener('appStateChange', ({ isActive }) => {
-      if (isActive) {
-        isObscured.value = false
-        void runForegroundJobs()
-      } else {
-        if (settings.hideInRecents) {
-          isObscured.value = true
+    try {
+      removeDeepLinks = await initDeepLinks({
+        onAddTransaction: () => {
+          if (settings.ready && settings.isUnlocked) ui.openAdd()
+        },
+        onScanReceipt: () => {
+          if (settings.ready && settings.isUnlocked) ui.openScan()
+        },
+        onOpenBudgets: () => {
+          if (settings.ready && settings.isUnlocked) void router.push('/budgets')
+        },
+      })
+      appStateHandle = await App.addListener('appStateChange', ({ isActive }) => {
+        if (isActive) {
+          isObscured.value = false
+          void runForegroundJobs()
+        } else {
+          if (settings.hideInRecents) {
+            isObscured.value = true
+          }
+          settings.lockApp()
         }
-        settings.lockApp()
-      }
-    })
-    backHandle = await App.addListener('backButton', () => {
-      if (ui.addSheetOpen) {
-        ui.closeAdd()
-        return
-      }
-      if (ui.categoriesSheetOpen) {
-        ui.closeCategories()
-        return
-      }
-      if (ui.settingsSubpage !== 'root') {
-        ui.setSettingsSubpage('root')
-        return
-      }
-      // Capacitor's own `canGoBack` tracks the native WebView history list, which
-      // often lags or misreports for a client-side-routed SPA. Vue Router's own
-      // history entry (set by createWebHistory on every navigation) is the
-      // reliable signal for "is there a previous in-app screen to go back to".
-      const hasRouterHistory = (window.history.state as { back?: string | null } | null)?.back != null
-      if (hasRouterHistory && router.currentRoute.value.name !== 'home') {
-        router.back()
-        return
-      }
-      if (router.currentRoute.value.name !== 'home' && router.currentRoute.value.name !== 'onboarding') {
-        void router.replace('/')
-        return
-      }
-      void App.exitApp()
-    })
+      })
+      backHandle = await App.addListener('backButton', () => {
+        if (ui.addSheetOpen) {
+          ui.closeAdd()
+          return
+        }
+        if (ui.categoriesSheetOpen) {
+          ui.closeCategories()
+          return
+        }
+        if (ui.settingsSubpage !== 'root') {
+          ui.setSettingsSubpage('root')
+          return
+        }
+        const hasRouterHistory = (window.history.state as { back?: string | null } | null)?.back != null
+        if (hasRouterHistory && router.currentRoute.value.name !== 'home') {
+          router.back()
+          return
+        }
+        if (router.currentRoute.value.name !== 'home' && router.currentRoute.value.name !== 'onboarding') {
+          void router.replace('/')
+          return
+        }
+        void App.exitApp()
+      })
+    } catch (err) {
+      console.error('[boot] failed to attach native listeners', err)
+    }
   }
 
   document.addEventListener('visibilitychange', onVisibility)
@@ -281,8 +309,10 @@ onUnmounted(() => {
 watch(
   () => settings.isUnlocked,
   (unlocked) => {
-    if (unlocked) {
-      void startUnlockedSession()
+    if (unlocked && settings.ready) {
+      void startUnlockedSession().catch((err) => {
+        console.error('[unlock] failed to start session', err)
+      })
     }
   },
 )
@@ -310,7 +340,13 @@ watch(
           <img src="/logo.png" alt="WhereDidItGo Logo" class="boot-logo" />
         </div>
         <h1 class="brand">WhereDidItGo</h1>
-        <div class="boot-indicator">
+        <div v-if="bootError" class="boot-error" role="alert">
+          <p class="boot-error-msg">{{ bootError }}</p>
+          <button type="button" class="boot-retry-btn" @click="initializeApp()">
+            {{ t('common.retry', 'Retry') }}
+          </button>
+        </div>
+        <div v-else class="boot-indicator">
           <LoadingSpinner :size="24" color="var(--color-primary)" variant="ios" />
         </div>
       </div>
@@ -334,7 +370,7 @@ watch(
 <style scoped>
 .app-root {
   min-height: 100%;
-  transition: filter 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: filter 0.2s var(--ease-standard);
 }
 
 .app-root.app-obscured {
@@ -345,17 +381,17 @@ watch(
 
 .boot-fade-enter-active,
 .boot-fade-leave-active {
-  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.2s var(--ease-standard), transform 0.2s var(--ease-standard);
 }
 
 .boot-fade-leave-to {
   opacity: 0;
-  transform: scale(1.02);
+  transform: scale(0.99);
 }
 
 .boot-fade-enter-from {
   opacity: 0;
-  transform: scale(0.98);
+  transform: scale(0.99);
 }
 
 .boot {
@@ -367,7 +403,7 @@ watch(
   align-items: center;
   justify-content: center;
   padding: var(--space-8);
-  background: var(--bg-tint), var(--color-background);
+  background: var(--color-background);
 }
 
 .boot-content {
@@ -376,40 +412,32 @@ watch(
   align-items: center;
   gap: var(--space-4);
   text-align: center;
-  animation: fadeSlideUp var(--duration-entrance) var(--ease-emphasized) both;
+  animation: fadeSlideUp var(--duration-entrance) var(--ease-standard) both;
 }
 
 .boot-logo-card {
-  width: 78px;
-  height: 78px;
-  border-radius: 22px;
-  padding: 6px;
+  width: 76px;
+  height: 76px;
+  border-radius: var(--radius-lg);
+  padding: var(--space-1);
   display: grid;
   place-items: center;
-  box-shadow: var(--shadow-lg);
-  animation: bootLogoPulse 2.4s ease-in-out infinite;
+  border: 1px solid var(--color-outline-variant);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .boot-logo {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 16px;
-}
-
-@keyframes bootLogoPulse {
-  0%, 100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.05);
-  }
+  border-radius: var(--radius-md);
 }
 
 .brand {
   font-family: var(--font-display);
   font-size: var(--text-headline);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: var(--tracking-headline, -0.018em);
   color: var(--color-on-background);
 }
@@ -419,5 +447,28 @@ watch(
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.boot-error {
+  margin-top: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 280px;
+}
+
+.boot-error-msg {
+  font-size: var(--text-body-sm, 0.875rem);
+  color: var(--color-muted);
+}
+
+.boot-retry-btn {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 500;
 }
 </style>

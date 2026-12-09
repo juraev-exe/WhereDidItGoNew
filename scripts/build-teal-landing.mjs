@@ -77,7 +77,7 @@ const COPY: Record<LocaleKey, any> = {
     hero: {
       title: "Know where every\\n*dollar* went.",
       text: "Try the real WhereDidItGo engine below: blur your balance, type 12.50 + 4.00 in + QuickAdd, split a receipt, or parse a bank SMS from Alif, Chase, or T-Bank—100% locally in IndexedDB.",
-      primary: { label: "Download Android APK · 14.4 MB", href: APK_HREF },
+      primary: { label: "Download Android APK · 13.3 MB", href: APK_HREF },
       secondary: { label: "Launch Full Vue 3 App", href: appHref("/") },
     },
     benefits: {
@@ -129,7 +129,7 @@ const COPY: Record<LocaleKey, any> = {
         title: "WhereDidItGo Pro (Optional Cloud Vault & Camera Receipt OCR)",
         text: "Unlock multi-device Supabase Cloud Vault synchronization, instant camera receipt OCR via local Tesseract WASM, and zero mobile banner ads while keeping local-first storage.",
       },
-      note: "MIT open-source codebase · Signed v1.1.6 Android APK (14.4 MB, versionCode 12).",
+      note: "MIT open-source codebase · Signed v1.1.7 Android APK (13.3 MB, versionCode 14).",
     },
     faq: {
       label: "FAQ",
@@ -145,7 +145,7 @@ const COPY: Record<LocaleKey, any> = {
     },
     cta: {
       title: "Ready to track every cent\\n*on your own device?*",
-      text: "Download the signed v1.1.6 Android APK (14.4 MB), launch the full Vue 3 web app right now, or get notified when v1.2 lands on Google Play.",
+      text: "Download the signed v1.1.7 Android APK (13.3 MB), launch the full Vue 3 web app right now, or get notified when v1.2 lands on Google Play.",
       button: "Notify me on Play Store",
       secondary: { label: "Download Android APK", href: APK_HREF },
     },
@@ -155,7 +155,7 @@ const COPY: Record<LocaleKey, any> = {
       link: { label: "Open the live Vue 3 app", href: appHref("/") },
     },
     resources: {
-      title: "Real screens from *WhereDidItGo* v1.1.6",
+      title: "Real screens from *WhereDidItGo* v1.1.7",
       items: [
         { title: "Home Dashboard: Wallets, Privacy Blur & SMS Drafts", tag: "01 · Home", art: "dashboard", href: appHref("/") },
         { title: "Monthly Budgets: ZBB Rollover & Pacing Bars", tag: "02 · Budgets", art: "report", href: appHref("/budgets") },
@@ -822,13 +822,13 @@ function App() {
         resources={c.resources}
         footer={{
           columns: [
-            { title: "WhereDidItGo", links: [{ label: "Launch Live Web App", href: appHref("/") }, { label: "Download Android APK", href: APK_HREF }, { label: "v1.1.6 Release", href: "#get-started" }] },
+            { title: "WhereDidItGo", links: [{ label: "Launch Live Web App", href: appHref("/") }, { label: "Download Android APK", href: APK_HREF }, { label: "v1.1.7 Release", href: "#get-started" }] },
             { title: "Live App Routes", links: [{ label: "Home Dashboard", href: appHref("/") }, { label: "Activity Search", href: appHref("/activity") }, { label: "Debts & Loans", href: appHref("/debts") }, { label: "Budgets & Goals", href: appHref("/budgets") }, { label: "Heatmap Insights", href: appHref("/insights") }] },
             { title: "Privacy & Security", links: [{ label: "Local IndexedDB", href: "#benefits" }, { label: "4-Digit PIN & Biometrics", href: "#features" }, { label: "Encrypted JSON Backup", href: "#coverage" }, { label: "Opt-in Cloud Vault", href: "#coverage" }] },
             { title: "Open Source", links: [{ label: "GitHub Repo", href: "https://github.com/juraev-exe/WhereDidItGoNew" }] },
             { title: "Legal", links: [{ label: "Privacy Policy", href: legalHref("privacy.html") }, { label: "Terms of Service", href: legalHref("terms.html") }, { label: "Refund Policy", href: legalHref("refund.html") }, { label: "Cookie Policy", href: legalHref("cookies.html") }, { label: "Data Deletion", href: legalHref("data-deletion.html") }] },
           ],
-          legal: "WhereDidItGo v1.1.6 (versionCode 12) · Built by Juraev.exe · MIT License. All financial records are stored on your device in IndexedDB by default; Cloud Vault sync via Supabase is strictly opt-in.",
+          legal: "WhereDidItGo v1.1.7 (versionCode 14) · Built by Juraev.exe · MIT License. All financial records are stored on your device in IndexedDB by default; Cloud Vault sync via Supabase is strictly opt-in.",
         }}
       />
 
@@ -901,7 +901,7 @@ const html = `<!doctype html>
         "name": "WhereDidItGo",
         "operatingSystem": "Android 8.0+, Web, Windows",
         "applicationCategory": "FinanceApplication",
-        "softwareVersion": "1.1.6",
+        "softwareVersion": "1.1.7",
         "url": "https://moneytracker-vert-nu.vercel.app/landing",
         "downloadUrl": "https://moneytracker-vert-nu.vercel.app/wherediditgo.apk",
         "offers": {

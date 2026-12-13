@@ -39,11 +39,8 @@ public class ExampleInstrumentedTest {
                 Insets systemBars = compatInsets.getInsets(
                         WindowInsetsCompat.Type.systemBars()
                                 | WindowInsetsCompat.Type.displayCutout());
-                assertTrue("Compat system-bar or cutout inset delivery was incomplete",
-                        systemBars.top >= 0
-                                && systemBars.bottom >= 0
-                                && systemBars.left >= 0
-                                && systemBars.right >= 0);
+                assertTrue("A status-bar inset should be delivered", systemBars.top > 0);
+                assertTrue("A navigation-bar inset should be delivered", systemBars.bottom > 0);
             });
         }
     }

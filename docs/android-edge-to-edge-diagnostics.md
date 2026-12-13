@@ -65,8 +65,9 @@ cleared.
 - `adb devices -l`: no connected devices.
 - Android Emulator and AVD Manager are installed. An API 35 AVD was created,
   but the x86_64 emulator could not boot because hardware acceleration is not
-  installed on the host. A pre-existing API 37 AVD also has an incomplete
-  system image.
+  installed on the host; a software-emulation attempt remained ADB-offline
+  after five minutes. A pre-existing API 37 AVD also has an incomplete system
+  image.
 - API 35+ device/emulator: **NOT EXERCISED** (emulator could not boot).
 - API 24-34 device/emulator: **NOT EXERCISED**.
 - Landscape/portrait hardware inspection: **NOT EXERCISED**.

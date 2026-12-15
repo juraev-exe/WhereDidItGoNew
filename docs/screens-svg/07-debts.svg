@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" width="390" height="844" role="img" aria-label="WhereDidItGo — Debts &amp; Loans">
+  <title>WhereDidItGo — Debts &amp; Loans</title>
+  <defs>
+    <linearGradient id="tealGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b6e6a"/>
+      <stop offset="100%" stop-color="#1f7a74"/>
+    </linearGradient>
+    <linearGradient id="heroCardGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#efe9df" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="darkHeroGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#19191b"/>
+      <stop offset="100%" stop-color="#0f0f10"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#1a1815" flood-opacity="0.06"/>
+    </filter>
+    
+  </defs>
+  <style>
+  .f-sans { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  .f-mono { font-family: "JetBrains Mono", "SF Mono", ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  @keyframes fadeUp {
+    0% { opacity: 0; translate: 0 16px; }
+    100% { opacity: 1; translate: 0 0; }
+  }
+  @keyframes popIn {
+    0% { opacity: 0; scale: 0.92; }
+    100% { opacity: 1; scale: 1; }
+  }
+  @keyframes pulseSoft {
+    0%, 100% { scale: 1; opacity: 1; }
+    50% { scale: 1.04; opacity: 0.9; }
+  }
+  @keyframes floatY {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -5px; }
+  }
+  @keyframes shimmer {
+    0% { translate: -160px 0; }
+    100% { translate: 460px 0; }
+  }
+  .a-up-1 { animation: fadeUp 0.6s cubic-bezier(0.22,1,0.36,1) 0.05s both; }
+  .a-up-2 { animation: fadeUp 0.6s cubic-bezier(0.22,1,0.36,1) 0.16s both; }
+  .a-up-3 { animation: fadeUp 0.6s cubic-bezier(0.22,1,0.36,1) 0.28s both; }
+  .a-up-4 { animation: fadeUp 0.6s cubic-bezier(0.22,1,0.36,1) 0.40s both; }
+  .a-up-5 { animation: fadeUp 0.6s cubic-bezier(0.22,1,0.36,1) 0.52s both; }
+  .a-pop { animation: popIn 0.55s cubic-bezier(0.22,1,0.36,1) 0.2s both; }
+  .a-pulse { animation: pulseSoft 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .a-float { animation: floatY 3.4s ease-in-out infinite; }
+</style>
+
+  <!-- Screen Background -->
+  <rect width="390" height="844" rx="44" fill="#f7f4ee"/>
+
+  <!-- Status Bar -->
+  <g class="f-sans" fill="#1a1815">
+    <text x="32" y="34" font-size="13" font-weight="700">9:41</text>
+    <rect x="148" y="16" width="94" height="26" rx="13" fill="#111111"/>
+    <circle cx="222" cy="29" r="4" fill="#1f2937"/>
+    <g transform="translate(308, 22)">
+      <rect x="0" y="7" width="3" height="5" rx="1"/>
+      <rect x="5" y="5" width="3" height="7" rx="1"/>
+      <rect x="10" y="2" width="3" height="10" rx="1"/>
+      <rect x="15" y="0" width="3" height="12" rx="1" opacity="0.35"/>
+      <rect x="24" y="2" width="20" height="10" rx="3" fill="none" stroke="#1a1815" stroke-width="1.3"/>
+      <rect x="26" y="4" width="14" height="6" rx="1.5" fill="#0b6e6a"/>
+    </g>
+  </g>
+
+  
+    <g class="f-sans">
+      <text x="24" y="88" font-size="24" font-weight="800" fill="#1a1815" letter-spacing="-0.5">Debts &amp; Loans</text>
+
+      <!-- Segmented Tabs -->
+      <g transform="translate(20, 108)">
+        <rect width="350" height="38" rx="12" fill="#efe9df"/>
+        <rect x="4" y="4" width="114" height="30" rx="9" fill="#fdfbf7" filter="url(#cardShadow)"/>
+        <text x="61" y="23" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1a1815">Active (3)</text>
+        <text x="175" y="23" text-anchor="middle" font-size="12.5" font-weight="600" fill="#5b554c">I Lent</text>
+        <text x="289" y="23" text-anchor="middle" font-size="12.5" font-weight="600" fill="#5b554c">I Borrowed</text>
+      </g>
+
+      <!-- Summary Pair -->
+      <g class="a-pop" transform="translate(20, 164)">
+        <rect x="0" y="0" width="169" height="92" rx="18" fill="#dcfce7" stroke="rgba(26,24,21,0.10)"/>
+        <text x="16" y="28" font-size="11.5" font-weight="700" fill="#15803d">OWED TO ME</text>
+        <text x="16" y="64" font-size="26" font-weight="800" fill="#15803d" class="f-mono">+$1,250</text>
+
+        <rect x="181" y="0" width="169" height="92" rx="18" fill="#fee2e2" stroke="rgba(26,24,21,0.10)"/>
+        <text x="197" y="28" font-size="11.5" font-weight="700" fill="#b91c1c">I OWE</text>
+        <text x="197" y="64" font-size="26" font-weight="800" fill="#b91c1c" class="f-mono">-$420</text>
+      </g>
+
+      <!-- Debt Cards -->
+      <g class="a-up-2" transform="translate(20, 274)">
+        <rect x="0" y="0" width="350" height="124" rx="18" fill="#fdfbf7" stroke="rgba(26,24,21,0.10)" filter="url(#cardShadow)"/>
+        <rect x="16" y="16" width="62" height="22" rx="11" fill="#dcfce7"/>
+        <text x="47" y="31" text-anchor="middle" font-size="10.5" font-weight="700" fill="#15803d">LENT</text>
+        <text x="88" y="32" font-size="15" font-weight="700" fill="#1a1815">Alex · Concert &amp; Dinner</text>
+        <text x="16" y="60" font-size="20" font-weight="800" fill="#1a1815" class="f-mono">$450.00 left</text>
+        <text x="334" y="60" text-anchor="end" font-size="12" fill="#5b554c">of $600</text>
+        <rect x="16" y="76" width="318" height="8" rx="4" fill="#efe9df"/>
+        <rect x="16" y="76" width="0" height="8" rx="4" fill="#15803d">
+          <animate attributeName="width" from="0" to="80" dur="0.8s" fill="freeze"/>
+        </rect>
+        <text x="16" y="106" font-size="12" font-weight="700" fill="#0b6e6a">+ Record Partial Payment</text>
+
+        <rect x="0" y="140" width="350" height="124" rx="18" fill="#fdfbf7" stroke="rgba(26,24,21,0.10)"/>
+        <rect x="16" y="156" width="62" height="22" rx="11" fill="#dcfce7"/>
+        <text x="47" y="171" text-anchor="middle" font-size="10.5" font-weight="700" fill="#15803d">LENT</text>
+        <text x="88" y="172" font-size="15" font-weight="700" fill="#1a1815">Sam · Camera Lens</text>
+        <text x="16" y="200" font-size="20" font-weight="800" fill="#1a1815" class="f-mono">$800.00 left</text>
+        <text x="334" y="200" text-anchor="end" font-size="12" fill="#5b554c">Due Jan 10</text>
+        <rect x="16" y="216" width="318" height="8" rx="4" fill="#efe9df"/>
+        <text x="16" y="246" font-size="12" font-weight="700" fill="#0b6e6a">+ Record Partial Payment</text>
+
+        <rect x="0" y="280" width="350" height="124" rx="18" fill="#fdfbf7" stroke="rgba(26,24,21,0.10)"/>
+        <rect x="16" y="296" width="84" height="22" rx="11" fill="#fee2e2"/>
+        <text x="58" y="311" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b91c1c">BORROWED</text>
+        <text x="110" y="312" font-size="15" font-weight="700" fill="#1a1815">Auto Repair</text>
+        <text x="16" y="340" font-size="20" font-weight="800" fill="#b91c1c" class="f-mono">$420.00 left</text>
+        <text x="334" y="340" text-anchor="end" font-size="12" fill="#5b554c">65% paid</text>
+        <rect x="16" y="356" width="318" height="8" rx="4" fill="#efe9df"/>
+        <rect x="16" y="356" width="0" height="8" rx="4" fill="#0b6e6a">
+          <animate attributeName="width" from="0" to="206" dur="0.9s" begin="0.2s" fill="freeze"/>
+        </rect>
+      </g>
+
+      
+  <g>
+    <rect x="14" y="744" width="362" height="68" rx="24" fill="#fdfbf7" stroke="rgba(26,24,21,0.08)" filter="url(#cardShadow)"/>
+    
+        <g transform="translate(44, 776)">
+          <path d="M-8 2 L0 -6 L8 2 V8 H3 V3 H-3 V8 H-8 Z" fill="none" stroke="#0b6e6a" stroke-width="1.8" stroke-linejoin="round"/>
+          <text y="22" text-anchor="middle" font-size="10" font-weight="700" fill="#0b6e6a" class="f-sans">Home</text>
+        </g>
+        <g transform="translate(114, 776)">
+          <path d="M-8 -4 H8 M-8 1 H4 M-8 6 H6" fill="none" stroke="#736c62" stroke-width="1.8" stroke-linecap="round"/>
+          <text y="22" text-anchor="middle" font-size="10" font-weight="500" fill="#736c62" class="f-sans">Activity</text>
+        </g>
+        <g transform="translate(195, 776)" class="a-pulse">
+          <circle r="24" fill="#0b6e6a"/>
+          <path d="M-8 0 H8 M0 -8 V8" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(276, 776)">
+          <rect x="-7" y="-6" width="14" height="12" rx="2.5" fill="none" stroke="#736c62" stroke-width="1.8"/><path d="M-7 -1 H7" stroke="#736c62" stroke-width="1.5"/>
+          <text y="22" text-anchor="middle" font-size="10" font-weight="500" fill="#736c62" class="f-sans">Budgets</text>
+        </g>
+        <g transform="translate(346, 776)">
+          <path d="M-7 6 V1 M0 6 V-5 M7 6 V-1" stroke="#736c62" stroke-width="2" stroke-linecap="round"/>
+          <text y="22" text-anchor="middle" font-size="10" font-weight="500" fill="#736c62" class="f-sans">Insights</text>
+        </g>
+  </g>
+    </g>
+  
+
+  <!-- Home Indicator -->
+  <rect x="128" y="826" width="134" height="5" rx="2.5" fill="#1a1815" opacity="0.24"/>
+</svg>

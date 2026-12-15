@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" width="390" height="844" role="img" aria-label="WhereDidItGo — Quick Add Math Sheet">
+  <title>WhereDidItGo — Quick Add Math Sheet</title>
+  <defs>
+    <linearGradient id="tealGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b6e6a"/>
+      <stop offset="100%" stop-color="#1f7a74"/>
+    </linearGradient>
+    <linearGradient id="heroCardGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#efe9df" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="darkHeroGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#19191b"/>
+      <stop offset="100%" stop-color="#0f0f10"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#1a1815" flood-opacity="0.06"/>
+    </filter>
+    
+  </defs>
+  <style>
+  .f-sans { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  .f-mono { font-family: "JetBrains Mono", "SF Mono", ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  @keyframes fadeUp {
+    0% { opacity: 0; translate: 0 16px; }
+    100% { opacity: 1; translate: 0 0; }
+  }
+  @keyframes popIn {
+    0% { opacity: 0; scale: 0.92; }
+    100% { opacity: 1; scale: 1; }
+  }
+  @keyframes pulseSoft {
+    0%, 100% { scale: 1; opacity: 1; }
+    50% { scale: 1.04; opacity: 0.9; }
+  }
+  @keyframes floatY {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -5px; }
+  }
+  @keyframes shimmer {
+    0% { translate: -160px 0; }
+    100% { translate: 460px 0; }
+  }
+  .a-up-1 { animation: fadeUp 0.6s cubic-bezier(0.22,1,0.36,1) 0.05s both; }
+  .a-up-2 { animation: fadeUp 0.6s cubic-bezier(0.22,1,0.36,1) 0.16s both; }
+  .a-up-3 { animation: fadeUp 0.6s cubic-bezier(0.22,1,0.36,1) 0.28s both; }
+  .a-up-4 { animation: fadeUp 0.6s cubic-bezier(0.22,1,0.36,1) 0.40s both; }
+  .a-up-5 { animation: fadeUp 0.6s cubic-bezier(0.22,1,0.36,1) 0.52s both; }
+  .a-pop { animation: popIn 0.55s cubic-bezier(0.22,1,0.36,1) 0.2s both; }
+  .a-pulse { animation: pulseSoft 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .a-float { animation: floatY 3.4s ease-in-out infinite; }
+
+    @keyframes sheetSlide { 0% { translate: 0 140px; opacity: 0; } 100% { translate: 0 0; opacity: 1; } }
+    .sheet-up { animation: sheetSlide 0.65s cubic-bezier(0.22,1,0.36,1) 0.08s both; }
+  </style>
+
+  <!-- Screen Background -->
+  <rect width="390" height="844" rx="44" fill="#f7f4ee"/>
+
+  <!-- Status Bar -->
+  <g class="f-sans" fill="#1a1815">
+    <text x="32" y="34" font-size="13" font-weight="700">9:41</text>
+    <rect x="148" y="16" width="94" height="26" rx="13" fill="#111111"/>
+    <circle cx="222" cy="29" r="4" fill="#1f2937"/>
+    <g transform="translate(308, 22)">
+      <rect x="0" y="7" width="3" height="5" rx="1"/>
+      <rect x="5" y="5" width="3" height="7" rx="1"/>
+      <rect x="10" y="2" width="3" height="10" rx="1"/>
+      <rect x="15" y="0" width="3" height="12" rx="1" opacity="0.35"/>
+      <rect x="24" y="2" width="20" height="10" rx="3" fill="none" stroke="#1a1815" stroke-width="1.3"/>
+      <rect x="26" y="4" width="14" height="6" rx="1.5" fill="#0b6e6a"/>
+    </g>
+  </g>
+
+  
+    <g class="f-sans">
+      <!-- Dimmed Background Hint -->
+      <text x="24" y="88" font-size="20" font-weight="800" fill="#1a1815" opacity="0.35">WhereDidItGo</text>
+      <rect x="20" y="110" width="350" height="120" rx="22" fill="#fdfbf7" opacity="0.45"/>
+      <rect width="390" height="844" rx="44" fill="#1a1815" opacity="0.28"/>
+
+      <!-- Bottom Sheet -->
+      <g class="sheet-up" transform="translate(0, 148)">
+        <path d="M0 28 C0 12.5 12.5 0 28 0 H362 C377.5 0 390 12.5 390 28 V696 H0 Z" fill="#f7f4ee"/>
+        <rect x="173" y="10" width="44" height="4.5" rx="2.25" fill="#8b8378" opacity="0.45"/>
+
+        <text x="24" y="44" font-size="19" font-weight="800" fill="#1a1815">Add Transaction</text>
+        <rect x="276" y="24" width="90" height="30" rx="15" fill="#d8ece8"/>
+        <text x="321" y="43" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0b6e6a">📷 Scan</text>
+
+        <!-- Segmented Type Switcher -->
+        <rect x="24" y="68" width="342" height="40" rx="12" fill="#efe9df"/>
+        <rect x="28" y="72" width="110" height="32" rx="9" fill="#fdfbf7" filter="url(#cardShadow)"/>
+        <text x="83" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">Expense</text>
+        <text x="195" y="92" text-anchor="middle" font-size="13" font-weight="600" fill="#5b554c">Income</text>
+        <text x="307" y="92" text-anchor="middle" font-size="13" font-weight="600" fill="#5b554c">Transfer</text>
+
+        <!-- Inline Math Calculator Display -->
+        <g transform="translate(24, 124)">
+          <rect width="342" height="114" rx="18" fill="#fdfbf7" stroke="#0b6e6a" stroke-width="1.5"/>
+          <text x="18" y="34" font-size="14" font-weight="600" fill="#5b554c" class="f-mono">847.20 − 615.30</text>
+          <text x="18" y="84" font-size="38" font-weight="800" fill="#1a1815" class="f-mono" letter-spacing="-1">$231.90</text>
+          <rect x="186" y="54" width="2.5" height="34" rx="1" fill="#0b6e6a">
+            <animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/>
+          </rect>
+          <rect x="244" y="64" width="82" height="26" rx="8" fill="#d8ece8"/>
+          <text x="285" y="81" text-anchor="middle" font-size="11" font-weight="700" fill="#0b6e6a">AUTO MATH</text>
+        </g>
+
+        <!-- Category & Subcategory -->
+        <g transform="translate(24, 256)">
+          <text x="2" y="14" font-size="11.5" font-weight="700" fill="#5b554c" letter-spacing="0.5">CATEGORY &amp; SUBCATEGORY</text>
+          <g transform="translate(0, 24)">
+            <rect x="0" y="0" width="106" height="40" rx="12" fill="#d8ece8" stroke="#0b6e6a"/>
+            <text x="53" y="25" text-anchor="middle" font-size="12.5" font-weight="700" fill="#073835">🛍 Shopping</text>
+            <rect x="114" y="0" width="106" height="40" rx="12" fill="#fdfbf7" stroke="rgba(26,24,21,0.10)"/>
+            <text x="167" y="25" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1a1815">🛒 Groceries</text>
+            <rect x="228" y="0" width="114" height="40" rx="12" fill="#fdfbf7" stroke="rgba(26,24,21,0.10)"/>
+            <text x="285" y="25" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1a1815">🚇 Transport</text>
+          </g>
+          <g transform="translate(0, 74)">
+            <rect x="0" y="0" width="116" height="32" rx="16" fill="#0b6e6a"/>
+            <text x="58" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">→ Electronics</text>
+            <rect x="124" y="0" width="92" height="32" rx="16" fill="#efe9df"/>
+            <text x="170" y="20" text-anchor="middle" font-size="12" font-weight="600" fill="#5b554c">Apparel</text>
+            <rect x="224" y="0" width="84" height="32" rx="16" fill="#efe9df"/>
+            <text x="266" y="20" text-anchor="middle" font-size="12" font-weight="600" fill="#5b554c">Home</text>
+          </g>
+        </g>
+
+        <!-- Account & Date Presets -->
+        <g transform="translate(24, 388)">
+          <rect width="166" height="52" rx="14" fill="#fdfbf7" stroke="rgba(26,24,21,0.10)"/>
+          <text x="14" y="21" font-size="10.5" font-weight="600" fill="#5b554c">ACCOUNT</text>
+          <text x="14" y="39" font-size="13" font-weight="700" fill="#1a1815">Main Checking</text>
+
+          <rect x="176" y="0" width="166" height="52" rx="14" fill="#fdfbf7" stroke="rgba(26,24,21,0.10)"/>
+          <text x="190" y="21" font-size="10.5" font-weight="600" fill="#5b554c">DATE</text>
+          <text x="190" y="39" font-size="13" font-weight="700" fill="#0b6e6a">Today · Dec 14</text>
+        </g>
+
+        <!-- Note & Recurring -->
+        <g transform="translate(24, 454)">
+          <rect width="342" height="46" rx="14" fill="#fdfbf7" stroke="rgba(26,24,21,0.10)"/>
+          <text x="16" y="28" font-size="13" fill="#5b554c">Note: USB-C Hub &amp; SSD enclosure</text>
+        </g>
+
+        <!-- Save Button -->
+        <g transform="translate(24, 522)" class="a-pulse">
+          <rect width="342" height="54" rx="16" fill="url(#tealGrad)"/>
+          <text x="171" y="33" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Save Expense · $231.90</text>
+        </g>
+      </g>
+    </g>
+  
+
+  <!-- Home Indicator -->
+  <rect x="128" y="826" width="134" height="5" rx="2.5" fill="#1a1815" opacity="0.24"/>
+</svg>

@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" width="390" height="844" role="img" aria-label="WhereDidItGo — Categories &amp; Subcategories">
+  <title>WhereDidItGo — Categories &amp; Subcategories</title>
+  <defs>
+    <linearGradient id="tealGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b6e6a"/>
+      <stop offset="100%" stop-color="#1f7a74"/>
+    </linearGradient>
+    <linearGradient id="heroCardGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#efe9df" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="darkHeroGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#19191b"/>
+      <stop offset="100%" stop-color="#0f0f10"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#1a1815" flood-opacity="0.06"/>
+    </filter>
+    
+  </defs>
+  <style>
+  .f-sans { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  .f-mono { font-family: "JetBrains Mono", "SF Mono", ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  @keyframes fadeUp {
+    0% { opacity: 0; translate: 0 16px; }
+    100% { opacity: 1; translate: 0 0; }
+  }
+  @keyframes popIn {
+    0% { opacity: 0; scale: 0.92; }
+    100% { opacity: 1; scale: 1; }
+  }
+  @keyframes pulseSoft {
+    0%, 100% { scale: 1; opacity: 1; }
+    50% { scale: 1.04; opacity: 0.9; }
+  }
+  @keyframes floatY {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -5px; }
+  }
+  @keyframes shimmer {
+    0% { translate: -160px 0; }
+    100% { translate: 460px 0; }
+  }
+  .a-up-1 { animation: fadeUp 0.6s cubic-bezier(0.22,1,0.36,1) 0.05s both; }
+  .a-up-2 { animation: fadeUp 0.6s cubic-bezier(0.22,1,0.36,1) 0.16s both; }
+  .a-up-3 { animation: fadeUp 0.6s cubic-bezier(0.22,1,0.36,1) 0.28s both; }
+  .a-up-4 { animation: fadeUp 0.6s cubic-bezier(0.22,1,0.36,1) 0.40s both; }
+  .a-up-5 { animation: fadeUp 0.6s cubic-bezier(0.22,1,0.36,1) 0.52s both; }
+  .a-pop { animation: popIn 0.55s cubic-bezier(0.22,1,0.36,1) 0.2s both; }
+  .a-pulse { animation: pulseSoft 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .a-float { animation: floatY 3.4s ease-in-out infinite; }
+</style>
+
+  <!-- Screen Background -->
+  <rect width="390" height="844" rx="44" fill="#f7f4ee"/>
+
+  <!-- Status Bar -->
+  <g class="f-sans" fill="#1a1815">
+    <text x="32" y="34" font-size="13" font-weight="700">9:41</text>
+    <rect x="148" y="16" width="94" height="26" rx="13" fill="#111111"/>
+    <circle cx="222" cy="29" r="4" fill="#1f2937"/>
+    <g transform="translate(308, 22)">
+      <rect x="0" y="7" width="3" height="5" rx="1"/>
+      <rect x="5" y="5" width="3" height="7" rx="1"/>
+      <rect x="10" y="2" width="3" height="10" rx="1"/>
+      <rect x="15" y="0" width="3" height="12" rx="1" opacity="0.35"/>
+      <rect x="24" y="2" width="20" height="10" rx="3" fill="none" stroke="#1a1815" stroke-width="1.3"/>
+      <rect x="26" y="4" width="14" height="6" rx="1.5" fill="#0b6e6a"/>
+    </g>
+  </g>
+
+  
+    <g class="f-sans">
+      <text x="24" y="88" font-size="24" font-weight="800" fill="#1a1815" letter-spacing="-0.5">Categories</text>
+      <g transform="translate(20, 108)">
+        <rect width="350" height="38" rx="12" fill="#efe9df"/>
+        <rect x="4" y="4" width="114" height="30" rx="9" fill="#fdfbf7" filter="url(#cardShadow)"/>
+        <text x="61" y="23" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1a1815">All (12)</text>
+        <text x="175" y="23" text-anchor="middle" font-size="12.5" font-weight="600" fill="#5b554c">Expense (9)</text>
+        <text x="289" y="23" text-anchor="middle" font-size="12.5" font-weight="600" fill="#5b554c">Income (3)</text>
+      </g>
+
+      <g class="a-up-2" transform="translate(20, 166)">
+        
+          <g transform="translate(0, 0)">
+            <rect width="170" height="142" rx="20" fill="#fdfbf7" stroke="rgba(26,24,21,0.10)" filter="url(#cardShadow)"/>
+            <circle cx="34" cy="36" r="20" fill="#fef3c7" class="a-pulse"/>
+            <text x="34" y="42" text-anchor="middle" font-size="18">🛒</text>
+            <text x="16" y="84" font-size="15" font-weight="700" fill="#1a1815">Food &amp; Dining</text>
+            <rect x="16" y="98" width="138" height="26" rx="8" fill="#fef3c7"/>
+            <text x="24" y="115" font-size="11" font-weight="600" fill="#b45309">Groceries · Coffee</text>
+          </g>
+        
+          <g transform="translate(180, 0)">
+            <rect width="170" height="142" rx="20" fill="#fdfbf7" stroke="rgba(26,24,21,0.10)" filter="url(#cardShadow)"/>
+            <circle cx="34" cy="36" r="20" fill="#d8ece8" class="a-pulse"/>
+            <text x="34" y="42" text-anchor="middle" font-size="18">🛍</text>
+            <text x="16" y="84" font-size="15" font-weight="700" fill="#1a1815">Shopping</text>
+            <rect x="16" y="98" width="138" height="26" rx="8" fill="#d8ece8"/>
+            <text x="24" y="115" font-size="11" font-weight="600" fill="#0b6e6a">Electronics · Home</text>
+          </g>
+        
+          <g transform="translate(0, 158)">
+            <rect width="170" height="142" rx="20" fill="#fdfbf7" stroke="rgba(26,24,21,0.10)" filter="url(#cardShadow)"/>
+            <circle cx="34" cy="36" r="20" fill="#dbeafe" class="a-pulse"/>
+            <text x="34" y="42" text-anchor="middle" font-size="18">🚇</text>
+            <text x="16" y="84" font-size="15" font-weight="700" fill="#1a1815">Transport</text>
+            <rect x="16" y="98" width="138" height="26" rx="8" fill="#dbeafe"/>
+            <text x="24" y="115" font-size="11" font-weight="600" fill="#1d4ed8">Metro · Fuel · Uber</text>
+          </g>
+        
+          <g transform="translate(180, 158)">
+            <rect width="170" height="142" rx="20" fill="#fdfbf7" stroke="rgba(26,24,21,0.10)" filter="url(#cardShadow)"/>
+            <circle cx="34" cy="36" r="20" fill="#fee2e2" class="a-pulse"/>
+            <text x="34" y="42" text-anchor="middle" font-size="18">🏠</text>
+            <text x="16" y="84" font-size="15" font-weight="700" fill="#1a1815">Housing</text>
+            <rect x="16" y="98" width="138" height="26" rx="8" fill="#fee2e2"/>
+            <text x="24" y="115" font-size="11" font-weight="600" fill="#b91c1c">Rent · Utilities</text>
+          </g>
+        
+          <g transform="translate(0, 316)">
+            <rect width="170" height="142" rx="20" fill="#fdfbf7" stroke="rgba(26,24,21,0.10)" filter="url(#cardShadow)"/>
+            <circle cx="34" cy="36" r="20" fill="#dcfce7" class="a-pulse"/>
+            <text x="34" y="42" text-anchor="middle" font-size="18">💼</text>
+            <text x="16" y="84" font-size="15" font-weight="700" fill="#1a1815">Salary</text>
+            <rect x="16" y="98" width="138" height="26" rx="8" fill="#dcfce7"/>
+            <text x="24" y="115" font-size="11" font-weight="600" fill="#15803d">Payday · Bonus</text>
+          </g>
+        
+          <g transform="translate(180, 316)">
+            <rect width="170" height="142" rx="20" fill="#fdfbf7" stroke="rgba(26,24,21,0.10)" filter="url(#cardShadow)"/>
+            <circle cx="34" cy="36" r="20" fill="#f3e8ff" class="a-pulse"/>
+            <text x="34" y="42" text-anchor="middle" font-size="18">🩺</text>
+            <text x="16" y="84" font-size="15" font-weight="700" fill="#1a1815">Health</text>
+            <rect x="16" y="98" width="138" height="26" rx="8" fill="#f3e8ff"/>
+            <text x="24" y="115" font-size="11" font-weight="600" fill="#7e22ce">Pharmacy · Gym</text>
+          </g>
+        
+      </g>
+
+      
+  <g>
+    <rect x="14" y="744" width="362" height="68" rx="24" fill="#fdfbf7" stroke="rgba(26,24,21,0.08)" filter="url(#cardShadow)"/>
+    
+        <g transform="translate(44, 776)">
+          <path d="M-8 2 L0 -6 L8 2 V8 H3 V3 H-3 V8 H-8 Z" fill="none" stroke="#0b6e6a" stroke-width="1.8" stroke-linejoin="round"/>
+          <text y="22" text-anchor="middle" font-size="10" font-weight="700" fill="#0b6e6a" class="f-sans">Home</text>
+        </g>
+        <g transform="translate(114, 776)">
+          <path d="M-8 -4 H8 M-8 1 H4 M-8 6 H6" fill="none" stroke="#736c62" stroke-width="1.8" stroke-linecap="round"/>
+          <text y="22" text-anchor="middle" font-size="10" font-weight="500" fill="#736c62" class="f-sans">Activity</text>
+        </g>
+        <g transform="translate(195, 776)" class="a-pulse">
+          <circle r="24" fill="#0b6e6a"/>
+          <path d="M-8 0 H8 M0 -8 V8" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(276, 776)">
+          <rect x="-7" y="-6" width="14" height="12" rx="2.5" fill="none" stroke="#736c62" stroke-width="1.8"/><path d="M-7 -1 H7" stroke="#736c62" stroke-width="1.5"/>
+          <text y="22" text-anchor="middle" font-size="10" font-weight="500" fill="#736c62" class="f-sans">Budgets</text>
+        </g>
+        <g transform="translate(346, 776)">
+          <path d="M-7 6 V1 M0 6 V-5 M7 6 V-1" stroke="#736c62" stroke-width="2" stroke-linecap="round"/>
+          <text y="22" text-anchor="middle" font-size="10" font-weight="500" fill="#736c62" class="f-sans">Insights</text>
+        </g>
+  </g>
+    </g>
+  
+
+  <!-- Home Indicator -->
+  <rect x="128" y="826" width="134" height="5" rx="2.5" fill="#1a1815" opacity="0.24"/>
+</svg>

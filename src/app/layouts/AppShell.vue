@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { WifiOff } from '@lucide/vue'
@@ -21,6 +21,7 @@ const { isOnline } = useNetworkStatus()
 const premium = usePremiumStore()
 const settings = useSettingsStore()
 const ui = useUiStore()
+const pageTransitionName = ref('page')
 
 // Swipe left/right between the tabs shown in MobileBottomNav, in the same
 // left-to-right order they appear there. Only active on tab routes (not
@@ -34,6 +35,22 @@ const TAB_ORDER: Array<{ name: string; visible: () => boolean }> = [
   { name: 'budgets', visible: () => settings.showBudgetsTab },
   { name: 'insights', visible: () => settings.showInsightsTab },
 ]
+
+watch(
+  () => route.name,
+  (to, from) => {
+    const visibleTabs = TAB_ORDER.filter((tab) => tab.visible()).map((tab) => tab.name)
+    const fromIndex = visibleTabs.indexOf(typeof from === 'string' ? from : '')
+    const toIndex = visibleTabs.indexOf(typeof to === 'string' ? to : '')
+    pageTransitionName.value =
+      fromIndex < 0 || toIndex < 0 || fromIndex === toIndex
+        ? 'page'
+        : toIndex > fromIndex
+          ? 'page-forward'
+          : 'page-backward'
+  },
+  { flush: 'sync' },
+)
 
 const SWIPE_MIN_DISTANCE = 60
 const SWIPE_MAX_OFF_AXIS = 45
@@ -49,7 +66,7 @@ let swipeAxis: 'horizontal' | 'vertical' | null = null
 function onMainPointerDown(e: PointerEvent) {
   if (e.pointerType === 'mouse' && e.button !== 0) return
   if (!showNav.value || ui.isAnyModalOpen) return
-  if ((e.target as HTMLElement).closest('[data-h-scroll]')) return
+  if ((e.target as HTMLElement).closest('[data-h-scroll], [data-horizontal-swipe]')) return
   swipeTracking = true
   swipeAxis = null
   swipePointerId = e.pointerId
@@ -119,7 +136,7 @@ watch(
       @pointercancel="onMainPointerUp"
     >
       <RouterView v-slot="{ Component }">
-        <Transition name="page" mode="out-in">
+        <Transition :name="pageTransitionName" mode="out-in">
           <component :is="Component" />
         </Transition>
       </RouterView>
@@ -191,13 +208,55 @@ watch(
   transform: translateY(-4px);
 }
 
+.page-forward-enter-active,
+.page-backward-enter-active {
+  transition:
+    opacity 180ms var(--ease-standard),
+    transform 220ms var(--ease-emphasized);
+}
+
+.page-forward-leave-active,
+.page-backward-leave-active {
+  transition:
+    opacity 130ms var(--ease-standard),
+    transform 150ms var(--ease-standard);
+}
+
+.page-forward-enter-from {
+  opacity: 0;
+  transform: translateX(16px);
+}
+
+.page-forward-leave-to {
+  opacity: 0;
+  transform: translateX(-8px);
+}
+
+.page-backward-enter-from {
+  opacity: 0;
+  transform: translateX(-16px);
+}
+
+.page-backward-leave-to {
+  opacity: 0;
+  transform: translateX(8px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .page-enter-active,
-  .page-leave-active {
+  .page-leave-active,
+  .page-forward-enter-active,
+  .page-forward-leave-active,
+  .page-backward-enter-active,
+  .page-backward-leave-active {
     transition: opacity var(--duration-fast) var(--ease-standard);
   }
   .page-enter-from,
-  .page-leave-to {
+  .page-leave-to,
+  .page-forward-enter-from,
+  .page-forward-leave-to,
+  .page-backward-enter-from,
+  .page-backward-leave-to {
     transform: none;
   }
 }

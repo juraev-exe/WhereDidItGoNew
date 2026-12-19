@@ -10,6 +10,7 @@ import { defaultCurrencyForLocale } from '@/lib/currencies'
 import { monthKey, setCycleStartDay } from '@/lib/dates'
 import { createId } from '@/lib/id'
 import { getCurrencySymbol } from '@/lib/money'
+import type { ThemeTransitionOrigin } from '@/lib/theme-transition'
 import { applyPrivacyScreen, applyStatusBar } from '@/services/native/chrome'
 import type { AppFont, ColorScheme, CurrencyPosition, HeroMetric, NavLabelStyle, PrivacyMode, ThemeMode } from '@/types/finance'
 
@@ -34,7 +35,15 @@ const PIN_MAX_FREE_ATTEMPTS = 5
 const PIN_BASE_LOCKOUT_MS = 30_000
 const PIN_MAX_LOCKOUT_MS = 15 * 60 * 1000
 
+interface ThemeViewTransition {
+  ready: Promise<void>
+  updateCallbackDone: Promise<void>
+  finished: Promise<void>
+}
 
+type DocumentWithThemeTransition = Document & {
+  startViewTransition?: (callback: () => void) => ThemeViewTransition
+}
 
 function isCurrencyPosition(value: string | undefined | null): value is CurrencyPosition {
   return value === 'before' || value === 'after'
@@ -65,6 +74,7 @@ export const useSettingsStore = defineStore('settings', () => {
   const locale = ref<AppLocale>('en')
   const theme = ref<ThemeMode>('dark')
   const resolvedTheme = ref<'light' | 'dark' | 'oled'>('dark')
+  const themeTransitioning = ref(false)
   const colorScheme = ref<ColorScheme>('teal')
   const fontFamily = ref<AppFont>('system')
   const lastAccountId = ref('')
@@ -332,8 +342,52 @@ export const useSettingsStore = defineStore('settings', () => {
     void applyStatusBar(mode)
   }
 
-  async function setTheme(mode: ThemeMode) {
-    applyTheme(mode)
+  async function setTheme(mode: ThemeMode, origin?: ThemeTransitionOrigin) {
+    if (theme.value === mode || themeTransitioning.value) return
+
+    const transitionDocument = document as DocumentWithThemeTransition
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (transitionDocument.startViewTransition && !reducedMotion) {
+      themeTransitioning.value = true
+      try {
+        const transition = transitionDocument.startViewTransition(() => applyTheme(mode))
+        void transition.finished.then(
+          () => { themeTransitioning.value = false },
+          () => { themeTransitioning.value = false },
+        )
+        await transition.updateCallbackDone
+        await transition.ready
+
+        const width = window.innerWidth
+        const height = window.innerHeight
+        const x = origin?.x ?? width - 64
+        const y = origin?.y ?? 28
+        const endRadius = Math.hypot(
+          Math.max(x, width - x),
+          Math.max(y, height - y),
+        )
+
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 520,
+            easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          },
+        )
+      } catch (error) {
+        themeTransitioning.value = false
+        throw error
+      }
+    } else {
+      applyTheme(mode)
+    }
+
     await db.meta.put({ key: 'theme', value: mode })
   }
 
@@ -515,6 +569,7 @@ export const useSettingsStore = defineStore('settings', () => {
     intlLocale,
     theme,
     resolvedTheme,
+    themeTransitioning,
     colorScheme,
     fontFamily,
     lastAccountId,

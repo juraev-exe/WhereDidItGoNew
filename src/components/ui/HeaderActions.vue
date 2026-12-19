@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { Flame, Moon, Settings, Sun, Wallet, Zap } from '@lucide/vue'
+import { getThemeTransitionOrigin } from '@/lib/theme-transition'
 import { toggleOffFeedback, toggleOnFeedback } from '@/services/native/haptics'
 import { useSettingsStore } from '@/stores/settings'
 import { useTransactionsStore } from '@/stores/transactions'
@@ -18,12 +19,12 @@ const streakLabel = computed(() =>
     : t('streak.none'),
 )
 
-async function toggleTheme() {
+async function toggleTheme(event: MouseEvent) {
   spinning.value = true
   const modes: ('light' | 'dark' | 'oled')[] = ['light', 'dark', 'oled']
   const idx = modes.indexOf(settings.resolvedTheme)
   const nextMode = modes[(idx + 1) % modes.length]!
-  await settings.setTheme(nextMode)
+  await settings.setTheme(nextMode, getThemeTransitionOrigin(event))
   if (nextMode === 'dark' || nextMode === 'oled') void toggleOnFeedback()
   else void toggleOffFeedback()
   setTimeout(() => { spinning.value = false }, 400)
@@ -50,6 +51,7 @@ async function toggleTheme() {
       class="icon-btn"
       :class="{ 'icon-spinning': spinning }"
       :aria-label="t('settings.appearance')"
+      :disabled="settings.themeTransitioning"
       @click="toggleTheme"
     >
       <Zap v-if="settings.resolvedTheme === 'oled'" :size="19" />
@@ -159,6 +161,11 @@ async function toggleTheme() {
 
 .icon-btn:active {
   transform: scale(0.96);
+}
+
+.icon-btn:disabled {
+  cursor: wait;
+  opacity: 0.72;
 }
 
 .icon-spinning {

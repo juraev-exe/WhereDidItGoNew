@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ChartPie, FolderKanban, HandCoins, Home, List, PiggyBank, Plus } from '@lucide/vue'
@@ -6,10 +7,74 @@ import { useUiStore } from '@/stores/ui'
 import { useSettingsStore } from '@/stores/settings'
 import { tickFeedback } from '@/services/native/haptics'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const ui = useUiStore()
 const settings = useSettingsStore()
+const navElement = ref<HTMLElement | null>(null)
+const indicatorStyle = ref({
+  width: '0px',
+  height: '0px',
+  transform: 'translate3d(0, 0, 0)',
+  opacity: '0',
+})
+const indicatorMotionKey = ref(0)
+
+let indicatorFrame = 0
+let navResizeObserver: ResizeObserver | null = null
+
+function updateIndicator(animate = false) {
+  cancelAnimationFrame(indicatorFrame)
+  indicatorFrame = requestAnimationFrame(() => {
+    const nav = navElement.value
+    const navInner = nav?.querySelector<HTMLElement>('.nav-inner')
+    const activeTab = nav?.querySelector<HTMLElement>('.tab--active')
+    if (!navInner || !activeTab) {
+      indicatorStyle.value = { ...indicatorStyle.value, opacity: '0' }
+      return
+    }
+
+    const navBounds = navInner.getBoundingClientRect()
+    const tabBounds = activeTab.getBoundingClientRect()
+    const inset = 4
+    indicatorStyle.value = {
+      width: `${tabBounds.width + inset * 2}px`,
+      height: `${tabBounds.height + 4}px`,
+      transform: `translate3d(${tabBounds.left - navBounds.left - inset}px, ${tabBounds.top - navBounds.top - 2}px, 0)`,
+      opacity: '1',
+    }
+    if (animate) indicatorMotionKey.value += 1
+  })
+}
+
+watch(() => route.name, () => updateIndicator(true), { flush: 'post' })
+
+watch(
+  () => [
+    locale.value,
+    settings.navLabelStyle,
+    settings.showActivityTab,
+    settings.showCategoriesTab,
+    settings.showDebtsTab,
+    settings.showBudgetsTab,
+    settings.showInsightsTab,
+  ],
+  () => updateIndicator(),
+  { flush: 'post' },
+)
+
+onMounted(() => {
+  updateIndicator()
+  if (navElement.value) {
+    navResizeObserver = new ResizeObserver(() => updateIndicator())
+    navResizeObserver.observe(navElement.value)
+  }
+})
+
+onUnmounted(() => {
+  cancelAnimationFrame(indicatorFrame)
+  navResizeObserver?.disconnect()
+})
 
 function toggleAdd() {
   if (ui.addSheetOpen) {
@@ -22,11 +87,19 @@ function toggleAdd() {
 
 <template>
   <nav
+    ref="navElement"
     class="nav"
     :class="{ 'nav--hidden': ui.isAnyModalOpen, 'nav--icons-only': settings.navLabelStyle === 'icons' }"
     :aria-label="t('nav.main')"
   >
     <div class="nav-inner">
+      <span class="nav-indicator" :style="indicatorStyle" aria-hidden="true">
+        <span
+          :key="indicatorMotionKey"
+          class="nav-indicator-glint"
+          :class="{ 'nav-indicator-glint--active': indicatorMotionKey > 0 }"
+        />
+      </span>
       <!-- Left side tabs (3 tabs) -->
       <div class="nav-side nav-side--left">
         <!-- Home tab -->
@@ -70,7 +143,14 @@ function toggleAdd() {
 
       <!-- Dead-Center FAB Button -->
       <div class="nav-center-slot">
-        <button type="button" class="fab" :aria-label="t('nav.addTransaction')" @click="toggleAdd">
+        <button
+          type="button"
+          class="fab"
+          :class="{ 'fab--open': ui.addSheetOpen }"
+          :aria-label="t('nav.addTransaction')"
+          :aria-expanded="ui.addSheetOpen"
+          @click="toggleAdd"
+        >
           <Plus :size="22" :stroke-width="1.75" />
         </button>
       </div>
@@ -135,11 +215,39 @@ function toggleAdd() {
     var(--content-max)
   );
   border-radius: var(--radius-xl);
-  background: var(--color-surface);
-  border: 1px solid var(--color-outline-variant);
-  box-shadow: var(--shadow-md);
+  background: color-mix(in srgb, var(--color-surface) 44%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-on-surface) 12%, transparent);
+  box-shadow:
+    0 14px 40px color-mix(in srgb, var(--color-background) 42%, transparent),
+    0 0 24px color-mix(in srgb, var(--color-primary) 8%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-on-surface) 16%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--color-on-surface) 7%, transparent);
+  -webkit-backdrop-filter: blur(32px) saturate(185%);
+  backdrop-filter: blur(32px) saturate(185%);
+  isolation: isolate;
   padding: var(--space-1);
   transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-normal) var(--ease-standard), visibility var(--duration-normal);
+}
+
+.nav::before {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      122deg,
+      color-mix(in srgb, var(--color-on-surface) 7%, transparent),
+      transparent 36%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-on-surface) 3%, transparent),
+      transparent 48%,
+      color-mix(in srgb, var(--color-primary) 2%, transparent)
+    );
+  content: '';
+  pointer-events: none;
 }
 
 .nav--hidden {
@@ -150,6 +258,8 @@ function toggleAdd() {
 }
 
 .nav-inner {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -158,6 +268,8 @@ function toggleAdd() {
 }
 
 .nav-side {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-evenly;
@@ -170,6 +282,8 @@ function toggleAdd() {
 }
 
 .nav-center-slot {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -181,12 +295,12 @@ function toggleAdd() {
    ones, which is what keeps Russian/Tajik names from truncating. */
 .tab {
   flex: 0 1 auto;
-  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
+  min-width: 44px;
   min-height: 44px;
   max-width: 84px;
   padding: 4px 1px;
@@ -204,8 +318,69 @@ function toggleAdd() {
   -webkit-tap-highlight-color: transparent;
 }
 
+.nav-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 38%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 24%, transparent),
+    0 3px 12px color-mix(in srgb, var(--color-primary) 14%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 320ms cubic-bezier(0.34, 1.18, 0.64, 1),
+    width 180ms var(--ease-emphasized),
+    height 180ms var(--ease-emphasized),
+    opacity 120ms var(--ease-standard);
+  will-change: transform, width, height;
+}
+
+.nav-indicator-glint {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.nav-indicator-glint::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(
+    108deg,
+    transparent 24%,
+    color-mix(in srgb, #fff 24%, transparent) 50%,
+    transparent 76%
+  );
+  transform: translateX(-130%);
+}
+
+.nav-indicator-glint--active::after {
+  animation: navIndicatorGlint 340ms var(--ease-emphasized) both;
+}
+
+@keyframes navIndicatorGlint {
+  to {
+    transform: translateX(130%);
+  }
+}
+
+.tab > svg,
+.tab > span {
+  position: relative;
+  z-index: 1;
+}
+
 .tab svg {
   stroke-width: 1.5;
+  transition:
+    transform 180ms var(--ease-emphasized),
+    filter 180ms var(--ease-standard);
 }
 
 .tab:focus-visible {
@@ -254,12 +429,21 @@ function toggleAdd() {
 }
 
 .tab--active svg {
-  animation: navTabPop var(--duration-fast) var(--ease-standard) both;
+  animation: navIconSettle 180ms var(--ease-emphasized) both;
+  filter: drop-shadow(0 1px 4px color-mix(in srgb, var(--color-primary) 28%, transparent));
+  transform: translateY(-1px) scale(1.05);
 }
 
-@keyframes navTabPop {
-  from { transform: scale(0.96); }
-  to { transform: scale(1); }
+@keyframes navIconSettle {
+  0% {
+    transform: translateY(2px) scale(0.82);
+  }
+  65% {
+    transform: translateY(-2px) scale(1.09);
+  }
+  100% {
+    transform: translateY(-1px) scale(1.05);
+  }
 }
 
 /* Icon-only nav style */
@@ -270,30 +454,65 @@ function toggleAdd() {
 }
 
 .nav--icons-only .tab--active {
-  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  background: transparent;
 }
 
 .fab {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   flex-shrink: 0;
   border-radius: var(--radius-full);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  box-shadow: var(--shadow-sm);
+  box-shadow:
+    0 5px 16px color-mix(in srgb, var(--color-primary) 30%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 28%, transparent);
   display: grid;
   place-items: center;
-  transition: transform var(--duration-fast) var(--ease-standard),
-              filter var(--duration-fast) var(--ease-standard);
+  transition:
+    transform 180ms var(--ease-emphasized),
+    filter 180ms var(--ease-standard),
+    box-shadow 180ms var(--ease-standard);
   cursor: pointer;
   border: none;
 }
 
+.fab svg {
+  transition: transform 220ms var(--ease-emphasized);
+}
+
+.fab--open svg {
+  transform: rotate(45deg);
+}
+
 .fab:hover {
   filter: brightness(0.94);
+  box-shadow:
+    0 7px 20px color-mix(in srgb, var(--color-primary) 38%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 32%, transparent);
 }
 
 .fab:active {
   transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav,
+  .tab,
+  .nav-indicator,
+  .nav-indicator-glint::after,
+  .tab svg,
+  .fab,
+  .fab svg {
+    transition-duration: 0.01ms;
+  }
+
+  .tab--active svg {
+    animation: none;
+  }
+
+  .nav-indicator-glint--active::after {
+    animation: none;
+  }
 }
 </style>

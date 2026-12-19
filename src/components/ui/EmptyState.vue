@@ -37,6 +37,18 @@ const hasIcon = () => Boolean(slots.icon)
   gap: var(--space-3);
   padding: var(--space-8) var(--space-6);
   color: var(--color-on-surface-variant);
+  animation: empty-state-enter 220ms var(--ease-emphasized) both;
+}
+
+@keyframes empty-state-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .empty-art {

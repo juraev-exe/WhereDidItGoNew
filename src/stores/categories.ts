@@ -54,6 +54,25 @@ export const useCategoriesStore = defineStore('categories', () => {
     await db.categories.update(id, patch)
   }
 
+  async function reorderCategories(kind: CategoryKind, orderedIds: string[]) {
+    await db.transaction('rw', db.categories, async () => {
+      const current = await db.categories.where('kind').equals(kind).toArray()
+      const currentIds = new Set(current.map((category) => category.id))
+      const requestedIds = new Set(orderedIds)
+      if (
+        requestedIds.size !== orderedIds.length ||
+        orderedIds.length !== currentIds.size ||
+        orderedIds.some((id) => !currentIds.has(id))
+      ) {
+        throw new Error(`Invalid ${kind} category order`)
+      }
+
+      await Promise.all(
+        orderedIds.map((id, sortOrder) => db.categories.update(id, { sortOrder })),
+      )
+    })
+  }
+
   async function removeCategory(id: string) {
     await db.categories.delete(id)
   }
@@ -70,6 +89,7 @@ export const useCategoriesStore = defineStore('categories', () => {
     stop,
     addCategory,
     updateCategory,
+    reorderCategories,
     removeCategory,
     byId,
   }

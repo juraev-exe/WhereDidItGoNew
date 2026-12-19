@@ -138,6 +138,10 @@ const dayOptions = computed(() =>
 )
 
 const parsedAmount = computed(() => parseMoneyToMinor(amountStr.value))
+const amountFeedback = computed(() => {
+  if (!amountStr.value.trim()) return 'idle'
+  return parsedAmount.value > 0 ? 'valid' : 'invalid'
+})
 
 /** Live total while the amount field holds a running sum like "12+8+3.50". */
 const amountPreview = computed(() => {
@@ -531,6 +535,11 @@ async function remove() {
                 required
                 placeholder="0.00"
                 class="amount-input"
+                :class="{
+                  'amount-input--valid': amountFeedback === 'valid',
+                  'amount-input--invalid': amountFeedback === 'invalid',
+                }"
+                :aria-invalid="amountFeedback === 'invalid' ? 'true' : undefined"
               />
             </label>
 
@@ -754,7 +763,9 @@ async function remove() {
               />
             </label>
 
-            <p v-if="amountPreview" class="amount-preview">= {{ amountPreview }}</p>
+            <p v-if="amountPreview" id="amount-preview" class="amount-preview" role="status" aria-live="polite">
+              = {{ amountPreview }}
+            </p>
 
             <p v-if="error" class="error-msg" role="alert">{{ error }}</p>
 
@@ -1010,6 +1021,21 @@ async function remove() {
   font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 500;
+}
+
+.field input.amount-input--valid {
+  border-color: var(--color-success);
+}
+
+.field input.amount-input--valid:focus {
+  border-color: var(--color-success);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-success) 20%, transparent);
+}
+
+.field input.amount-input--invalid,
+.field input.amount-input--invalid:focus {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-error) 18%, transparent);
 }
 
 .field input:focus,

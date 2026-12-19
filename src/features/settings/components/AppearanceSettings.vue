@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { ArrowLeft, Check } from '@lucide/vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
 import { APP_LOCALES } from '@/i18n'
+import { getThemeTransitionOrigin } from '@/lib/theme-transition'
 import { tickFeedback, toggleOffFeedback, toggleOnFeedback } from '@/services/native/haptics'
 import { useSettingsStore } from '@/stores/settings'
 import type { AppFont, AppLocale, ColorScheme, ThemeMode } from '@/types/finance'
@@ -45,9 +46,9 @@ const languageOptions = computed(() =>
   })),
 )
 
-async function onTheme(mode: ThemeMode) {
+async function onTheme(mode: ThemeMode, event: MouseEvent) {
   if (settings.theme === mode) return
-  await settings.setTheme(mode)
+  await settings.setTheme(mode, getThemeTransitionOrigin(event))
   if (mode === 'dark') void toggleOnFeedback()
   else void toggleOffFeedback()
 }
@@ -88,7 +89,8 @@ async function onLocale(code: string) {
           class="seg-btn"
           :class="{ 'seg-btn--on': settings.theme === 'light' }"
           :aria-checked="settings.theme === 'light'"
-          @click="onTheme('light')"
+          :disabled="settings.themeTransitioning"
+          @click="onTheme('light', $event)"
         >
           {{ t('themes.light') }}
         </button>
@@ -98,7 +100,8 @@ async function onLocale(code: string) {
           class="seg-btn"
           :class="{ 'seg-btn--on': settings.theme === 'dark' }"
           :aria-checked="settings.theme === 'dark'"
-          @click="onTheme('dark')"
+          :disabled="settings.themeTransitioning"
+          @click="onTheme('dark', $event)"
         >
           {{ t('themes.dark') }}
         </button>
@@ -108,7 +111,8 @@ async function onLocale(code: string) {
           class="seg-btn"
           :class="{ 'seg-btn--on': settings.theme === 'oled' }"
           :aria-checked="settings.theme === 'oled'"
-          @click="onTheme('oled')"
+          :disabled="settings.themeTransitioning"
+          @click="onTheme('oled', $event)"
         >
           {{ t('themes.oled') }}
         </button>
@@ -264,6 +268,11 @@ async function onLocale(code: string) {
 
 .seg-btn:active {
   transform: scale(0.98);
+}
+
+.seg-btn:disabled {
+  cursor: wait;
+  opacity: 0.72;
 }
 
 .seg-btn--on {

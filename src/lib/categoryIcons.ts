@@ -1,130 +1,293 @@
+import type { CategoryKind } from '@/types/finance'
+
+export interface CategoryIconGroup {
+  /** Title key under `settings.iconGroups`. */
+  key: string
+  icons: Array<{ icon: string; label: string }>
+}
+
 /**
- * Comprehensive Lucide icon names offered in the category icon picker — organized
- * logically by domain. Every icon mapped in IconByName.vue is included so
- * users have complete freedom when customizing expense & income categories.
+ * Icons offered for a category, by topic. The same icon can mean different things
+ * for income and expense, so each kind has its own labels. Icons that are no longer
+ * offered stay in IconByName, because saved categories may still use them.
  */
-export const CATEGORY_ICONS = [
-  // Food & Drinks
-  'utensils',
-  'coffee',
-  'pizza',
-  'cake',
-  'beer',
-  'wine',
-  'apple',
-  'glass-water',
-  'sandwich',
-  'cookie',
+export const CATEGORY_ICON_GROUPS: Record<CategoryKind, CategoryIconGroup[]> = {
+  expense: [
+    {
+      key: 'food',
+      icons: [
+        { icon: 'utensils', label: 'Food' },
+        { icon: 'shopping-basket', label: 'Groceries' },
+        { icon: 'coffee', label: 'Coffee' },
+        { icon: 'pizza', label: 'Fast food' },
+        { icon: 'sandwich', label: 'Lunch' },
+        { icon: 'soup', label: 'Soup' },
+        { icon: 'salad', label: 'Salad' },
+        { icon: 'beef', label: 'Meat' },
+        { icon: 'fish', label: 'Fish' },
+        { icon: 'egg', label: 'Eggs' },
+        { icon: 'milk', label: 'Milk' },
+        { icon: 'croissant', label: 'Bakery' },
+        { icon: 'apple', label: 'Fruit' },
+        { icon: 'carrot', label: 'Vegetables' },
+        { icon: 'cookie', label: 'Snacks' },
+        { icon: 'donut', label: 'Sweets' },
+        { icon: 'ice-cream-cone', label: 'Ice cream' },
+        { icon: 'cake', label: 'Cake' },
+        { icon: 'glass-water', label: 'Water' },
+        { icon: 'beer', label: 'Beer' },
+        { icon: 'wine', label: 'Wine' },
+        { icon: 'martini', label: 'Bar' },
+      ],
+    },
+    {
+      key: 'transport',
+      icons: [
+        { icon: 'car', label: 'Car' },
+        { icon: 'fuel', label: 'Fuel' },
+        { icon: 'ev-charger', label: 'Charging' },
+        { icon: 'car-taxi-front', label: 'Taxi' },
+        { icon: 'bus', label: 'Bus' },
+        { icon: 'train', label: 'Train' },
+        { icon: 'motorbike', label: 'Motorbike' },
+        { icon: 'bike', label: 'Bike' },
+        { icon: 'circle-parking', label: 'Parking' },
+      ],
+    },
+    {
+      key: 'travel',
+      icons: [
+        { icon: 'plane', label: 'Flights' },
+        { icon: 'hotel', label: 'Hotel' },
+        { icon: 'luggage', label: 'Trip' },
+        { icon: 'ship', label: 'Boat' },
+        { icon: 'map', label: 'Tours' },
+        { icon: 'tent', label: 'Camping' },
+        { icon: 'caravan', label: 'Caravan' },
+        { icon: 'palmtree', label: 'Vacation' },
+      ],
+    },
+    {
+      key: 'home',
+      icons: [
+        { icon: 'home', label: 'Home' },
+        { icon: 'key', label: 'Rent' },
+        { icon: 'sofa', label: 'Furniture' },
+        { icon: 'lamp', label: 'Decor' },
+        { icon: 'bed-double', label: 'Bedroom' },
+        { icon: 'washing-machine', label: 'Laundry' },
+        { icon: 'refrigerator', label: 'Appliances' },
+        { icon: 'paint-roller', label: 'Renovation' },
+        { icon: 'hammer', label: 'Tools' },
+        { icon: 'wrench', label: 'Repairs' },
+        { icon: 'flower-2', label: 'Garden' },
+      ],
+    },
+    {
+      key: 'bills',
+      icons: [
+        { icon: 'receipt', label: 'Bills' },
+        { icon: 'zap', label: 'Electricity' },
+        { icon: 'droplets', label: 'Water bill' },
+        { icon: 'flame', label: 'Gas' },
+        { icon: 'heater', label: 'Heating' },
+        { icon: 'wifi', label: 'Internet' },
+        { icon: 'smartphone', label: 'Phone' },
+        { icon: 'tv', label: 'TV' },
+        { icon: 'plug', label: 'Utilities' },
+        { icon: 'repeat', label: 'Monthly plans' },
+        { icon: 'cloud', label: 'Cloud storage' },
+        { icon: 'shield-check', label: 'Insurance' },
+      ],
+    },
+    {
+      key: 'shopping',
+      icons: [
+        { icon: 'shopping-bag', label: 'Shopping' },
+        { icon: 'shopping-cart', label: 'Supermarket' },
+        { icon: 'shirt', label: 'Clothes' },
+        { icon: 'footprints', label: 'Shoes' },
+        { icon: 'handbag', label: 'Bags' },
+        { icon: 'glasses', label: 'Glasses' },
+        { icon: 'watch', label: 'Watch' },
+        { icon: 'gem', label: 'Jewelry' },
+        { icon: 'laptop', label: 'Electronics' },
+        { icon: 'headphones', label: 'Gadgets' },
+        { icon: 'package', label: 'Delivery' },
+        { icon: 'store', label: 'Market' },
+      ],
+    },
+    {
+      key: 'health',
+      icons: [
+        { icon: 'heart-pulse', label: 'Health' },
+        { icon: 'stethoscope', label: 'Doctor' },
+        { icon: 'pill', label: 'Medicine' },
+        { icon: 'hospital', label: 'Hospital' },
+        { icon: 'syringe', label: 'Vaccine' },
+        { icon: 'bandage', label: 'First aid' },
+        { icon: 'eye', label: 'Eye care' },
+        { icon: 'dumbbell', label: 'Gym' },
+        { icon: 'scissors', label: 'Haircut' },
+        { icon: 'sparkles', label: 'Beauty' },
+        { icon: 'bath', label: 'Spa' },
+        { icon: 'spray-can', label: 'Perfume' },
+      ],
+    },
+    {
+      key: 'fun',
+      icons: [
+        { icon: 'clapperboard', label: 'Movies' },
+        { icon: 'music', label: 'Music' },
+        { icon: 'gamepad-2', label: 'Games' },
+        { icon: 'ticket', label: 'Events' },
+        { icon: 'party-popper', label: 'Party' },
+        { icon: 'popcorn', label: 'Cinema snacks' },
+        { icon: 'drama', label: 'Theatre' },
+        { icon: 'dices', label: 'Board games' },
+        { icon: 'guitar', label: 'Hobby' },
+        { icon: 'palette', label: 'Art' },
+        { icon: 'camera', label: 'Photo' },
+        { icon: 'volleyball', label: 'Sport' },
+      ],
+    },
+    {
+      key: 'education',
+      icons: [
+        { icon: 'graduation-cap', label: 'Education' },
+        { icon: 'book-open', label: 'Books' },
+        { icon: 'school', label: 'School' },
+        { icon: 'backpack', label: 'School supplies' },
+        { icon: 'pencil', label: 'Stationery' },
+        { icon: 'languages', label: 'Courses' },
+      ],
+    },
+    {
+      key: 'family',
+      icons: [
+        { icon: 'baby', label: 'Children' },
+        { icon: 'users', label: 'Family' },
+        { icon: 'heart', label: 'Dating' },
+        { icon: 'gift', label: 'Gifts' },
+        { icon: 'paw-print', label: 'Pets' },
+        { icon: 'dog', label: 'Dog' },
+        { icon: 'cat', label: 'Cat' },
+        { icon: 'hand-heart', label: 'Charity' },
+      ],
+    },
+    {
+      key: 'money',
+      icons: [
+        { icon: 'credit-card', label: 'Credit card' },
+        { icon: 'hand-coins', label: 'Debt' },
+        { icon: 'landmark', label: 'Taxes' },
+        { icon: 'percent', label: 'Fees' },
+        { icon: 'gavel', label: 'Fines' },
+        { icon: 'scale', label: 'Legal' },
+        { icon: 'piggy-bank', label: 'Savings' },
+        { icon: 'trending-down', label: 'Loss' },
+        { icon: 'briefcase', label: 'Work' },
+        { icon: 'circle-ellipsis', label: 'Other' },
+      ],
+    },
+  ],
+  income: [
+    {
+      key: 'work',
+      icons: [
+        { icon: 'briefcase', label: 'Salary' },
+        { icon: 'banknote', label: 'Cash' },
+        { icon: 'wallet', label: 'Wages' },
+        { icon: 'calendar-check', label: 'Payday' },
+        { icon: 'badge-dollar-sign', label: 'Bonus' },
+        { icon: 'hand-coins', label: 'Tips' },
+        { icon: 'clock', label: 'Overtime' },
+        { icon: 'award', label: 'Award' },
+      ],
+    },
+    {
+      key: 'freelance',
+      icons: [
+        { icon: 'laptop', label: 'Freelance' },
+        { icon: 'code-xml', label: 'Coding' },
+        { icon: 'pen-tool', label: 'Design' },
+        { icon: 'camera', label: 'Photography' },
+        { icon: 'video', label: 'Video' },
+        { icon: 'megaphone', label: 'Advertising' },
+        { icon: 'languages', label: 'Translation' },
+        { icon: 'graduation-cap', label: 'Teaching' },
+        { icon: 'car', label: 'Driving' },
+        { icon: 'truck', label: 'Delivery' },
+        { icon: 'wrench', label: 'Repairs' },
+        { icon: 'scissors', label: 'Beauty services' },
+      ],
+    },
+    {
+      key: 'business',
+      icons: [
+        { icon: 'store', label: 'Shop' },
+        { icon: 'building-2', label: 'Company' },
+        { icon: 'handshake', label: 'Deals' },
+        { icon: 'receipt', label: 'Invoices' },
+        { icon: 'shopping-cart', label: 'Online sales' },
+        { icon: 'package', label: 'Goods' },
+        { icon: 'factory', label: 'Production' },
+        { icon: 'tractor', label: 'Farming' },
+        { icon: 'utensils', label: 'Cafe' },
+        { icon: 'rocket', label: 'Startup' },
+      ],
+    },
+    {
+      key: 'investments',
+      icons: [
+        { icon: 'trending-up', label: 'Investments' },
+        { icon: 'chart-candlestick', label: 'Stocks' },
+        { icon: 'chart-pie', label: 'Dividends' },
+        { icon: 'percent', label: 'Interest' },
+        { icon: 'landmark', label: 'Bank' },
+        { icon: 'piggy-bank', label: 'Savings' },
+        { icon: 'vault', label: 'Deposit' },
+        { icon: 'coins', label: 'Coins' },
+        { icon: 'bitcoin', label: 'Crypto' },
+        { icon: 'gem', label: 'Gold' },
+        { icon: 'dollar-sign', label: 'Currency' },
+      ],
+    },
+    {
+      key: 'property',
+      icons: [
+        { icon: 'home', label: 'Rent' },
+        { icon: 'key', label: 'Property' },
+        { icon: 'bed-double', label: 'Room rent' },
+        { icon: 'tag', label: 'Sold items' },
+        { icon: 'recycle', label: 'Second-hand' },
+      ],
+    },
+    {
+      key: 'support',
+      icons: [
+        { icon: 'gift', label: 'Gifts' },
+        { icon: 'users', label: 'Family' },
+        { icon: 'heart-handshake', label: 'Support' },
+        { icon: 'baby', label: 'Child benefit' },
+        { icon: 'school', label: 'Scholarship' },
+        { icon: 'shield-check', label: 'Pension' },
+        { icon: 'hand-heart', label: 'Donations' },
+        { icon: 'undo-2', label: 'Refund' },
+        { icon: 'ticket-percent', label: 'Cashback' },
+        { icon: 'trophy', label: 'Prize' },
+        { icon: 'plus-circle', label: 'Other income' },
+      ],
+    },
+  ],
+}
 
-  // Transportation & Travel
-  'car',
-  'bus',
-  'fuel',
-  'plane',
-  'bike',
-  'train',
-  'navigation',
-  'compass',
-  'map-pin',
-  'ticket',
-  'luggage',
-
-  // Shopping & Retail
-  'shopping-bag',
-  'shopping-cart',
-  'shirt',
-  'store',
-  'package',
-  'scissors',
-  'watch',
-  'gem',
-  'footprints',
-  'tag',
-
-  // Health, Fitness & Beauty
-  'heart-pulse',
-  'stethoscope',
-  'pill',
-  'dumbbell',
-  'activity',
-  'sparkles',
-  'cross',
-  'syringe',
-  'brain',
-
-  // Entertainment & Hobbies
-  'clapperboard',
-  'music',
-  'gamepad-2',
-  'tv',
-  'film',
-  'camera',
-  'headphones',
-  'mic',
-  'palette',
-
-  // Housing, Utilities & Services
-  'home',
-  'building-2',
-  'receipt',
-  'zap',
-  'droplets',
-  'wifi',
-  'smartphone',
-  'wrench',
-  'hammer',
-  'plug',
-  'key',
-  'shield-check',
-
-  // Work & Education
-  'graduation-cap',
-  'book-open',
-  'briefcase',
-  'laptop',
-  'calculator',
-  'pen-tool',
-  'file-text',
-  'folder',
-  'award',
-  'target',
-
-  // Finance & Investments
-  'banknote',
-  'wallet',
-  'piggy-bank',
-  'credit-card',
-  'landmark',
-  'trending-up',
-  'trending-down',
-  'dollar-sign',
-  'coins',
-  'vault',
-  'chart-pie',
-  'hand-coins',
-
-  // Family, Pets & Life
-  'baby',
-  'paw-print',
-  'gift',
-  'heart',
-  'users',
-  'user',
-
-  // Nature & Outings
-  'palmtree',
-  'tent',
-  'tree-pine',
-  'flower-2',
-  'umbrella',
-  'cloud',
-
-  // Basic
-  'repeat',
-  'plus-circle',
-  'circle-ellipsis',
-  'circle',
-] as const
-
-export type CategoryIconName = (typeof CATEGORY_ICONS)[number]
-
+/** Savings goals can be about anything, so they get every icon in one list. */
+export const GOAL_ICONS = [
+  ...new Set([
+    'target',
+    ...[...CATEGORY_ICON_GROUPS.expense, ...CATEGORY_ICON_GROUPS.income].flatMap((group) =>
+      group.icons.map(({ icon }) => icon),
+    ),
+  ]),
+]

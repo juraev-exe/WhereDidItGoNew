@@ -281,6 +281,7 @@ onUnmounted(() => {
           :aria-label="hideAria"
           :aria-pressed="privacyOn"
           :aria-description="t('home.hideAllHint')"
+          data-no-swipe
           @pointerdown="onHidePointerDown"
           @pointerup="onHidePointerUp"
           @pointercancel="onHidePointerCancel"
@@ -372,8 +373,29 @@ onUnmounted(() => {
         <RouterLink to="/activity">{{ t('home.seeAll') }}</RouterLink>
       </div>
 
+      <div
+        v-if="transactions.loadState === 'loading'"
+        class="list surface-glass recent-skeleton"
+        aria-busy="true"
+      >
+        <span class="sr-only">{{ t('common.loading') }}</span>
+        <div v-for="row in 3" :key="row" class="skeleton-row" aria-hidden="true">
+          <span class="skeleton-avatar" />
+          <span class="skeleton-copy">
+            <span class="skeleton-line skeleton-line--primary" />
+            <span class="skeleton-line skeleton-line--secondary" />
+          </span>
+          <span class="skeleton-amount" />
+        </div>
+      </div>
+
+      <div v-else-if="transactions.loadState === 'error'" class="transaction-load-error" role="alert">
+        <p>{{ t('home.transactionsLoadError') }}</p>
+        <button type="button" @click="transactions.retry()">{{ t('common.retry') }}</button>
+      </div>
+
       <EmptyState
-        v-if="!recent.length"
+        v-else-if="!recent.length"
         :title="t('home.emptyTitle')"
         :description="t('home.emptyDesc')"
         :action-label="t('nav.addTransaction')"
@@ -384,7 +406,7 @@ onUnmounted(() => {
         </template>
       </EmptyState>
 
-      <div v-else class="list surface-glass">
+      <div v-else class="list surface-glass recent-transactions">
         <TransactionRow
           v-for="tx in recent"
           :key="tx.id"
@@ -411,6 +433,118 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+}
+
+.recent-skeleton {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: skeleton-content-enter 180ms var(--ease-standard) both;
+}
+
+.recent-transactions {
+  animation: skeleton-content-enter 180ms var(--ease-standard) both;
+}
+
+.skeleton-row {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.skeleton-row:last-child {
+  border-bottom: 0;
+}
+
+.skeleton-avatar,
+.skeleton-line,
+.skeleton-amount {
+  background: linear-gradient(
+    100deg,
+    var(--color-surface-container) 20%,
+    var(--color-surface-container-high) 48%,
+    var(--color-surface-container) 76%
+  );
+  background-size: 220% 100%;
+  animation: skeleton-shimmer 1.3s ease-in-out infinite;
+}
+
+.skeleton-avatar {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: var(--radius-full);
+}
+
+.skeleton-copy {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.skeleton-line {
+  display: block;
+  height: 10px;
+  border-radius: var(--radius-full);
+}
+
+.skeleton-line--primary {
+  width: 58%;
+}
+
+.skeleton-line--secondary {
+  width: 36%;
+  height: 8px;
+  animation-delay: 80ms;
+}
+
+.skeleton-amount {
+  width: 58px;
+  height: 12px;
+  border-radius: var(--radius-full);
+  animation-delay: 120ms;
+}
+
+.transaction-load-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  color: var(--color-error);
+  background: color-mix(in srgb, var(--color-error) 8%, var(--color-surface));
+  animation: skeleton-content-enter 180ms var(--ease-standard) both;
+}
+
+.transaction-load-error button {
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-on-surface);
+  background: var(--color-surface);
+  font-weight: 500;
+}
+
+@keyframes skeleton-content-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    background-position-x: -220%;
+  }
 }
 
 .top {

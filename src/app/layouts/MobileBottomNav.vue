@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ChartPie, FolderKanban, HandCoins, Home, List, PiggyBank, Plus } from '@lucide/vue'
@@ -6,10 +7,81 @@ import { useUiStore } from '@/stores/ui'
 import { useSettingsStore } from '@/stores/settings'
 import { tickFeedback } from '@/services/native/haptics'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const ui = useUiStore()
 const settings = useSettingsStore()
+const navElement = ref<HTMLElement | null>(null)
+const indicatorElement = ref<HTMLElement | null>(null)
+
+let navResizeObserver: ResizeObserver | null = null
+
+/** Layout position of a tab, unaffected by its press animation. */
+function tabBox(selector: string) {
+  const tab = navElement.value?.querySelector<HTMLElement>(selector)
+  if (!tab) return null
+  const side = tab.offsetParent instanceof HTMLElement ? tab.offsetParent : null
+  return {
+    left: tab.offsetLeft + (side?.offsetLeft ?? 0),
+    top: tab.offsetTop + (side?.offsetTop ?? 0),
+    width: tab.offsetWidth,
+    height: tab.offsetHeight,
+  }
+}
+
+function updateIndicator(animate = false) {
+  const indicator = indicatorElement.value
+  if (!indicator) return
+  const active = tabBox('.tab--active')
+  if (!active) {
+    indicator.style.opacity = '0'
+    return
+  }
+
+  let { left, width } = active
+  const drag = ui.tabDrag
+  const next = drag && tabBox(`[data-tab="${drag.to}"]`)
+  if (drag && next) {
+    left += (next.left - left) * drag.progress
+    width += (next.width - width) * drag.progress
+  }
+  const inset = 4
+  indicator.style.transition = animate ? '' : 'none'
+  indicator.style.width = `${width + inset * 2}px`
+  indicator.style.height = `${active.height + 4}px`
+  indicator.style.transform = `translate3d(${left - inset}px, ${active.top - 2}px, 0)`
+  indicator.style.opacity = '1'
+}
+
+watch(() => route.name, () => updateIndicator(true), { flush: 'post' })
+// Under the finger it moves 1:1; once released it slides to wherever it belongs.
+watch(() => ui.tabDrag, (drag) => updateIndicator(!drag), { flush: 'post' })
+
+watch(
+  () => [
+    locale.value,
+    settings.navLabelStyle,
+    settings.showActivityTab,
+    settings.showCategoriesTab,
+    settings.showDebtsTab,
+    settings.showBudgetsTab,
+    settings.showInsightsTab,
+  ],
+  () => updateIndicator(),
+  { flush: 'post' },
+)
+
+onMounted(() => {
+  updateIndicator()
+  if (navElement.value) {
+    navResizeObserver = new ResizeObserver(() => updateIndicator())
+    navResizeObserver.observe(navElement.value)
+  }
+})
+
+onUnmounted(() => {
+  navResizeObserver?.disconnect()
+})
 
 function toggleAdd() {
   if (ui.addSheetOpen) {
@@ -22,17 +94,21 @@ function toggleAdd() {
 
 <template>
   <nav
+    ref="navElement"
     class="nav"
     :class="{ 'nav--hidden': ui.isAnyModalOpen, 'nav--icons-only': settings.navLabelStyle === 'icons' }"
     :aria-label="t('nav.main')"
   >
     <div class="nav-inner">
+      <span ref="indicatorElement" class="nav-indicator" aria-hidden="true" />
       <!-- Left side tabs (3 tabs) -->
       <div class="nav-side nav-side--left">
         <!-- Home tab -->
         <RouterLink
           to="/"
           class="tab"
+          data-tab="home"
+          draggable="false"
           :class="{ 'tab--active': route.name === 'home' }"
           :aria-label="t('nav.home')"
           @click="tickFeedback()"
@@ -46,6 +122,8 @@ function toggleAdd() {
           v-if="settings.showActivityTab"
           to="/activity"
           class="tab"
+          data-tab="activity"
+          draggable="false"
           :class="{ 'tab--active': route.name === 'activity' }"
           :aria-label="t('nav.activity')"
           @click="tickFeedback()"
@@ -59,6 +137,8 @@ function toggleAdd() {
           v-if="settings.showCategoriesTab"
           to="/categories"
           class="tab"
+          data-tab="categories"
+          draggable="false"
           :class="{ 'tab--active': route.name === 'categories' }"
           :aria-label="t('nav.categories')"
           @click="tickFeedback()"
@@ -70,7 +150,14 @@ function toggleAdd() {
 
       <!-- Dead-Center FAB Button -->
       <div class="nav-center-slot">
-        <button type="button" class="fab" :aria-label="t('nav.addTransaction')" @click="toggleAdd">
+        <button
+          type="button"
+          class="fab"
+          :class="{ 'fab--open': ui.addSheetOpen }"
+          :aria-label="t('nav.addTransaction')"
+          :aria-expanded="ui.addSheetOpen"
+          @click="toggleAdd"
+        >
           <Plus :size="22" :stroke-width="1.75" />
         </button>
       </div>
@@ -82,6 +169,8 @@ function toggleAdd() {
           v-if="settings.showDebtsTab"
           to="/debts"
           class="tab"
+          data-tab="debts"
+          draggable="false"
           :class="{ 'tab--active': route.name === 'debts' }"
           :aria-label="t('nav.debts')"
           @click="tickFeedback()"
@@ -95,6 +184,8 @@ function toggleAdd() {
           v-if="settings.showBudgetsTab"
           to="/budgets"
           class="tab"
+          data-tab="budgets"
+          draggable="false"
           :class="{ 'tab--active': route.name === 'budgets' }"
           :aria-label="t('nav.budgets')"
           @click="tickFeedback()"
@@ -108,6 +199,8 @@ function toggleAdd() {
           v-if="settings.showInsightsTab"
           to="/insights"
           class="tab"
+          data-tab="insights"
+          draggable="false"
           :class="{ 'tab--active': route.name === 'insights' }"
           :aria-label="t('nav.insights')"
           @click="tickFeedback()"
@@ -135,11 +228,39 @@ function toggleAdd() {
     var(--content-max)
   );
   border-radius: var(--radius-xl);
-  background: var(--color-surface);
-  border: 1px solid var(--color-outline-variant);
-  box-shadow: var(--shadow-md);
+  background: color-mix(in srgb, var(--color-surface) var(--nav-fill), transparent);
+  border: 1px solid color-mix(in srgb, var(--color-on-surface) 12%, transparent);
+  box-shadow:
+    0 14px 40px color-mix(in srgb, var(--color-background) 42%, transparent),
+    0 0 24px color-mix(in srgb, var(--color-primary) 8%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-on-surface) 16%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--color-on-surface) 7%, transparent);
+  -webkit-backdrop-filter: blur(var(--nav-blur)) saturate(185%);
+  backdrop-filter: blur(var(--nav-blur)) saturate(185%);
+  isolation: isolate;
   padding: var(--space-1);
   transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-normal) var(--ease-standard), visibility var(--duration-normal);
+}
+
+.nav::before {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      122deg,
+      color-mix(in srgb, var(--color-on-surface) 7%, transparent),
+      transparent 36%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-on-surface) 3%, transparent),
+      transparent 48%,
+      color-mix(in srgb, var(--color-primary) 2%, transparent)
+    );
+  content: '';
+  pointer-events: none;
 }
 
 .nav--hidden {
@@ -150,6 +271,8 @@ function toggleAdd() {
 }
 
 .nav-inner {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -158,6 +281,8 @@ function toggleAdd() {
 }
 
 .nav-side {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-evenly;
@@ -170,6 +295,8 @@ function toggleAdd() {
 }
 
 .nav-center-slot {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -181,12 +308,12 @@ function toggleAdd() {
    ones, which is what keeps Russian/Tajik names from truncating. */
 .tab {
   flex: 0 1 auto;
-  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
+  min-width: 44px;
   min-height: 44px;
   max-width: 84px;
   padding: 4px 1px;
@@ -204,8 +331,37 @@ function toggleAdd() {
   -webkit-tap-highlight-color: transparent;
 }
 
+.nav-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 38%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 24%, transparent),
+    0 3px 12px color-mix(in srgb, var(--color-primary) 14%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 300ms var(--ease-slide),
+    width 300ms var(--ease-slide),
+    opacity 120ms var(--ease-standard);
+  will-change: transform, width;
+}
+
+.tab > svg,
+.tab > span {
+  position: relative;
+  z-index: 1;
+}
+
 .tab svg {
   stroke-width: 1.5;
+  transition:
+    transform 180ms var(--ease-emphasized),
+    filter 180ms var(--ease-standard);
 }
 
 .tab:focus-visible {
@@ -254,12 +410,8 @@ function toggleAdd() {
 }
 
 .tab--active svg {
-  animation: navTabPop var(--duration-fast) var(--ease-standard) both;
-}
-
-@keyframes navTabPop {
-  from { transform: scale(0.96); }
-  to { transform: scale(1); }
+  filter: drop-shadow(0 1px 4px color-mix(in srgb, var(--color-primary) 28%, transparent));
+  transform: translateY(-1px) scale(1.05);
 }
 
 /* Icon-only nav style */
@@ -270,30 +422,56 @@ function toggleAdd() {
 }
 
 .nav--icons-only .tab--active {
-  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  background: transparent;
 }
 
 .fab {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   flex-shrink: 0;
   border-radius: var(--radius-full);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  box-shadow: var(--shadow-sm);
+  box-shadow:
+    0 5px 16px color-mix(in srgb, var(--color-primary) 30%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 28%, transparent);
   display: grid;
   place-items: center;
-  transition: transform var(--duration-fast) var(--ease-standard),
-              filter var(--duration-fast) var(--ease-standard);
+  transition:
+    transform 180ms var(--ease-emphasized),
+    filter 180ms var(--ease-standard),
+    box-shadow 180ms var(--ease-standard);
   cursor: pointer;
   border: none;
 }
 
+.fab svg {
+  transition: transform 220ms var(--ease-emphasized);
+}
+
+.fab--open svg {
+  transform: rotate(45deg);
+}
+
 .fab:hover {
   filter: brightness(0.94);
+  box-shadow:
+    0 7px 20px color-mix(in srgb, var(--color-primary) 38%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 32%, transparent);
 }
 
 .fab:active {
   transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav,
+  .tab,
+  .nav-indicator,
+  .tab svg,
+  .fab,
+  .fab svg {
+    transition-duration: 0.01ms;
+  }
 }
 </style>

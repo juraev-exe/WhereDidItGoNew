@@ -25,10 +25,13 @@ export interface TxInput {
 
 export const useTransactionsStore = defineStore('transactions', () => {
   const transactions = ref<Transaction[]>([])
+  const loadState = ref<'loading' | 'ready' | 'error'>('loading')
+  let hasLoaded = false
   let sub: { unsubscribe: () => void } | null = null
 
   function start() {
     if (sub) return
+    if (!hasLoaded) loadState.value = 'loading'
     sub = liveQuery(() => db.transactions.orderBy('date').reverse().toArray()).subscribe({
       next: (rows) => {
         // Secondary sort by createdAt for same day
@@ -36,11 +39,21 @@ export const useTransactionsStore = defineStore('transactions', () => {
           if (a.date === b.date) return b.createdAt.localeCompare(a.createdAt)
           return b.date.localeCompare(a.date)
         })
+        hasLoaded = true
+        loadState.value = 'ready'
       },
       error: (err) => {
         console.error('Failed to subscribe to transactions liveQuery:', err)
+        if (!hasLoaded) loadState.value = 'error'
       },
     })
+  }
+
+  function retry() {
+    stop()
+    hasLoaded = false
+    loadState.value = 'loading'
+    start()
   }
 
   function stop() {
@@ -200,10 +213,12 @@ export const useTransactionsStore = defineStore('transactions', () => {
 
   return {
     transactions,
+    loadState,
     recent,
     streak,
     start,
     stop,
+    retry,
     addTransaction,
     updateTransaction,
     deleteTransaction,

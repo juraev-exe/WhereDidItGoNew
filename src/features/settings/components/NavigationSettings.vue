@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { ArrowLeft, ChartPie, FolderKanban, HandCoins, List, PiggyBank } from '@lucide/vue'
+import { ArrowLeft, ChartPie, FolderKanban, HandCoins, Home, List, PiggyBank, Plus } from '@lucide/vue'
 import { useSettingsStore } from '@/stores/settings'
 
 const emit = defineEmits<{
@@ -66,6 +66,46 @@ async function toggleTab(
         {{ t('settings.navStyleIcons') }}
       </button>
     </div>
+    </section>
+
+    <section class="card" aria-labelledby="nav-transparency-title">
+    <div class="header">
+      <div class="title-row">
+        <h2 id="nav-transparency-title" class="section-title">{{ t('settings.navTransparency') }}</h2>
+        <output for="nav-transparency" class="value">{{ settings.navTransparency }}%</output>
+      </div>
+      <p id="nav-transparency-desc" class="section-desc">{{ t('settings.navTransparencyDesc') }}</p>
+    </div>
+
+    <!-- The real bar is hidden in Settings, so show the same glass over some sample rows. -->
+    <div class="preview" aria-hidden="true">
+      <div v-for="n in 3" :key="n" class="preview-row">
+        <span class="preview-dot" />
+        <span class="preview-line" />
+        <span class="preview-amount" />
+      </div>
+      <div class="preview-bar">
+        <Home :size="18" class="preview-active" />
+        <List :size="18" />
+        <span class="preview-add"><Plus :size="16" /></span>
+        <PiggyBank :size="18" />
+        <ChartPie :size="18" />
+      </div>
+    </div>
+
+    <input
+      id="nav-transparency"
+      type="range"
+      min="0"
+      max="100"
+      step="5"
+      class="range"
+      :value="settings.navTransparency"
+      :aria-valuetext="`${settings.navTransparency}%`"
+      aria-labelledby="nav-transparency-title"
+      aria-describedby="nav-transparency-desc"
+      @input="settings.setNavTransparency(Number(($event.target as HTMLInputElement).value))"
+    />
     </section>
 
     <section class="card" aria-labelledby="nav-tabs-title">
@@ -243,6 +283,106 @@ async function toggleTab(
 .section-desc {
   font-size: var(--text-label);
   color: var(--color-muted);
+}
+
+.title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.value {
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.range {
+  width: 100%;
+  min-height: 32px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.preview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+  overflow: hidden;
+}
+
+.preview-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-container);
+}
+
+.preview-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-xs);
+  background: var(--color-primary);
+}
+
+.preview-row:nth-child(2) .preview-dot {
+  background: var(--color-expense);
+}
+
+.preview-line,
+.preview-amount {
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-on-surface);
+}
+
+.preview-line {
+  width: 38%;
+}
+
+.preview-amount {
+  width: 16%;
+  margin-left: auto;
+}
+
+.preview-bar {
+  position: absolute;
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: var(--space-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  height: 52px;
+  border: 1px solid color-mix(in srgb, var(--color-on-surface) 12%, transparent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-surface) var(--nav-fill), transparent);
+  -webkit-backdrop-filter: blur(var(--nav-blur)) saturate(185%);
+  backdrop-filter: blur(var(--nav-blur)) saturate(185%);
+  color: var(--color-muted);
+}
+
+.preview-active {
+  color: var(--color-primary);
+}
+
+.preview-add {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 .segmented {

@@ -3,6 +3,7 @@ import { onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Trash2 } from '@lucide/vue'
 import { animateSpring, projectMomentum, rubberband, VelocityTracker, type SpringControl } from '@/lib/motion'
+import { claimGesture } from '@/lib/swipe'
 import { tickFeedback } from '@/services/native/haptics'
 
 const ACTION = 76
@@ -65,7 +66,16 @@ function onPointerMove(e: PointerEvent) {
   if (!axis) {
     if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return
     axis = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v'
-    if (axis === 'h') void tickFeedback()
+    if (axis === 'h') {
+      // A closed row has nothing to show on its left, so that swipe changes the page instead.
+      if ((dx > 0 && startOffset === 0) || !claimGesture(e.pointerId)) {
+        dragging.value = false
+        pointerId = null
+        axis = null
+        return
+      }
+      void tickFeedback()
+    }
   }
   if (axis !== 'h') return
 

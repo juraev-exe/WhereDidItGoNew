@@ -23,7 +23,7 @@
     "electron:build": "npm run build && electron-builder --win",
     "typecheck": "vue-tsc --noEmit",
     "check:i18n": "tsx scripts/i18n-check.mjs",
-    "check:unit": "tsx scripts/unit-check.mjs",
+    "check:unit": "tsx scripts/unit-check.mjs && tsx scripts/ui-state-check.mjs",
     "check:autocleaning": "tsx scripts/data-autocleaning-check.mjs",
     "check:sync": "tsx scripts/sync-check.mjs",
     "check:unslop": "unslop .",

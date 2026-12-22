@@ -169,7 +169,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div v-if="open" class="wrapped-backdrop" @pointerdown="pauseTimer" @pointerup="resumeTimer" @mouseleave="resumeTimer">
+  <div v-if="open" class="wrapped-backdrop" data-no-swipe @pointerdown="pauseTimer" @pointerup="resumeTimer" @mouseleave="resumeTimer">
     <div class="wrapped-container" @click="onContainerClick">
       <!-- Story Progress Bars (Instagram/Spotify Stories style) -->
       <div class="progress-bars-row">

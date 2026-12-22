@@ -575,8 +575,6 @@ export default {
     addCategoryBtn: 'Добавить категорию',
     categoryInUse: '«{name}» используется в операциях. Сначала переназначьте или удалите их.',
     deleteCategoryConfirm: 'Удалить категорию «{name}»?',
-    moveCategoryUp: 'Переместить «{name}» выше',
-    moveCategoryDown: 'Переместить «{name}» ниже',
     draggingCategory: 'Перемещение «{name}». Отпустите на категорию того же типа для изменения порядка или на корзину для удаления.',
     dropCategoryToDelete: 'Отпустите здесь, чтобы удалить',
     categoryOrderUpdated: 'Порядок категорий обновлён.',

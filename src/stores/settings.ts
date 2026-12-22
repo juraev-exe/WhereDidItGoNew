@@ -355,8 +355,7 @@ export const useSettingsStore = defineStore('settings', () => {
           () => { themeTransitioning.value = false },
           () => { themeTransitioning.value = false },
         )
-        await transition.updateCallbackDone
-        await transition.ready
+        await Promise.all([transition.updateCallbackDone, transition.ready])
 
         const width = window.innerWidth
         const height = window.innerHeight
@@ -381,8 +380,10 @@ export const useSettingsStore = defineStore('settings', () => {
           },
         )
       } catch (error) {
+        // The browser may skip the reveal (e.g. a tab switch); the choice still stands.
         themeTransitioning.value = false
-        throw error
+        console.warn('Theme reveal skipped:', error)
+        if (theme.value !== mode) applyTheme(mode)
       }
     } else {
       applyTheme(mode)

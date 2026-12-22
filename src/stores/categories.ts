@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { liveQuery } from 'dexie'
 import { db } from '@/db'
+import { withKindOrder } from '@/lib/category-order'
 import { createId } from '@/lib/id'
 import type { Category, CategoryKind, Subcategory } from '@/types/finance'
 
@@ -55,22 +56,29 @@ export const useCategoriesStore = defineStore('categories', () => {
   }
 
   async function reorderCategories(kind: CategoryKind, orderedIds: string[]) {
-    await db.transaction('rw', db.categories, async () => {
-      const current = await db.categories.where('kind').equals(kind).toArray()
-      const currentIds = new Set(current.map((category) => category.id))
-      const requestedIds = new Set(orderedIds)
-      if (
-        requestedIds.size !== orderedIds.length ||
-        orderedIds.length !== currentIds.size ||
-        orderedIds.some((id) => !currentIds.has(id))
-      ) {
-        throw new Error(`Invalid ${kind} category order`)
-      }
+    // Show the new order at once, so a second move made before the save returns builds on it.
+    categories.value = withKindOrder(categories.value, kind, orderedIds)
+    try {
+      await db.transaction('rw', db.categories, async () => {
+        const current = await db.categories.where('kind').equals(kind).toArray()
+        const currentIds = new Set(current.map((category) => category.id))
+        const requestedIds = new Set(orderedIds)
+        if (
+          requestedIds.size !== orderedIds.length ||
+          orderedIds.length !== currentIds.size ||
+          orderedIds.some((id) => !currentIds.has(id))
+        ) {
+          throw new Error(`Invalid ${kind} category order`)
+        }
 
-      await Promise.all(
-        orderedIds.map((id, sortOrder) => db.categories.update(id, { sortOrder })),
-      )
-    })
+        await Promise.all(
+          orderedIds.map((id, sortOrder) => db.categories.update(id, { sortOrder })),
+        )
+      })
+    } catch (error) {
+      categories.value = await db.categories.orderBy('sortOrder').toArray()
+      throw error
+    }
   }
 
   async function removeCategory(id: string) {

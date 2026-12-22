@@ -2,7 +2,9 @@
 import { computed, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { ArrowDown, ArrowUp, Edit2, FolderKanban, GripVertical, Plus, Search, Trash2 } from '@lucide/vue'
+import { Edit2, FolderKanban, GripVertical, Plus, Search, Trash2 } from '@lucide/vue'
+import { withKindOrder } from '@/lib/category-order'
+import { edgeScrollStep } from '@/lib/edge-scroll'
 import ConfirmSheet from '@/components/ui/ConfirmSheet.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import IconByName from '@/components/ui/IconByName.vue'
@@ -58,6 +60,9 @@ let dragStartX = 0
 let dragStartY = 0
 let dragHoldTimer: ReturnType<typeof setTimeout> | null = null
 let lastDragTargetKey = ''
+let dragPoint = { clientX: 0, clientY: 0 }
+let dragScrollFrame = 0
+let dragScrollTime = 0
 
 function setFilter(next: CategoryFilter) {
   if (filter.value === next) return
@@ -124,6 +129,24 @@ function startCategoryDrag(category: Category) {
   draggingCategoryId.value = category.id
   categoryReorderAnnouncement.value = t('settings.draggingCategory', { name: category.name })
   void tickFeedback()
+  dragScrollTime = performance.now()
+  dragScrollFrame = requestAnimationFrame(scrollWhileDragging)
+}
+
+/** Keeps the page moving while a card is held near the top or just above the trash target. */
+function scrollWhileDragging(now: number) {
+  if (!draggingCategoryId.value) return
+  const elapsed = Math.max(0, now - dragScrollTime)
+  dragScrollTime = now
+  dragScrollFrame = requestAnimationFrame(scrollWhileDragging)
+  if (dragOverTrash.value) return
+  const bottom =
+    document.querySelector('[data-category-trash-zone]')?.getBoundingClientRect().top ?? window.innerHeight
+  const step = edgeScrollStep(dragPoint.clientY, 0, bottom, elapsed)
+  if (!step) return
+  const before = window.scrollY
+  window.scrollBy({ top: step, behavior: 'instant' })
+  if (window.scrollY !== before) updateCategoryDragTarget(dragPoint)
 }
 
 function onCategoryDragPointerDown(category: Category, e: PointerEvent) {
@@ -133,6 +156,7 @@ function onCategoryDragPointerDown(category: Category, e: PointerEvent) {
   pendingDragCategory = category
   dragStartX = e.clientX
   dragStartY = e.clientY
+  dragPoint = { clientX: e.clientX, clientY: e.clientY }
   const captureTarget =
     e.currentTarget instanceof HTMLElement
       ? e.currentTarget.closest('.categories-page')
@@ -157,10 +181,15 @@ function movePreviewCategory(categoryId: string, targetId: string, insertBefore:
   }
 
   order.splice(targetIndex + (insertBefore ? 0 : 1), 0, moving)
-  dragPreviewOrder.value = [...order]
+  // Only the order within a kind is saved, so preview the mixed list the way it will read back.
+  dragPreviewOrder.value = withKindOrder(
+    order,
+    moving.kind,
+    order.filter((category) => category.kind === moving.kind).map((category) => category.id),
+  )
 }
 
-function updateCategoryDragTarget(e: PointerEvent) {
+function updateCategoryDragTarget(e: { clientX: number; clientY: number }) {
   const categoryId = draggingCategoryId.value
   const draggedCategory = dragPreviewOrder.value?.find((category) => category.id === categoryId)
   if (!categoryId || !draggedCategory) return
@@ -202,6 +231,7 @@ function updateCategoryDragTarget(e: PointerEvent) {
 function clearCategoryDrag() {
   if (dragHoldTimer) clearTimeout(dragHoldTimer)
   dragHoldTimer = null
+  cancelAnimationFrame(dragScrollFrame)
   dragPointerId = null
   pendingDragCategory = null
   draggingCategoryId.value = null
@@ -224,6 +254,7 @@ async function saveCategoryOrder(kind: CategoryKind, orderedIds: string[]) {
 
 function onCategoryDragPointerMove(e: PointerEvent) {
   if (e.pointerId !== dragPointerId || !pendingDragCategory) return
+  dragPoint = { clientX: e.clientX, clientY: e.clientY }
   if (!draggingCategoryId.value) {
     const distance = Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY)
     if (distance < CATEGORY_DRAG_START_DISTANCE) return
@@ -288,24 +319,6 @@ async function onCategoriesPointerUp(e: PointerEvent) {
 function onCategoriesPointerCancel(e: PointerEvent) {
   onCategoryPointerCancel(e)
   onCategoryDragPointerCancel(e)
-}
-
-async function moveCategory(category: Category, offset: -1 | 1) {
-  const kindOrder = categoriesStore.categories.filter((item) => item.kind === category.kind)
-  const index = kindOrder.findIndex((item) => item.id === category.id)
-  const targetIndex = index + offset
-  if (index < 0 || targetIndex < 0 || targetIndex >= kindOrder.length) return
-
-  const [moving] = kindOrder.splice(index, 1)
-  if (!moving) return
-  kindOrder.splice(targetIndex, 0, moving)
-  await saveCategoryOrder(category.kind, kindOrder.map((item) => item.id))
-}
-
-function canMoveCategory(category: Category, offset: -1 | 1) {
-  const kindOrder = categoriesStore.categories.filter((item) => item.kind === category.kind)
-  const index = kindOrder.findIndex((item) => item.id === category.id)
-  return index + offset >= 0 && index + offset < kindOrder.length
 }
 
 function onCategoryClickCapture(e: MouseEvent) {
@@ -539,28 +552,6 @@ async function confirmDeleteCategory() {
         </button>
 
         <div class="cat-actions">
-          <div class="reorder-controls">
-            <button
-              type="button"
-              class="action-icon reorder-icon"
-              :aria-label="t('settings.moveCategoryUp', { name: cat.name })"
-              :title="t('settings.moveCategoryUp', { name: cat.name })"
-              :disabled="!canMoveCategory(cat, -1)"
-              @click="moveCategory(cat, -1)"
-            >
-              <ArrowUp :size="15" />
-            </button>
-            <button
-              type="button"
-              class="action-icon reorder-icon"
-              :aria-label="t('settings.moveCategoryDown', { name: cat.name })"
-              :title="t('settings.moveCategoryDown', { name: cat.name })"
-              :disabled="!canMoveCategory(cat, 1)"
-              @click="moveCategory(cat, 1)"
-            >
-              <ArrowDown :size="15" />
-            </button>
-          </div>
           <button
             type="button"
             class="action-icon edit-icon"
@@ -950,12 +941,6 @@ h1 {
   flex-shrink: 0;
 }
 
-.reorder-controls {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
 .action-icon {
   width: 34px;
   height: 34px;
@@ -967,17 +952,6 @@ h1 {
   color: var(--color-muted);
   cursor: pointer;
   transition: background var(--duration-fast), color var(--duration-fast);
-}
-
-.reorder-icon {
-  width: 26px;
-  height: 24px;
-  border-radius: var(--radius-xs);
-}
-
-.action-icon:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
 }
 
 .edit-icon:hover {

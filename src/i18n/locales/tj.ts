@@ -594,8 +594,6 @@ export default {
     addCategoryBtn: 'Иловаи категория',
     categoryInUse: '«{name}» дар амалиётҳо истифода мешавад. Аввал онҳоро иваз ё нест кунед.',
     deleteCategoryConfirm: 'Категорияи «{name}» нест карда шавад?',
-    moveCategoryUp: 'Категорияи «{name}»-ро боло гузаронед',
-    moveCategoryDown: 'Категорияи «{name}»-ро поён гузаронед',
     draggingCategory: 'Категорияи «{name}» ҷобаҷо мешавад. Барои тағйири тартиб ба категорияи ҳамнамуд ё барои нест кардан ба қуттии партов партоед.',
     dropCategoryToDelete: 'Барои нест кардан ин ҷо партоед',
     categoryOrderUpdated: 'Тартиби категорияҳо нав шуд.',

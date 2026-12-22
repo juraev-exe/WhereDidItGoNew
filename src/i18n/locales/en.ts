@@ -558,8 +558,6 @@ export default {
     addCategoryBtn: 'Add category',
     categoryInUse: '“{name}” is used by transactions. Reassign or delete those first.',
     deleteCategoryConfirm: 'Delete category “{name}”?',
-    moveCategoryUp: 'Move {name} up',
-    moveCategoryDown: 'Move {name} down',
     draggingCategory: 'Dragging {name}. Drop on a category of the same type to reorder, or on the trash target to delete.',
     dropCategoryToDelete: 'Drop here to delete',
     categoryOrderUpdated: 'Category order updated.',

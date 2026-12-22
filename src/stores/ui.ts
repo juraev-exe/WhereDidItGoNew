@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 import type { Category, CategoryKind, Transaction } from '@/types/finance'
 
 export const useUiStore = defineStore('ui', () => {
@@ -12,6 +12,8 @@ export const useUiStore = defineStore('ui', () => {
   /** Settings renders its sub-pages in place; the back gesture needs to see them. */
   const settingsSubpage = ref('root')
   const activeModalCount = ref(0)
+  /** How far a page swipe has got towards a tab, so the nav highlight can follow the finger. */
+  const tabDrag = shallowRef<{ to: string; progress: number } | null>(null)
 
   const isAnyModalOpen = computed(
     () => addSheetOpen.value || categoriesSheetOpen.value || activeModalCount.value > 0,
@@ -76,6 +78,7 @@ export const useUiStore = defineStore('ui', () => {
     budgetCopiedMonth,
     settingsSubpage,
     activeModalCount,
+    tabDrag,
     isAnyModalOpen,
     registerModalOpen,
     registerModalClose,

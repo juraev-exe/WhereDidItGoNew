@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { Edit2, FolderKanban, GripVertical, Plus, Search, Trash2 } from '@lucide/vue'
 import { withKindOrder } from '@/lib/category-order'
 import { edgeScrollStep } from '@/lib/edge-scroll'
+import { useSwipePager } from '@/lib/useSwipePager'
 import ConfirmSheet from '@/components/ui/ConfirmSheet.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import IconByName from '@/components/ui/IconByName.vue'
@@ -33,9 +34,6 @@ const ui = useUiStore()
 type CategoryFilter = 'all' | CategoryKind
 
 const FILTER_ORDER: CategoryFilter[] = ['all', 'expense', 'income']
-const SWIPE_MIN_DISTANCE = 52
-const SWIPE_MAX_OFF_AXIS = 45
-const SWIPE_DECIDE_THRESHOLD = 12
 const CATEGORY_DRAG_HOLD_MS = 240
 const CATEGORY_DRAG_START_DISTANCE = 8
 
@@ -43,23 +41,17 @@ const filter = ref<CategoryFilter>('all')
 const searchQuery = ref('')
 const dragPreviewOrder = ref<Category[] | null>(null)
 const draggingCategoryId = ref<string | null>(null)
-const dragTargetId = ref<string | null>(null)
+/** The card whose place is held open: while it is dragged, and until it has landed. */
+const liftedCategoryId = ref<string | null>(null)
 const dragOverTrash = ref(false)
 const categoryReorderAnnouncement = ref('')
-let swipeTracking = false
-let swipePointerId: number | null = null
-let swipeStartX = 0
-let swipeStartY = 0
-let swipeStartTime = 0
-let swipeAxis: 'horizontal' | 'vertical' | null = null
-let suppressSwipeClick = false
-let suppressSwipeClickTimer: ReturnType<typeof setTimeout> | null = null
 let dragPointerId: number | null = null
 let pendingDragCategory: Category | null = null
 let dragStartX = 0
 let dragStartY = 0
 let dragHoldTimer: ReturnType<typeof setTimeout> | null = null
-let lastDragTargetKey = ''
+let lastDragTargetId = ''
+let dragGhost: HTMLElement | null = null
 let dragPoint = { clientX: 0, clientY: 0 }
 let dragScrollFrame = 0
 let dragScrollTime = 0
@@ -70,63 +62,77 @@ function setFilter(next: CategoryFilter) {
   void tickFeedback()
 }
 
-function onCategoryPointerDown(e: PointerEvent) {
-  if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return
-  if (
-    e.target instanceof Element &&
-    e.target.closest('input, textarea, select, [contenteditable="true"], [data-category-drag-handle]')
-  ) {
-    return
-  }
-  swipeTracking = true
-  swipePointerId = e.pointerId
-  swipeStartX = e.clientX
-  swipeStartY = e.clientY
-  swipeStartTime = performance.now()
-  swipeAxis = null
+const pageElement = ref<HTMLElement | null>(null)
+const listsElement = ref<HTMLElement | null>(null)
+
+const filterDistance = (from: string, to: string) =>
+  FILTER_ORDER.indexOf(to as CategoryFilter) - FILTER_ORDER.indexOf(from as CategoryFilter)
+
+// Past the first and last filter the swipe carries on to the neighbouring page.
+const { current: currentList, keys: lists, moving: listsMoving } = useSwipePager({
+  root: pageElement,
+  track: listsElement,
+  nested: true,
+  current: () => filter.value,
+  neighbour: (step) => FILTER_ORDER[FILTER_ORDER.indexOf(filter.value) + step] ?? null,
+  direction: (from, to) => (filterDistance(from, to) > 0 ? 1 : -1),
+  commit: (key) => setFilter(key as CategoryFilter),
+})
+
+/** Lifts a copy of the card off the page so it can follow the finger. */
+function liftCard(id: string) {
+  const card = pageElement.value?.querySelector<HTMLElement>(`[data-category-id="${CSS.escape(id)}"]`)
+  if (!card) return
+  const bounds = card.getBoundingClientRect()
+  const ghost = card.cloneNode(true) as HTMLElement
+  ghost.removeAttribute('data-category-id')
+  ghost.setAttribute('aria-hidden', 'true')
+  ghost.inert = true
+  ghost.classList.add('cat-card--ghost')
+  ghost.style.left = `${bounds.left}px`
+  ghost.style.top = `${bounds.top}px`
+  ghost.style.width = `${bounds.width}px`
+  ghost.style.height = `${bounds.height}px`
+  document.body.append(ghost)
+  dragGhost = ghost
+  liftedCategoryId.value = id
+  moveGhost()
 }
 
-function onCategoryPointerMove(e: PointerEvent) {
-  if (!swipeTracking || e.pointerId !== swipePointerId || swipeAxis) return
-  const dx = e.clientX - swipeStartX
-  const dy = e.clientY - swipeStartY
-  if (Math.abs(dx) > SWIPE_DECIDE_THRESHOLD || Math.abs(dy) > SWIPE_DECIDE_THRESHOLD) {
-    swipeAxis = Math.abs(dx) > Math.abs(dy) * 1.35 ? 'horizontal' : 'vertical'
-  }
+function moveGhost() {
+  if (!dragGhost) return
+  dragGhost.style.transform = `translate3d(${dragPoint.clientX - dragStartX}px, ${dragPoint.clientY - dragStartY}px, 0)`
 }
 
-function onCategoryPointerUp(e: PointerEvent) {
-  if (!swipeTracking || e.pointerId !== swipePointerId) return
-  swipeTracking = false
-  swipePointerId = null
-  const axis = swipeAxis
-  swipeAxis = null
-  if (axis !== 'horizontal') return
-
-  const dx = e.clientX - swipeStartX
-  const dy = e.clientY - swipeStartY
-  if (Math.abs(dy) > SWIPE_MAX_OFF_AXIS) return
-  const elapsed = Math.max(performance.now() - swipeStartTime, 1)
-  const velocity = Math.abs(dx) / elapsed
-  if (Math.abs(dx) < SWIPE_MIN_DISTANCE && velocity < 0.5) return
-
-  suppressSwipeClick = true
-  if (suppressSwipeClickTimer) clearTimeout(suppressSwipeClickTimer)
-  suppressSwipeClickTimer = setTimeout(() => {
-    suppressSwipeClick = false
-    suppressSwipeClickTimer = null
-  }, 0)
-
-  const currentIndex = FILTER_ORDER.indexOf(filter.value)
-  const nextIndex = currentIndex + (dx < 0 ? 1 : -1)
-  const nextFilter = FILTER_ORDER[nextIndex]
-  if (nextFilter) setFilter(nextFilter)
+/** Sets the lifted card down in its new place, or lets it fade out over the trash. */
+async function dropGhost(intoTrash: boolean) {
+  const ghost = dragGhost
+  const id = liftedCategoryId.value
+  dragGhost = null
+  if (!ghost || !id) return
+  await nextTick()
+  const place = pageElement.value
+    ?.querySelector<HTMLElement>(`[data-category-id="${CSS.escape(id)}"]`)
+    ?.getBoundingClientRect()
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const landing: Keyframe =
+      intoTrash || !place
+        ? { opacity: 0, scale: 0.9 }
+        : {
+            transform: `translate3d(${place.left - ghost.offsetLeft}px, ${place.top - ghost.offsetTop}px, 0)`,
+            scale: 1,
+          }
+    await ghost.animate([landing], { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).finished.catch(() => {})
+  }
+  ghost.remove()
+  if (liftedCategoryId.value === id && !dragGhost) liftedCategoryId.value = null
 }
 
 function startCategoryDrag(category: Category) {
   if (dragPointerId === null) return
   dragPreviewOrder.value = [...categoriesStore.categories]
   draggingCategoryId.value = category.id
+  liftCard(category.id)
   categoryReorderAnnouncement.value = t('settings.draggingCategory', { name: category.name })
   void tickFeedback()
   dragScrollTime = performance.now()
@@ -167,25 +173,22 @@ function onCategoryDragPointerDown(category: Category, e: PointerEvent) {
   dragHoldTimer = setTimeout(() => startCategoryDrag(category), CATEGORY_DRAG_HOLD_MS)
 }
 
-function movePreviewCategory(categoryId: string, targetId: string, insertBefore: boolean) {
+/** Moves the dragged card into the target's place, pushing the target towards where it came from. */
+function movePreviewCategory(categoryId: string, targetId: string) {
   const order = dragPreviewOrder.value
   if (!order) return
   const fromIndex = order.findIndex((category) => category.id === categoryId)
-  if (fromIndex === -1) return
-
-  const [moving] = order.splice(fromIndex, 1)
   const targetIndex = order.findIndex((category) => category.id === targetId)
-  if (targetIndex === -1 || !moving) {
-    if (moving) order.splice(fromIndex, 0, moving)
-    return
-  }
+  const moving = order[fromIndex]
+  if (!moving || targetIndex === -1) return
 
-  order.splice(targetIndex + (insertBefore ? 0 : 1), 0, moving)
+  const next = order.filter((category) => category.id !== categoryId)
+  next.splice(targetIndex, 0, moving)
   // Only the order within a kind is saved, so preview the mixed list the way it will read back.
   dragPreviewOrder.value = withKindOrder(
-    order,
+    next,
     moving.kind,
-    order.filter((category) => category.kind === moving.kind).map((category) => category.id),
+    next.filter((category) => category.kind === moving.kind).map((category) => category.id),
   )
 }
 
@@ -195,40 +198,20 @@ function updateCategoryDragTarget(e: { clientX: number; clientY: number }) {
   if (!categoryId || !draggedCategory) return
 
   const element = document.elementFromPoint(e.clientX, e.clientY)
-  if (element?.closest('[data-category-trash-zone]')) {
-    dragOverTrash.value = true
-    dragTargetId.value = null
-    lastDragTargetKey = 'trash'
-    return
-  }
+  dragOverTrash.value = Boolean(element?.closest('[data-category-trash-zone]'))
+  const targetId = element?.closest<HTMLElement>('[data-category-id]')?.dataset.categoryId ?? ''
+  if (targetId === lastDragTargetId) return
+  lastDragTargetId = targetId
+  if (!targetId || targetId === categoryId) return
 
-  dragOverTrash.value = false
-  const targetElement = element?.closest<HTMLElement>('[data-category-id]')
-  const targetId = targetElement?.dataset.categoryId
-  if (!targetElement || !targetId || targetId === categoryId) {
-    dragTargetId.value = null
-    lastDragTargetKey = ''
-    return
-  }
-
-  const targetCategory = dragPreviewOrder.value?.find((category) => category.id === targetId)
-  if (!targetCategory || targetCategory.kind !== draggedCategory.kind) {
-    dragTargetId.value = null
-    lastDragTargetKey = ''
-    return
-  }
-
-  const bounds = targetElement.getBoundingClientRect()
-  const insertBefore = e.clientY < bounds.top + bounds.height / 2
-  const targetKey = `${targetId}:${insertBefore ? 'before' : 'after'}`
-  dragTargetId.value = targetId
-  if (targetKey !== lastDragTargetKey) {
-    movePreviewCategory(categoryId, targetId, insertBefore)
-    lastDragTargetKey = targetKey
-  }
+  const target = dragPreviewOrder.value?.find((category) => category.id === targetId)
+  if (target?.kind !== draggedCategory.kind) return
+  movePreviewCategory(categoryId, targetId)
+  void tickFeedback()
 }
 
 function clearCategoryDrag() {
+  void dropGhost(dragOverTrash.value)
   if (dragHoldTimer) clearTimeout(dragHoldTimer)
   dragHoldTimer = null
   cancelAnimationFrame(dragScrollFrame)
@@ -236,9 +219,8 @@ function clearCategoryDrag() {
   pendingDragCategory = null
   draggingCategoryId.value = null
   dragPreviewOrder.value = null
-  dragTargetId.value = null
   dragOverTrash.value = false
-  lastDragTargetKey = ''
+  lastDragTargetId = ''
 }
 
 async function saveCategoryOrder(kind: CategoryKind, orderedIds: string[]) {
@@ -263,6 +245,7 @@ function onCategoryDragPointerMove(e: PointerEvent) {
     startCategoryDrag(pendingDragCategory)
   }
   e.preventDefault()
+  moveGhost()
   updateCategoryDragTarget(e)
 }
 
@@ -306,39 +289,9 @@ function onCategoryDragPointerCancel(e: PointerEvent) {
   }
 }
 
-function onCategoriesPointerMove(e: PointerEvent) {
-  onCategoryPointerMove(e)
-  onCategoryDragPointerMove(e)
-}
-
-async function onCategoriesPointerUp(e: PointerEvent) {
-  onCategoryPointerUp(e)
-  await onCategoryDragPointerUp(e)
-}
-
-function onCategoriesPointerCancel(e: PointerEvent) {
-  onCategoryPointerCancel(e)
-  onCategoryDragPointerCancel(e)
-}
-
-function onCategoryClickCapture(e: MouseEvent) {
-  if (!suppressSwipeClick || e.detail === 0) return
-  suppressSwipeClick = false
-  if (suppressSwipeClickTimer) clearTimeout(suppressSwipeClickTimer)
-  suppressSwipeClickTimer = null
-  e.preventDefault()
-  e.stopPropagation()
-}
-
-function onCategoryPointerCancel(e: PointerEvent) {
-  if (e.pointerId !== swipePointerId) return
-  swipeTracking = false
-  swipePointerId = null
-  swipeAxis = null
-}
-
 onUnmounted(() => {
-  if (suppressSwipeClickTimer) clearTimeout(suppressSwipeClickTimer)
+  dragGhost?.remove()
+  dragGhost = null
   clearCategoryDrag()
 })
 
@@ -355,17 +308,17 @@ const monthSpend = computed(() => {
   return new Map(rows.map((r) => [r.categoryId, r]))
 })
 
-const filteredCategories = computed(() => {
+function categoriesFor(kind: string) {
   let list = dragPreviewOrder.value ?? categoriesStore.categories
-  if (filter.value !== 'all') {
-    list = list.filter((c) => c.kind === filter.value)
+  if (kind !== 'all') {
+    list = list.filter((c) => c.kind === kind)
   }
   const q = searchQuery.value.trim().toLowerCase()
   if (q) {
     list = list.filter((c) => c.name.toLowerCase().includes(q))
   }
   return list
-})
+}
 
 function openCategoryActivity(cat: Category) {
   void tickFeedback()
@@ -416,14 +369,12 @@ async function confirmDeleteCategory() {
 
 <template>
   <div
+    ref="pageElement"
     class="categories-page"
-    data-horizontal-swipe
-    @pointerdown="onCategoryPointerDown"
-    @pointermove="onCategoriesPointerMove"
-    @pointerup="onCategoriesPointerUp"
-    @pointercancel="onCategoriesPointerCancel"
+    @pointermove="onCategoryDragPointerMove"
+    @pointerup="onCategoryDragPointerUp"
+    @pointercancel="onCategoryDragPointerCancel"
     @lostpointercapture="onCategoryDragPointerCancel"
-    @click.capture="onCategoryClickCapture"
   >
     <!-- Header with Title & Filter Pills -->
     <header class="header">
@@ -475,104 +426,124 @@ async function confirmDeleteCategory() {
       />
     </div>
 
-    <!-- Empty State -->
-    <EmptyState
-      v-if="!filteredCategories.length"
-      :title="t('settings.categoriesEmptyTitle')"
-      :description="t('settings.categoriesEmptyDesc')"
-      :action-label="t('settings.addCategory')"
-      @action="openAddCategory"
-    >
-      <template #icon>
-        <FolderKanban :size="28" />
-      </template>
-    </EmptyState>
-
-    <!-- Categories List Grid -->
-    <TransitionGroup v-else name="cat-order" tag="div" class="cat-grid">
+    <!-- One list per filter, side by side while swiping -->
+    <div ref="listsElement" class="lists" :class="{ 'lists--moving': listsMoving }">
       <div
-        v-for="cat in filteredCategories"
-        :key="cat.id"
-        class="cat-card"
-        :class="{
-          'cat-card--dragging': draggingCategoryId === cat.id,
-          'cat-card--drop-target': dragTargetId === cat.id,
-        }"
-        :data-category-id="cat.id"
-        :style="{ '--cat-color': cat.color }"
+        v-for="list in lists"
+        :key="list"
+        class="list-pane"
+        :class="{ 'list-pane--beside': list !== currentList }"
+        :data-pane="list"
+        :inert="list !== currentList"
       >
-        <span
-          class="drag-handle"
-          data-category-drag-handle
-          aria-hidden="true"
-          @pointerdown="onCategoryDragPointerDown(cat, $event)"
+        <!-- Empty State -->
+        <EmptyState
+          v-if="!categoriesFor(list).length"
+          :title="t('settings.categoriesEmptyTitle')"
+          :description="t('settings.categoriesEmptyDesc')"
+          :action-label="t('settings.addCategory')"
+          @action="openAddCategory"
         >
-          <GripVertical :size="17" />
-        </span>
+          <template #icon>
+            <FolderKanban :size="28" />
+          </template>
+        </EmptyState>
 
-        <button type="button" class="cat-left" @click="openCategoryActivity(cat)">
-          <div class="icon-badge">
-            <IconByName :name="cat.icon" :size="18" />
-          </div>
-          <div class="cat-info">
-            <span class="cat-name">{{ cat.name }}</span>
-            <div class="cat-meta">
-              <span
-                class="kind-pill"
-                :class="cat.kind === 'income' ? 'pill-income' : 'pill-expense'"
-              >
-                {{ cat.kind === 'income' ? t('settings.income') : t('settings.expense') }}
-              </span>
-              <span v-if="cat.subcategories?.length" class="subcat-badge">
-                {{ t('settings.subcategoriesCount', { count: cat.subcategories.length }) }}
-              </span>
-            </div>
-            <div v-if="cat.subcategories?.length" class="card-subcats">
-              <span
-                v-for="sub in cat.subcategories.slice(0, 3)"
-                :key="sub.id"
-                class="card-subcat-chip"
-              >
-                {{ sub.name }}
-              </span>
-              <span v-if="cat.subcategories.length > 3" class="card-subcat-more">
-                +{{ cat.subcategories.length - 3 }}
-              </span>
-            </div>
-            <div v-if="cat.kind === 'expense' && monthSpend.get(cat.id)" class="card-spend">
-              <span class="card-spend-bar">
-                <span
-                  class="card-spend-fill"
-                  :style="{ width: `${Math.min(100, monthSpend.get(cat.id)!.percent)}%` }"
-                />
-              </span>
-              <MoneyText class="card-spend-amount" :amount="monthSpend.get(cat.id)!.amount" />
-            </div>
-          </div>
-        </button>
+        <!-- Categories List Grid -->
+        <TransitionGroup v-else name="cat-order" tag="div" class="cat-grid">
+          <div
+            v-for="cat in categoriesFor(list)"
+            :key="cat.id"
+            class="cat-card"
+            :class="{
+              'cat-card--lifted': liftedCategoryId === cat.id,
+            }"
+            :data-category-id="cat.id"
+            :style="{ '--cat-color': cat.color }"
+          >
+            <span
+              class="drag-handle"
+              data-no-swipe
+              aria-hidden="true"
+              @pointerdown="onCategoryDragPointerDown(cat, $event)"
+            >
+              <GripVertical :size="17" />
+            </span>
 
-        <div class="cat-actions">
-          <button
-            type="button"
-            class="action-icon edit-icon"
-            :aria-label="t('common.edit')"
-            :title="t('common.edit')"
-            @click="openEditCategory(cat)"
-          >
-            <Edit2 :size="16" />
-          </button>
-          <button
-            type="button"
-            class="action-icon delete-icon"
-            :aria-label="t('common.delete')"
-            :title="t('common.delete')"
-            @click="askDeleteCategory(cat)"
-          >
-            <Trash2 :size="16" />
-          </button>
-        </div>
+            <button type="button" class="cat-left" @click="openCategoryActivity(cat)">
+              <div class="icon-badge">
+                <IconByName :name="cat.icon" :size="18" />
+              </div>
+              <div class="cat-info">
+                <span class="cat-name">{{ cat.name }}</span>
+                <div class="cat-meta">
+                  <span
+                    class="kind-pill"
+                    :class="cat.kind === 'income' ? 'pill-income' : 'pill-expense'"
+                  >
+                    {{ cat.kind === 'income' ? t('settings.income') : t('settings.expense') }}
+                  </span>
+                  <span v-if="cat.subcategories?.length" class="subcat-badge">
+                    {{ t('settings.subcategoriesCount', { count: cat.subcategories.length }) }}
+                  </span>
+                </div>
+                <div v-if="cat.subcategories?.length" class="card-subcats">
+                  <span
+                    v-for="sub in cat.subcategories.slice(0, 3)"
+                    :key="sub.id"
+                    class="card-subcat-chip"
+                  >
+                    {{ sub.name }}
+                  </span>
+                  <span v-if="cat.subcategories.length > 3" class="card-subcat-more">
+                    +{{ cat.subcategories.length - 3 }}
+                  </span>
+                </div>
+                <div v-if="cat.kind === 'expense' && monthSpend.get(cat.id)" class="card-spend">
+                  <span class="card-spend-bar">
+                    <span
+                      class="card-spend-fill"
+                      :style="{ width: `${Math.min(100, monthSpend.get(cat.id)!.percent)}%` }"
+                    />
+                  </span>
+                  <MoneyText class="card-spend-amount" :amount="monthSpend.get(cat.id)!.amount" />
+                </div>
+              </div>
+            </button>
+
+            <div class="cat-actions">
+              <button
+                type="button"
+                class="action-icon edit-icon"
+                :aria-label="t('common.edit')"
+                :title="t('common.edit')"
+                @click="openEditCategory(cat)"
+              >
+                <Edit2 :size="16" />
+              </button>
+              <button
+                type="button"
+                class="action-icon delete-icon"
+                :aria-label="t('common.delete')"
+                :title="t('common.delete')"
+                @click="askDeleteCategory(cat)"
+              >
+                <Trash2 :size="16" />
+              </button>
+            </div>
+          </div>
+        </TransitionGroup>
+
+        <section v-if="categoriesFor(list).length" class="section">
+          <div class="chips">
+            <button type="button" class="chip" @click="openAddCategory">
+              <Plus :size="16" />
+              {{ t('settings.addCategory') }}
+            </button>
+          </div>
+        </section>
       </div>
-    </TransitionGroup>
+    </div>
 
     <Transition name="trash-drop">
       <div
@@ -589,15 +560,6 @@ async function confirmDeleteCategory() {
     <p class="category-reorder-status" role="status" aria-live="polite" aria-atomic="true">
       {{ categoryReorderAnnouncement }}
     </p>
-
-    <section v-if="filteredCategories.length" class="section">
-      <div class="chips">
-        <button type="button" class="chip" @click="openAddCategory">
-          <Plus :size="16" />
-          {{ t('settings.addCategory') }}
-        </button>
-      </div>
-    </section>
 
     <ConfirmSheet
       :open="Boolean(pendingDelete)"
@@ -626,14 +588,12 @@ async function confirmDeleteCategory() {
   flex-direction: column;
   gap: var(--space-4);
   padding-bottom: var(--space-6);
-  touch-action: pan-y;
 }
 
 .header {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  animation: fadeSlideUp var(--duration-entrance) var(--ease-emphasized) both;
 }
 
 .header-title-row {
@@ -754,6 +714,36 @@ h1 {
   outline: none;
 }
 
+.lists {
+  position: relative;
+  /* Cards slide to the edge of the screen instead of being cut off at the page margin. */
+  margin-inline: calc(var(--space-4) * -1);
+}
+
+.lists--moving {
+  overflow-x: clip;
+}
+
+.list-pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-inline: var(--space-4);
+}
+
+.list-pane--beside {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lists--moving > .list-pane {
+  will-change: transform;
+}
+
 .cat-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -775,17 +765,37 @@ h1 {
 }
 
 .cat-order-move {
-  transition: transform 180ms var(--ease-emphasized);
+  transition: transform 220ms var(--ease-emphasized);
+  /* A card sliding under the finger is not a new target. */
+  pointer-events: none;
 }
 
-.cat-card--dragging {
-  opacity: 0.42;
-  transform: scale(0.98);
+/* The gap a lifted card leaves behind. */
+.cat-card--lifted {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--color-outline);
+  box-shadow: none;
 }
 
-.cat-card--drop-target {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 24%, transparent);
+.cat-card--lifted > * {
+  visibility: hidden;
+}
+
+.cat-card--ghost {
+  position: fixed;
+  z-index: 70;
+  margin: 0;
+  pointer-events: none;
+  border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-outline-variant));
+  box-shadow: 0 16px 36px color-mix(in srgb, #000 38%, transparent);
+  scale: 1.03;
+  transition: scale 160ms var(--ease-emphasized);
+  will-change: transform;
+
+  @starting-style {
+    scale: 1;
+  }
 }
 
 .drag-handle {

@@ -12,6 +12,7 @@ import { createId } from '@/lib/id'
 import { getCurrencySymbol } from '@/lib/money'
 import type { ThemeTransitionOrigin } from '@/lib/theme-transition'
 import { applyPrivacyScreen, applyStatusBar } from '@/services/native/chrome'
+import { applyNavGlass, DEFAULT_NAV_TRANSPARENCY, parseNavTransparency } from '@/lib/nav-glass'
 import type { AppFont, ColorScheme, CurrencyPosition, HeroMetric, NavLabelStyle, PrivacyMode, ThemeMode } from '@/types/finance'
 
 const VALID_COLOR_SCHEMES: ColorScheme[] = [
@@ -95,6 +96,7 @@ export const useSettingsStore = defineStore('settings', () => {
   const showBudgetsTab = ref(true)
   const showInsightsTab = ref(true)
   const navLabelStyle = ref<NavLabelStyle>('labels')
+  const navTransparency = ref(DEFAULT_NAV_TRANSPARENCY)
   const hideCents = ref(false)
   const startOfMonth = ref(1)
   const firstDayOfWeek = ref<0 | 1>(1)
@@ -178,6 +180,7 @@ export const useSettingsStore = defineStore('settings', () => {
     showBudgetsTab.value = map.showBudgetsTab !== 'false'
     showInsightsTab.value = map.showInsightsTab !== 'false'
     navLabelStyle.value = map.navLabelStyle === 'icons' ? 'icons' : 'labels'
+    navTransparency.value = parseNavTransparency(map.navTransparency)
     hideCents.value = map.hideCents === 'true'
     startOfMonth.value = Number.parseInt(map.startOfMonth || '1', 10) || 1
     setCycleStartDay(startOfMonth.value)
@@ -197,6 +200,7 @@ export const useSettingsStore = defineStore('settings', () => {
     // (done in verifyPin)
     applyColorScheme(colorScheme.value)
     applyFontFamily(fontFamily.value)
+    applyNavGlass(navTransparency.value)
     void applyPrivacyScreen(hideInRecents.value)
     ready.value = true
   }
@@ -542,6 +546,12 @@ export const useSettingsStore = defineStore('settings', () => {
     await db.meta.put({ key: 'firstDayOfWeek', value: String(val) })
   }
 
+  async function setNavTransparency(value: number) {
+    navTransparency.value = parseNavTransparency(value)
+    applyNavGlass(navTransparency.value)
+    await db.meta.put({ key: 'navTransparency', value: String(navTransparency.value) })
+  }
+
   async function setNavLabelStyle(style: NavLabelStyle) {
     navLabelStyle.value = style
     await db.meta.put({ key: 'navLabelStyle', value: style })
@@ -590,6 +600,7 @@ export const useSettingsStore = defineStore('settings', () => {
     showBudgetsTab,
     showInsightsTab,
     navLabelStyle,
+    navTransparency,
     hideCents,
     startOfMonth,
     firstDayOfWeek,
@@ -620,6 +631,7 @@ export const useSettingsStore = defineStore('settings', () => {
     setShowBudgetsTab,
     setShowInsightsTab,
     setNavLabelStyle,
+    setNavTransparency,
     setHideCents,
     setStartOfMonth,
     setFirstDayOfWeek,

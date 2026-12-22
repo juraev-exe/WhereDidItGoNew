@@ -93,6 +93,8 @@
   --ease-spring-snappy: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring-gentle: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Pages and the nav highlight slide together; keep in step with useSwipePager. */
+  --ease-slide: cubic-bezier(0.32, 0.72, 0, 1);
 
   --duration-instant: 120ms;
   --duration-fast: 150ms;
@@ -103,6 +105,10 @@
   /* Layout */
   --touch-min: 44px;
   --nav-height: 64px;
+  /* Set from the transparency setting; see lib/nav-glass. */
+  --nav-fill: 20%;
+  --nav-blur: 8px;
+  --nav-scrim: 0.2;
   --fab-size: 52px;
   --content-max: 720px;
 

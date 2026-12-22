@@ -10,7 +10,7 @@ import EmptyState from '@/components/ui/EmptyState.vue'
 import IconByName from '@/components/ui/IconByName.vue'
 import MoneyText from '@/components/ui/MoneyText.vue'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
-import { CATEGORY_ICONS } from '@/lib/categoryIcons'
+import { GOAL_ICONS } from '@/lib/categoryIcons'
 import { parseMoneyToMinor } from '@/lib/money'
 import { successFeedback } from '@/services/native/haptics'
 import { useAccountsStore } from '@/stores/accounts'
@@ -244,7 +244,7 @@ async function confirmContribute() {
           <span>{{ t('goals.icon') }}</span>
           <div class="icon-grid" role="listbox" :aria-label="t('goals.icon')">
             <button
-              v-for="ic in CATEGORY_ICONS"
+              v-for="ic in GOAL_ICONS"
               :key="ic"
               type="button"
               role="option"

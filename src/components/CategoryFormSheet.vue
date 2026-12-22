@@ -7,7 +7,7 @@ import BottomSheet from '@/components/ui/BottomSheet.vue'
 import ConfirmSheet from '@/components/ui/ConfirmSheet.vue'
 import IconByName from '@/components/ui/IconByName.vue'
 import { CATEGORY_COLORS } from '@/lib/categoryColors'
-import { CATEGORY_ICONS } from '@/lib/categoryIcons'
+import { CATEGORY_ICON_GROUPS } from '@/lib/categoryIcons'
 import { createId } from '@/lib/id'
 import { confirmFeedback, errorFeedback, successFeedback, tickFeedback, warningFeedback } from '@/services/native/haptics'
 import { isCategoryInUse } from '@/services/splits'
@@ -83,54 +83,36 @@ const title = computed(() =>
   isEditing.value ? t('settings.editCategory') : t('settings.newCategory'),
 )
 
-function formatIconLabel(iconName: string): string {
-  const overrides: Record<string, string> = {
-    'glass-water': 'Water',
-    'heart-pulse': 'Pulse',
-    'shopping-bag': 'Shopping',
-    'shopping-cart': 'Cart',
-    'gamepad-2': 'Gaming',
-    'graduation-cap': 'Education',
-    'book-open': 'Reading',
-    'building-2': 'Building',
-    'hand-coins': 'Income',
-    'trending-up': 'Growth',
-    'trending-down': 'Loss',
-    'shield-check': 'Security',
-    'circle-ellipsis': 'More',
-    'plus-circle': 'Add',
-    'dollar-sign': 'Dollar',
-    'chart-pie': 'Charts',
-    'paw-print': 'Pets',
-    'flower-2': 'Flowers',
-    'tree-pine': 'Nature',
-    'pen-tool': 'Design',
-    'file-text': 'Docs',
-  }
-  if (overrides[iconName]) return overrides[iconName]
-  return iconName
-    .replace(/-\d+$/, '')
-    .split('-')
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ')
-}
+const iconGroups = computed(() => CATEGORY_ICON_GROUPS[kind.value])
+const activeGroup = ref('all')
 
-const filteredIcons = computed(() => {
+const visibleGroups = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()
-  if (!q) return CATEGORY_ICONS
-  return CATEGORY_ICONS.filter(
-    (ic) => ic.toLowerCase().includes(q) || formatIconLabel(ic).toLowerCase().includes(q),
-  )
+  if (!q) return iconGroups.value.filter((group) => activeGroup.value === 'all' || group.key === activeGroup.value)
+  // Searching looks through every topic, and a topic's own name finds all of its icons.
+  return iconGroups.value
+    .map((group) => ({
+      ...group,
+      icons: t(`settings.iconGroups.${group.key}`).toLowerCase().includes(q)
+        ? group.icons
+        : group.icons.filter((entry) => entry.icon.includes(q) || entry.label.toLowerCase().includes(q)),
+    }))
+    .filter((group) => group.icons.length)
 })
+
+function selectGroup(key: string) {
+  activeGroup.value = key
+  searchQuery.value = ''
+  void tickFeedback()
+}
 
 const isAutoFilledName = ref(false)
 
-function onSelectIcon(iconName: string) {
+function onSelectIcon(iconName: string, label: string) {
   icon.value = iconName
   confirmFeedback()
-  const formatted = formatIconLabel(iconName)
   if (!name.value.trim() || isAutoFilledName.value) {
-    name.value = formatted
+    name.value = label
     isAutoFilledName.value = true
   }
 }
@@ -146,6 +128,7 @@ watch(
     if (!isOpen) return
     errorMessage.value = ''
     searchQuery.value = ''
+    activeGroup.value = 'all'
     newSubcatName.value = ''
     isAutoFilledName.value = false
     if (cat) {
@@ -172,7 +155,10 @@ watch(
 )
 
 watch(kind, (newKind) => {
+  activeGroup.value = 'all'
   if (!props.category) {
+    const offered = CATEGORY_ICON_GROUPS[newKind].some((group) => group.icons.some((entry) => entry.icon === icon.value))
+    if (!offered) icon.value = newKind === 'income' ? 'wallet' : 'shopping-bag'
     if (newKind === 'income' && (color.value === '#e76f51' || color.value === '#6c757d')) {
       color.value = '#2a9d8f'
       icon.value = 'wallet'
@@ -396,21 +382,47 @@ async function remove() {
               />
             </div>
           </div>
-          <div class="icon-grid" role="listbox" :aria-label="t('settings.icon')">
+          <div :key="kind" class="icon-topics" data-h-scroll>
             <button
-              v-for="iconName in filteredIcons"
-              :key="iconName"
+              v-for="key in ['all', ...iconGroups.map((group) => group.key)]"
+              :key="key"
               type="button"
-              role="option"
-              class="icon-tile"
-              :class="{ 'icon-tile--active': icon === iconName }"
-              :aria-selected="icon === iconName"
-              :aria-label="formatIconLabel(iconName)"
-              @click="onSelectIcon(iconName)"
+              class="topic-chip"
+              :class="{ 'topic-chip--active': !searchQuery.trim() && activeGroup === key }"
+              :aria-pressed="!searchQuery.trim() && activeGroup === key"
+              @click="selectGroup(key)"
             >
-              <IconByName :name="iconName" :size="20" class="tile-icon" />
-              <span class="tile-label">{{ formatIconLabel(iconName) }}</span>
+              {{ t(`settings.iconGroups.${key}`) }}
             </button>
+          </div>
+          <div class="icon-list" role="listbox" :aria-label="t('settings.icon')">
+            <div
+              v-for="group in visibleGroups"
+              :key="group.key"
+              role="group"
+              :aria-labelledby="`icon-topic-${group.key}`"
+            >
+              <h3 :id="`icon-topic-${group.key}`" class="icon-topic-title">
+                {{ t(`settings.iconGroups.${group.key}`) }}
+              </h3>
+              <div class="icon-grid">
+                <button
+                  v-for="entry in group.icons"
+                  :key="entry.icon"
+                  type="button"
+                  role="option"
+                  class="icon-tile"
+                  :class="{ 'icon-tile--active': icon === entry.icon }"
+                  :aria-selected="icon === entry.icon"
+                  :aria-label="entry.label"
+                  @click="onSelectIcon(entry.icon, entry.label)"
+                >
+                  <IconByName :name="entry.icon" :size="20" class="tile-icon" />
+                  <span class="tile-label">{{ entry.label }}</span>
+                </button>
+              </div>
+            </div>
+            <p v-if="!visibleGroups.length" class="icon-empty">{{ t('settings.iconGroups.none') }}</p>
           </div>
         </div>
       </div>
@@ -756,16 +768,64 @@ async function remove() {
   width: 90px;
 }
 
-.icon-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+.icon-topics {
+  display: flex;
   gap: var(--space-2);
-  padding: var(--space-3);
-  max-height: 270px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.topic-chip {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-outline-variant);
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.topic-chip--active {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+  color: var(--color-primary);
+}
+
+.icon-list {
+  height: 300px;
+  padding: 0 var(--space-3) var(--space-3);
   overflow-y: auto;
   border-radius: var(--radius-lg);
   background: var(--color-surface-container);
   border: 1px solid var(--color-outline-variant);
+}
+
+.icon-topic-title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-3) 0 var(--space-2);
+  background: var(--color-surface-container);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--color-on-surface);
+}
+
+.icon-empty {
+  padding: var(--space-5) 0;
+  text-align: center;
+  font-size: var(--text-label);
+  color: var(--color-muted);
+}
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: var(--space-2);
 }
 
 .icon-tile {
@@ -774,7 +834,7 @@ async function remove() {
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
-  padding: var(--space-2) var(--space-1);
+  padding: var(--space-2) 2px;
   min-height: 64px;
   border-radius: var(--radius-md);
   border: 1px solid transparent;
@@ -801,7 +861,6 @@ async function remove() {
   width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
   color: var(--color-muted);
   transition: color var(--duration-fast);
 }

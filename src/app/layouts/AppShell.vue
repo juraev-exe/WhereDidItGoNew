@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
-import { RouterView, useRoute, useRouter } from 'vue-router'
+import { computed, onMounted, ref, shallowReactive, watch } from 'vue'
+import { loadRouteLocation, RouterView, useRoute, useRouter, type RouteLocationNormalizedLoaded } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { WifiOff } from '@lucide/vue'
 import MobileBottomNav from '@/app/layouts/MobileBottomNav.vue'
@@ -8,6 +8,7 @@ import QuickAddSheet from '@/features/transactions/QuickAddSheet.vue'
 import CategoryFormSheet from '@/components/CategoryFormSheet.vue'
 import PaywallModal from '@/components/PaywallModal.vue'
 import { useNetworkStatus } from '@/lib/useNetworkStatus'
+import { useSwipePager } from '@/lib/useSwipePager'
 import { tickFeedback } from '@/services/native/haptics'
 import { usePremiumStore } from '@/stores/premium'
 import { useSettingsStore } from '@/stores/settings'
@@ -21,12 +22,9 @@ const { isOnline } = useNetworkStatus()
 const premium = usePremiumStore()
 const settings = useSettingsStore()
 const ui = useUiStore()
-const pageTransitionName = ref('page')
 
 // Swipe left/right between the tabs shown in MobileBottomNav, in the same
-// left-to-right order they appear there. Only active on tab routes (not
-// sheets/subpages) and bails out of anything starting inside a horizontally
-// scrollable element (tagged data-h-scroll) so it doesn't fight native scroll.
+// left-to-right order they appear there. Only active on tab routes, not subpages.
 const TAB_ORDER: Array<{ name: string; visible: () => boolean }> = [
   { name: 'home', visible: () => true },
   { name: 'activity', visible: () => settings.showActivityTab },
@@ -35,79 +33,70 @@ const TAB_ORDER: Array<{ name: string; visible: () => boolean }> = [
   { name: 'budgets', visible: () => settings.showBudgetsTab },
   { name: 'insights', visible: () => settings.showInsightsTab },
 ]
+const visibleTabs = computed(() => TAB_ORDER.filter((tab) => tab.visible()).map((tab) => tab.name))
 
+/** Pages opened from a tab sit to its right, so going back slides the other way. */
+const SUBPAGE_DEPTH: Record<string, number> = { settings: 1, accounts: 2 }
+
+const mainElement = ref<HTMLElement | null>(null)
+
+// Each pane keeps the route it was opened with, so a page that is leaving, or
+// one that is only being peeked at, can be on screen next to the current one.
+const paneRoutes = shallowReactive<Record<string, RouteLocationNormalizedLoaded>>({})
 watch(
-  () => route.name,
-  (to, from) => {
-    const visibleTabs = TAB_ORDER.filter((tab) => tab.visible()).map((tab) => tab.name)
-    const fromIndex = visibleTabs.indexOf(typeof from === 'string' ? from : '')
-    const toIndex = visibleTabs.indexOf(typeof to === 'string' ? to : '')
-    pageTransitionName.value =
-      fromIndex < 0 || toIndex < 0 || fromIndex === toIndex
-        ? 'page'
-        : toIndex > fromIndex
-          ? 'page-forward'
-          : 'page-backward'
+  router.currentRoute,
+  (to) => {
+    if (typeof to.name === 'string') paneRoutes[to.name] = to
   },
-  { flush: 'sync' },
+  { immediate: true, flush: 'sync' },
 )
 
-const SWIPE_MIN_DISTANCE = 60
-const SWIPE_MAX_OFF_AXIS = 45
-const SWIPE_DECIDE_THRESHOLD = 12
-
-let swipeTracking = false
-let swipePointerId: number | null = null
-let swipeStartX = 0
-let swipeStartY = 0
-let swipeStartTime = 0
-let swipeAxis: 'horizontal' | 'vertical' | null = null
-
-function onMainPointerDown(e: PointerEvent) {
-  if (e.pointerType === 'mouse' && e.button !== 0) return
-  if (!showNav.value || ui.isAnyModalOpen) return
-  if ((e.target as HTMLElement).closest('[data-h-scroll], [data-horizontal-swipe]')) return
-  swipeTracking = true
-  swipeAxis = null
-  swipePointerId = e.pointerId
-  swipeStartX = e.clientX
-  swipeStartY = e.clientY
-  swipeStartTime = performance.now()
-}
-
-function onMainPointerMove(e: PointerEvent) {
-  if (!swipeTracking || e.pointerId !== swipePointerId || swipeAxis) return
-  const dx = e.clientX - swipeStartX
-  const dy = e.clientY - swipeStartY
-  if (Math.abs(dx) > SWIPE_DECIDE_THRESHOLD || Math.abs(dy) > SWIPE_DECIDE_THRESHOLD) {
-    swipeAxis = Math.abs(dx) > Math.abs(dy) * 1.4 ? 'horizontal' : 'vertical'
+async function loadTab(name: string) {
+  if (paneRoutes[name]) return
+  try {
+    const loaded = await loadRouteLocation(router.resolve({ name }))
+    paneRoutes[name] ??= loaded
+  } catch (err) {
+    console.warn(`Could not preload the ${name} page:`, err)
   }
 }
 
-function onMainPointerUp(e: PointerEvent) {
-  if (!swipeTracking || e.pointerId !== swipePointerId) return
-  swipeTracking = false
-  if (swipeAxis !== 'horizontal') return
-  const dx = e.clientX - swipeStartX
-  const dy = e.clientY - swipeStartY
-  if (Math.abs(dy) > SWIPE_MAX_OFF_AXIS) return
-  const elapsed = Math.max(performance.now() - swipeStartTime, 1)
-  const velocity = Math.abs(dx) / elapsed
-  if (Math.abs(dx) < SWIPE_MIN_DISTANCE && velocity < 0.5) return
-
-  const tabs = TAB_ORDER.filter((t) => t.visible()).map((t) => t.name)
-  const currentIndex = tabs.indexOf(route.name as string)
-  if (currentIndex === -1) return
-  const targetName = dx < 0 ? tabs[currentIndex + 1] : tabs[currentIndex - 1]
-  if (!targetName) return
-  void tickFeedback()
-  void router.push({ name: targetName })
-}
+const { current: currentPane, keys: panes, moving } = useSwipePager({
+  root: mainElement,
+  track: mainElement,
+  scrollToTop: true,
+  current: () => (typeof route.name === 'string' ? route.name : ''),
+  enabled: () => showNav.value && !ui.isAnyModalOpen,
+  neighbour(step) {
+    const index = visibleTabs.value.indexOf(currentPane.value)
+    const name = index < 0 ? undefined : visibleTabs.value[index + step]
+    if (!name) return null
+    if (paneRoutes[name]) return name
+    void loadTab(name)
+    return null
+  },
+  direction(from, to) {
+    if (from === 'onboarding' || to === 'onboarding') return 0
+    const depth = (SUBPAGE_DEPTH[to] ?? 0) - (SUBPAGE_DEPTH[from] ?? 0)
+    if (depth) return depth > 0 ? 1 : -1
+    const distance = visibleTabs.value.indexOf(to) - visibleTabs.value.indexOf(from)
+    return distance === 0 ? 0 : distance > 0 ? 1 : -1
+  },
+  commit(name) {
+    void tickFeedback()
+    return router.push({ name })
+  },
+  onDrag(to, progress) {
+    ui.tabDrag = to ? { to, progress } : null
+  },
+})
 
 onMounted(() => {
   ui.closeAdd()
   ui.closeCategories()
   void premium.load()
+  // Ready before the first swipe, so there is a page to show under the finger.
+  setTimeout(() => visibleTabs.value.forEach((name) => void loadTab(name)), 600)
 })
 
 watch(
@@ -127,19 +116,20 @@ watch(
         <span>{{ t('common.offlineNotice') }}</span>
       </div>
     </Transition>
-    <main
-      class="main"
-      :class="{ 'main--nav': showNav }"
-      @pointerdown="onMainPointerDown"
-      @pointermove="onMainPointerMove"
-      @pointerup="onMainPointerUp"
-      @pointercancel="onMainPointerUp"
-    >
-      <RouterView v-slot="{ Component }">
-        <Transition :name="pageTransitionName" mode="out-in">
-          <component :is="Component" />
-        </Transition>
-      </RouterView>
+    <main ref="mainElement" class="main" :class="{ 'main--moving': moving }">
+      <div
+        v-for="name in panes"
+        :key="name"
+        class="pane"
+        :class="{
+          'pane--nav': paneRoutes[name]?.meta.hideNav !== true,
+          'pane--beside': name !== currentPane,
+        }"
+        :data-pane="name"
+        :inert="name !== currentPane"
+      >
+        <RouterView :route="paneRoutes[name]" />
+      </div>
     </main>
     <div
       v-if="showNav"
@@ -174,91 +164,41 @@ watch(
   flex: 1;
   width: min(100%, var(--content-max));
   margin: 0 auto;
+  position: relative;
+  /* Sideways movement belongs to the page swipe; the browser keeps scrolling and zoom. */
+  touch-action: pan-y pinch-zoom;
+}
+
+.main--moving {
+  overflow-x: clip;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pane {
   padding:
     calc(var(--space-4) + var(--safe-top))
     var(--space-4)
     var(--space-6);
 }
 
-.main--nav {
+.pane--nav {
   padding-bottom: calc(
     var(--nav-height) + var(--space-3) + var(--safe-bottom) + var(--space-8)
   );
 }
 
-.page-enter-active {
-  transition:
-    opacity var(--duration-normal) var(--ease-standard),
-    transform var(--duration-normal) var(--ease-standard);
+.pane--beside {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.page-leave-active {
-  transition:
-    opacity var(--duration-fast) var(--ease-standard),
-    transform var(--duration-fast) var(--ease-standard);
-}
-
-.page-enter-from {
-  opacity: 0;
-  transform: translateY(6px);
-}
-
-.page-leave-to {
-  opacity: 0;
-  transform: translateY(-4px);
-}
-
-.page-forward-enter-active,
-.page-backward-enter-active {
-  transition:
-    opacity 180ms var(--ease-standard),
-    transform 220ms var(--ease-emphasized);
-}
-
-.page-forward-leave-active,
-.page-backward-leave-active {
-  transition:
-    opacity 130ms var(--ease-standard),
-    transform 150ms var(--ease-standard);
-}
-
-.page-forward-enter-from {
-  opacity: 0;
-  transform: translateX(16px);
-}
-
-.page-forward-leave-to {
-  opacity: 0;
-  transform: translateX(-8px);
-}
-
-.page-backward-enter-from {
-  opacity: 0;
-  transform: translateX(-16px);
-}
-
-.page-backward-leave-to {
-  opacity: 0;
-  transform: translateX(8px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .page-enter-active,
-  .page-leave-active,
-  .page-forward-enter-active,
-  .page-forward-leave-active,
-  .page-backward-enter-active,
-  .page-backward-leave-active {
-    transition: opacity var(--duration-fast) var(--ease-standard);
-  }
-  .page-enter-from,
-  .page-leave-to,
-  .page-forward-enter-from,
-  .page-forward-leave-to,
-  .page-backward-enter-from,
-  .page-backward-leave-to {
-    transform: none;
-  }
+.main--moving > .pane {
+  will-change: transform;
 }
 
 .offline-bar {
@@ -302,6 +242,7 @@ watch(
     transparent
   );
   pointer-events: none;
+  opacity: var(--nav-scrim);
   z-index: 39;
   transition: opacity 0.2s var(--ease-standard), visibility 0.25s;
 }

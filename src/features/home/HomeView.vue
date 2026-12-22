@@ -281,6 +281,7 @@ onUnmounted(() => {
           :aria-label="hideAria"
           :aria-pressed="privacyOn"
           :aria-description="t('home.hideAllHint')"
+          data-no-swipe
           @pointerdown="onHidePointerDown"
           @pointerup="onHidePointerUp"
           @pointercancel="onHidePointerCancel"

@@ -12,42 +12,50 @@ const route = useRoute()
 const ui = useUiStore()
 const settings = useSettingsStore()
 const navElement = ref<HTMLElement | null>(null)
-const indicatorStyle = ref({
-  width: '0px',
-  height: '0px',
-  transform: 'translate3d(0, 0, 0)',
-  opacity: '0',
-})
-const indicatorMotionKey = ref(0)
+const indicatorElement = ref<HTMLElement | null>(null)
 
-let indicatorFrame = 0
 let navResizeObserver: ResizeObserver | null = null
 
-function updateIndicator(animate = false) {
-  cancelAnimationFrame(indicatorFrame)
-  indicatorFrame = requestAnimationFrame(() => {
-    const nav = navElement.value
-    const navInner = nav?.querySelector<HTMLElement>('.nav-inner')
-    const activeTab = nav?.querySelector<HTMLElement>('.tab--active')
-    if (!navInner || !activeTab) {
-      indicatorStyle.value = { ...indicatorStyle.value, opacity: '0' }
-      return
-    }
+/** Layout position of a tab, unaffected by its press animation. */
+function tabBox(selector: string) {
+  const tab = navElement.value?.querySelector<HTMLElement>(selector)
+  if (!tab) return null
+  const side = tab.offsetParent instanceof HTMLElement ? tab.offsetParent : null
+  return {
+    left: tab.offsetLeft + (side?.offsetLeft ?? 0),
+    top: tab.offsetTop + (side?.offsetTop ?? 0),
+    width: tab.offsetWidth,
+    height: tab.offsetHeight,
+  }
+}
 
-    const navBounds = navInner.getBoundingClientRect()
-    const tabBounds = activeTab.getBoundingClientRect()
-    const inset = 4
-    indicatorStyle.value = {
-      width: `${tabBounds.width + inset * 2}px`,
-      height: `${tabBounds.height + 4}px`,
-      transform: `translate3d(${tabBounds.left - navBounds.left - inset}px, ${tabBounds.top - navBounds.top - 2}px, 0)`,
-      opacity: '1',
-    }
-    if (animate) indicatorMotionKey.value += 1
-  })
+function updateIndicator(animate = false) {
+  const indicator = indicatorElement.value
+  if (!indicator) return
+  const active = tabBox('.tab--active')
+  if (!active) {
+    indicator.style.opacity = '0'
+    return
+  }
+
+  let { left, width } = active
+  const drag = ui.tabDrag
+  const next = drag && tabBox(`[data-tab="${drag.to}"]`)
+  if (drag && next) {
+    left += (next.left - left) * drag.progress
+    width += (next.width - width) * drag.progress
+  }
+  const inset = 4
+  indicator.style.transition = animate ? '' : 'none'
+  indicator.style.width = `${width + inset * 2}px`
+  indicator.style.height = `${active.height + 4}px`
+  indicator.style.transform = `translate3d(${left - inset}px, ${active.top - 2}px, 0)`
+  indicator.style.opacity = '1'
 }
 
 watch(() => route.name, () => updateIndicator(true), { flush: 'post' })
+// Under the finger it moves 1:1; once released it slides to wherever it belongs.
+watch(() => ui.tabDrag, (drag) => updateIndicator(!drag), { flush: 'post' })
 
 watch(
   () => [
@@ -72,7 +80,6 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  cancelAnimationFrame(indicatorFrame)
   navResizeObserver?.disconnect()
 })
 
@@ -93,19 +100,15 @@ function toggleAdd() {
     :aria-label="t('nav.main')"
   >
     <div class="nav-inner">
-      <span class="nav-indicator" :style="indicatorStyle" aria-hidden="true">
-        <span
-          :key="indicatorMotionKey"
-          class="nav-indicator-glint"
-          :class="{ 'nav-indicator-glint--active': indicatorMotionKey > 0 }"
-        />
-      </span>
+      <span ref="indicatorElement" class="nav-indicator" aria-hidden="true" />
       <!-- Left side tabs (3 tabs) -->
       <div class="nav-side nav-side--left">
         <!-- Home tab -->
         <RouterLink
           to="/"
           class="tab"
+          data-tab="home"
+          draggable="false"
           :class="{ 'tab--active': route.name === 'home' }"
           :aria-label="t('nav.home')"
           @click="tickFeedback()"
@@ -119,6 +122,8 @@ function toggleAdd() {
           v-if="settings.showActivityTab"
           to="/activity"
           class="tab"
+          data-tab="activity"
+          draggable="false"
           :class="{ 'tab--active': route.name === 'activity' }"
           :aria-label="t('nav.activity')"
           @click="tickFeedback()"
@@ -132,6 +137,8 @@ function toggleAdd() {
           v-if="settings.showCategoriesTab"
           to="/categories"
           class="tab"
+          data-tab="categories"
+          draggable="false"
           :class="{ 'tab--active': route.name === 'categories' }"
           :aria-label="t('nav.categories')"
           @click="tickFeedback()"
@@ -162,6 +169,8 @@ function toggleAdd() {
           v-if="settings.showDebtsTab"
           to="/debts"
           class="tab"
+          data-tab="debts"
+          draggable="false"
           :class="{ 'tab--active': route.name === 'debts' }"
           :aria-label="t('nav.debts')"
           @click="tickFeedback()"
@@ -175,6 +184,8 @@ function toggleAdd() {
           v-if="settings.showBudgetsTab"
           to="/budgets"
           class="tab"
+          data-tab="budgets"
+          draggable="false"
           :class="{ 'tab--active': route.name === 'budgets' }"
           :aria-label="t('nav.budgets')"
           @click="tickFeedback()"
@@ -188,6 +199,8 @@ function toggleAdd() {
           v-if="settings.showInsightsTab"
           to="/insights"
           class="tab"
+          data-tab="insights"
+          draggable="false"
           :class="{ 'tab--active': route.name === 'insights' }"
           :aria-label="t('nav.insights')"
           @click="tickFeedback()"
@@ -215,15 +228,15 @@ function toggleAdd() {
     var(--content-max)
   );
   border-radius: var(--radius-xl);
-  background: color-mix(in srgb, var(--color-surface) 44%, transparent);
+  background: color-mix(in srgb, var(--color-surface) var(--nav-fill), transparent);
   border: 1px solid color-mix(in srgb, var(--color-on-surface) 12%, transparent);
   box-shadow:
     0 14px 40px color-mix(in srgb, var(--color-background) 42%, transparent),
     0 0 24px color-mix(in srgb, var(--color-primary) 8%, transparent),
     inset 0 1px 0 color-mix(in srgb, var(--color-on-surface) 16%, transparent),
     inset 0 -1px 0 color-mix(in srgb, var(--color-on-surface) 7%, transparent);
-  -webkit-backdrop-filter: blur(32px) saturate(185%);
-  backdrop-filter: blur(32px) saturate(185%);
+  -webkit-backdrop-filter: blur(var(--nav-blur)) saturate(185%);
+  backdrop-filter: blur(var(--nav-blur)) saturate(185%);
   isolation: isolate;
   padding: var(--space-1);
   transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-normal) var(--ease-standard), visibility var(--duration-normal);
@@ -332,42 +345,10 @@ function toggleAdd() {
   opacity: 0;
   pointer-events: none;
   transition:
-    transform 320ms cubic-bezier(0.34, 1.18, 0.64, 1),
-    width 180ms var(--ease-emphasized),
-    height 180ms var(--ease-emphasized),
+    transform 300ms var(--ease-slide),
+    width 300ms var(--ease-slide),
     opacity 120ms var(--ease-standard);
-  will-change: transform, width, height;
-}
-
-.nav-indicator-glint {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
-  pointer-events: none;
-}
-
-.nav-indicator-glint::after {
-  position: absolute;
-  inset: 0;
-  content: '';
-  background: linear-gradient(
-    108deg,
-    transparent 24%,
-    color-mix(in srgb, #fff 24%, transparent) 50%,
-    transparent 76%
-  );
-  transform: translateX(-130%);
-}
-
-.nav-indicator-glint--active::after {
-  animation: navIndicatorGlint 340ms var(--ease-emphasized) both;
-}
-
-@keyframes navIndicatorGlint {
-  to {
-    transform: translateX(130%);
-  }
+  will-change: transform, width;
 }
 
 .tab > svg,
@@ -429,21 +410,8 @@ function toggleAdd() {
 }
 
 .tab--active svg {
-  animation: navIconSettle 180ms var(--ease-emphasized) both;
   filter: drop-shadow(0 1px 4px color-mix(in srgb, var(--color-primary) 28%, transparent));
   transform: translateY(-1px) scale(1.05);
-}
-
-@keyframes navIconSettle {
-  0% {
-    transform: translateY(2px) scale(0.82);
-  }
-  65% {
-    transform: translateY(-2px) scale(1.09);
-  }
-  100% {
-    transform: translateY(-1px) scale(1.05);
-  }
 }
 
 /* Icon-only nav style */
@@ -500,19 +468,10 @@ function toggleAdd() {
   .nav,
   .tab,
   .nav-indicator,
-  .nav-indicator-glint::after,
   .tab svg,
   .fab,
   .fab svg {
     transition-duration: 0.01ms;
-  }
-
-  .tab--active svg {
-    animation: none;
-  }
-
-  .nav-indicator-glint--active::after {
-    animation: none;
   }
 }
 </style>

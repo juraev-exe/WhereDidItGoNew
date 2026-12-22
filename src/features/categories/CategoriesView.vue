@@ -79,9 +79,16 @@ const { current: currentList, keys: lists, moving: listsMoving } = useSwipePager
   commit: (key) => setFilter(key as CategoryFilter),
 })
 
+/** While filters slide, a category can be in both lists: this is the one the user is on. */
+function cardElement(id: string) {
+  return listsElement.value?.querySelector<HTMLElement>(
+    `[data-pane="${currentList.value}"] [data-category-id="${CSS.escape(id)}"]`,
+  )
+}
+
 /** Lifts a copy of the card off the page so it can follow the finger. */
 function liftCard(id: string) {
-  const card = pageElement.value?.querySelector<HTMLElement>(`[data-category-id="${CSS.escape(id)}"]`)
+  const card = cardElement(id)
   if (!card) return
   const bounds = card.getBoundingClientRect()
   const ghost = card.cloneNode(true) as HTMLElement
@@ -111,9 +118,7 @@ async function dropGhost(intoTrash: boolean) {
   dragGhost = null
   if (!ghost || !id) return
   await nextTick()
-  const place = pageElement.value
-    ?.querySelector<HTMLElement>(`[data-category-id="${CSS.escape(id)}"]`)
-    ?.getBoundingClientRect()
+  const place = cardElement(id)?.getBoundingClientRect()
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const landing: Keyframe =
       intoTrash || !place

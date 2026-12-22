@@ -1,0 +1,5 @@
+Hate typing receipts? Snap a photo or paste your bank alert. 📸
+
+WhereDidItGo parses paper receipts (EN + RU OCR) and bank SMS notifications locally on your phone in milliseconds — zero server uploads.
+
+#ocr #automation #fintech #smartbudgeting #androidapps

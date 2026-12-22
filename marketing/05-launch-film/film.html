@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WhereDidItGo launch film</title>
+<style>
+  :root { --teal:#2dd4bf; --ink:#f4f5f5; --mute:#8b9296; --bg:#080a0a; --app:#0f0f10; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--ink); overflow:hidden; font-family:'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif; }
+  #stage { position:relative; width:var(--w); height:var(--h); overflow:hidden; }
+  .abs { position:absolute; }
+  #glow { width:1400px; height:1400px; border-radius:50%; background:radial-gradient(circle, rgba(45,212,191,.20), rgba(45,212,191,.05) 40%, transparent 68%); }
+  .big { font-weight:700; letter-spacing:-.035em; line-height:1.04; }
+  .line { display:block; white-space:nowrap; }
+  .teal { color:var(--teal); }
+  .chip { white-space:nowrap; padding:18px 28px; border-radius:100px; background:#141819; border:1px solid #262d2e; font-size:30px; color:var(--mute); }
+  .chip b { color:var(--ink); margin-left:16px; font-weight:600; }
+  #phone { width:414px; height:868px; padding:12px; border-radius:66px; background:#1b1f20; box-shadow:0 0 0 2px #343b3d, 0 60px 120px rgba(0,0,0,.7), 0 0 90px rgba(45,212,191,.10); transform-origin:50% 50%; }
+  #screen { position:relative; width:390px; height:844px; border-radius:54px; overflow:hidden; background:var(--app); }
+  #status { position:absolute; inset:0 0 auto; height:44px; z-index:9; display:flex; justify-content:space-between; align-items:center; padding:4px 30px 0; font-size:15px; font-weight:600; }
+  #island { position:absolute; left:135px; top:11px; width:120px; height:30px; border-radius:20px; background:#000; z-index:10; }
+  #view { position:absolute; left:0; top:44px; width:390px; height:800px; overflow:hidden; }
+  #view img { position:absolute; left:0; top:0; width:390px; height:800px; }
+  #dim { position:absolute; inset:0; background:#000; }
+  #tap { width:64px; height:64px; margin:-32px 0 0 -32px; border-radius:50%; background:rgba(255,255,255,.35); border:2px solid rgba(255,255,255,.8); z-index:8; }
+  #result { right:34px; z-index:7; padding:7px 14px; border-radius:30px; background:var(--teal); color:#042f2a; font-size:21px; font-weight:700; }
+  #logo { width:168px; height:168px; border-radius:40px; }
+  #pill { white-space:nowrap; font-size:34px; font-weight:600; color:#042f2a; background:var(--teal); padding:22px 44px; border-radius:100px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="glow" class="abs"></div>
+  <div id="chips"></div>
+  <div id="hook" class="abs big"></div>
+  <div id="copy" class="abs">
+    <div id="title" class="big"></div>
+    <div id="sub" style="margin-top:30px;color:var(--mute);line-height:1.4"></div>
+  </div>
+  <div id="phone" class="abs">
+    <div id="screen">
+      <div id="status"><span>9:41</span><span>5G ▮</span></div>
+      <div id="island"></div>
+      <div id="view">
+        <img id="a"><img id="b"><div id="dim"></div><img id="sheet">
+      </div>
+      <div id="tap" class="abs"></div>
+      <div id="result" class="abs">= $17.40</div>
+    </div>
+  </div>
+  <div id="end" class="abs" style="inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+    <img id="logo">
+    <div class="big" style="font-size:112px;margin-top:40px">WhereDidIt<span class="teal">Go</span></div>
+    <div style="font-size:40px;color:var(--mute);margin:14px 0 56px">Know where every dollar went.</div>
+    <div id="pill">Get the Android app</div>
+    <div style="font-size:30px;margin-top:34px">moneytracker-vert-nu.vercel.app</div>
+    <div style="font-size:24px;color:var(--mute);margin-top:18px">English · Русский · Тоҷикӣ</div>
+  </div>
+</div>
+
+<script>
+const q = new URLSearchParams(location.search)
+const tall = q.get('format') === 'vertical'
+const W = tall ? 1080 : 1920, H = tall ? 1920 : 1080
+const $ = (id) => document.getElementById(id)
+document.documentElement.style.setProperty('--w', W + 'px')
+document.documentElement.style.setProperty('--h', H + 'px')
+
+const clamp = (v) => Math.max(0, Math.min(1, v))
+const out = (p) => 1 - Math.pow(1 - p, 3)
+const inOut = (p) => p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p + 2, 3) / 2
+const ramp = (t, start, dur, ease = out) => ease(clamp((t - start) / dur))
+const mix = (a, b, p) => a + (b - a) * p
+const shot = (n) => `build/shots/${n}.png`
+
+const names = ['home','home-after','home-blur','budgets','goals','debts','insights','qa-save',...Array.from({length:11},(_, i)=>`qa-${i}`)]
+const cache = names.map((n) => Object.assign(new Image(), { src: shot(n) }))
+$('logo').src = '../../public/logo.png'
+
+let meta
+window.ready = (async () => {
+  meta = await new Promise((res) => { window.__meta = res; const s = document.createElement('script'); s.src = 'build/shots/meta.js'; document.head.append(s) })
+  await Promise.all([...cache.map((i) => i.decode()), $('logo').decode()])
+})()
+
+/* ---------- hook: where the money leaks ---------- */
+const spends = [['Coffee','$4.50'],['Fuel','$36.00'],['Sneakers','$79.00'],['Cinema','$18.00'],['Internet','$25.00'],['Lunch','$13.50'],['Pharmacy','$21.40'],['Groceries','$48.20']]
+const spots = tall
+  ? [[80,260],[640,340],[150,520],[700,600],[90,1260],[650,1340],[170,1540],[600,1640]]
+  : [[170,130],[1420,170],[640,90],[110,800],[1500,790],[500,900],[1090,910],[1110,120]]
+const chips = spends.map(([name, amt], i) => {
+  const el = document.createElement('div')
+  el.className = 'chip abs'
+  el.innerHTML = `${name}<b>−${amt}</b>`
+  $('chips').append(el)
+  return el
+})
+
+/* ---------- feature copy ---------- */
+// [start, end, line 1, line 2, sub]
+const copy = [
+  [5.0, 9.2, 'Log it in', 'seconds.', 'Tap the plus. Type the amount.'],
+  [9.2, 12.0, 'Do the math', 'right there.', '4.50 + 12.90, no calculator needed.'],
+  [12.0, 14.5, 'Balance,', 'updated.', 'Every wallet, always current.'],
+  [14.5, 17.0, 'Budgets that', 'speak up.', 'See what’s left before it’s gone.'],
+  [17.0, 19.0, 'Save for', 'what matters.', 'Goals you can watch fill up.'],
+  [19.0, 21.0, 'Who owes', 'whom?', 'Debts and loans, tracked.'],
+  [21.0, 23.0, 'See the', 'pattern.', 'Plain-language insights.'],
+  [23.0, 26.2, 'Your money.', 'Your device.', 'No bank login. Works offline.'],
+]
+// Screen timeline: [time, image]. Each entry cross-slides over the previous one.
+const screens = [[0,'home'],[12.0,'home-after'],[14.5,'budgets'],[17.0,'goals'],[19.0,'debts'],[21.0,'insights'],[23.0,'home-after'],[24.4,'home-blur']]
+const taps = () => [[6.0, meta.fab], [11.45, meta.save], [23.9, meta.eye, .6]]
+
+const setSrc = (el, n) => { const s = shot(n); if (el.getAttribute('src') !== s) el.src = s }
+
+window.seek = async (t) => {
+  /* backdrop */
+  $('glow').style.left = (tall ? W/2 - 700 : mix(W*.5 - 700, W*.72 - 700, ramp(t, 3.8, 1.2, inOut))) + 'px'
+  $('glow').style.top = (H * (tall ? .62 : .5) - 700 + Math.sin(t * .7) * 40) + 'px'
+
+  /* hook */
+  const gone = ramp(t, 3.6, .7, inOut)
+  chips.forEach((el, i) => {
+    const p = ramp(t, .25 + i * .2, .5)
+    const [x, y] = spots[i]
+    el.style.left = x + 'px'; el.style.top = y + 'px'
+    el.style.opacity = p * (1 - gone)
+    const dx = (W/2 - x - 130) * gone, dy = (H/2 - y - 30) * gone
+    el.style.transform = `translate(${dx}px,${dy + mix(40, 0, p) - t * 6}px) scale(${1 - gone * .8})`
+  })
+  const hookSize = tall ? 118 : 150
+  const h1 = ramp(t, .5, .6), h2 = ramp(t, 1.8, .6)
+  Object.assign($('hook').style, { left:'0', width:W+'px', textAlign:'center', top:(H/2 - hookSize*1.1)+'px', fontSize:hookSize+'px', opacity: 1 - gone, transform:`scale(${1 - gone*.12})` })
+  $('hook').innerHTML = `<span class="line" style="opacity:${h1};transform:translateY(${mix(50,0,h1)}px)">Payday was great.</span>`
+    + `<span class="line teal" style="opacity:${h2};transform:translateY(${mix(50,0,h2)}px)">Where did it go?</span>`
+
+  /* copy */
+  const c = copy.find(([s, e]) => t >= s && t < e)
+  if (c) {
+    const [s, e, l1, l2, sub] = c
+    const p = ramp(t, s, .45), fade = 1 - ramp(t, e - .2, .2, inOut)
+    $('title').innerHTML = `<span class="line">${l1}</span><span class="line teal">${l2}</span>`
+    $('sub').textContent = sub
+    $('title').style.fontSize = (tall ? 104 : 116) + 'px'
+    $('sub').style.fontSize = (tall ? 40 : 36) + 'px'
+    Object.assign($('copy').style, tall
+      ? { left:'0', width:W+'px', textAlign:'center', top:'130px' }
+      : { left:'150px', width:'900px', textAlign:'left', top:'350px' })
+    $('copy').style.opacity = p * fade
+    $('copy').style.transform = `translateY(${mix(40, 0, p)}px)`
+  } else $('copy').style.opacity = 0
+
+  /* phone position and camera push-ins */
+  const enter = ramp(t, 4.2, 1.1), leave = ramp(t, 26.0, .8, inOut)
+  const base = tall ? 1.44 : 1.1
+  const cx = tall ? W/2 : W * .72, cy = tall ? 1180 : H/2
+  const typing = ramp(t, 7.0, 1, inOut) - ramp(t, 10.7, .5, inOut)
+  const balance = ramp(t, 12.1, .7, inOut) - ramp(t, 14.0, .5, inOut)
+  const zoom = base * (1 + typing * .28 + balance * .24)
+  // Keep the point of interest near the middle while zoomed.
+  const shiftY = typing * (tall ? 230 : 90) + balance * (tall ? 210 : 95)
+  Object.assign($('phone').style, {
+    left:(cx - 207)+'px', top:(cy - 434)+'px', opacity: enter * (1 - leave),
+    transform:`translateY(${mix(700, 0, enter) + shiftY + Math.sin(t*1.3)*5 - leave*80}px) scale(${zoom * (1 - leave*.1)})`,
+  })
+
+  /* screens */
+  let i = 0
+  while (i + 1 < screens.length && t >= screens[i+1][0]) i++
+  const [at, name] = screens[i]
+  const prev = i ? screens[i-1][1] : name
+  const p = i ? ramp(t, at, .4, inOut) : 1
+  const slide = name !== 'home-blur' && name !== 'home-after'
+  setSrc($('a'), prev); setSrc($('b'), name)
+  $('b').style.opacity = p
+  $('b').style.transform = slide ? `translateX(${mix(60, 0, p)}px)` : 'none'
+
+  /* quick add sheet */
+  const up = ramp(t, 6.2, .55) - ramp(t, 11.6, .4, inOut)
+  if (up > 0) {
+    const keys = Math.max(0, Math.min(meta.keys, Math.floor((t - 7.9) / .2) + 1))
+    setSrc($('sheet'), t >= 10.9 ? 'qa-save' : `qa-${keys}`)
+  }
+  $('sheet').style.visibility = up > 0 ? 'visible' : 'hidden'
+  $('sheet').style.clipPath = 'inset(121px 0 0 0 round 28px 28px 0 0)'
+  $('sheet').style.transform = `translateY(${(1 - up) * 690}px)`
+  $('dim').style.opacity = up * .65
+
+  /* calculated total, called out while the camera is close */
+  const sum = ramp(t, 9.85, .35), sumOut = t >= 10.9 ? 1 : 0
+  Object.assign($('result').style, { top:(meta.amount[1] + 44 - 19)+'px', opacity: sum * (1 - sumOut), transform:`scale(${mix(1.6, 1, sum)})` })
+
+  /* finger */
+  const hit = taps().find(([at, , hold = 0]) => t >= at - .35 && t < at + hold + .35)
+  if (hit) {
+    const [at, [x, y], hold = 0] = hit
+    const inP = ramp(t, at - .35, .3), press = ramp(t, at - .05, .1), outP = ramp(t, at + hold + .1, .25)
+    Object.assign($('tap').style, { left:x+'px', top:(y + 44)+'px', opacity: inP * (1 - outP), transform:`scale(${mix(1.5, 1, inP) - press*.28 + outP*.6})` })
+  } else $('tap').style.opacity = 0
+
+  /* end card */
+  const e = ramp(t, 26.5, .8)
+  $('end').style.opacity = e
+  $('end').style.transform = `translateY(${mix(50, 0, e)}px) scale(${1 + ramp(t, 26.5, 3.5, (x)=>x) * .03})`
+
+  await Promise.all([$('a'), $('b'), $('sheet')].filter((el) => el.src).map((el) => el.decode()))
+}
+
+// Open the file through the dev server and add ?play to preview it live.
+if (q.has('play')) window.ready.then(() => { const t0 = performance.now(); const loop = async () => { await window.seek(((performance.now() - t0) / 1000) % 30); requestAnimationFrame(loop) }; loop() })
+</script>
+</body>
+</html>

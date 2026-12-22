@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --teal:#2dd4bf; --ink:#f4f5f5; --mute:#8b9296; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#080a0a; color:var(--ink); overflow:hidden; font-family:'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif; }
+  #stage { position:relative; overflow:hidden; perspective:2200px; }
+  .abs { position:absolute; }
+  .big { font-weight:700; letter-spacing:-.035em; line-height:1.05; }
+  .line { display:block; white-space:nowrap; }
+  .teal { color:var(--teal); }
+  .blob { width:1200px; height:1200px; border-radius:50%; background:radial-gradient(circle, rgba(45,212,191,.17), rgba(45,212,191,.04) 42%, transparent 68%); }
+  .ring { border:2px solid rgba(45,212,191,.14); border-radius:50%; }
+  #kicker { font-size:28px; font-weight:600; color:var(--teal); letter-spacing:.14em; text-transform:uppercase; }
+  #sub { color:var(--mute); margin-top:28px; }
+  #pro { display:inline-block; margin-top:30px; padding:8px 24px; border-radius:40px; background:#e9c46a; color:#2b2100; font-size:30px; font-weight:700; }
+  #phone { width:414px; height:868px; padding:12px; border-radius:66px; background:#1b1f20; box-shadow:0 0 0 2px #343b3d, 0 60px 120px rgba(0,0,0,.7), 0 0 90px rgba(45,212,191,.10); }
+  #screen { position:relative; width:390px; height:844px; border-radius:54px; overflow:hidden; background:#0f0f10; }
+  #status { position:absolute; inset:0 0 auto; height:44px; z-index:9; display:flex; justify-content:space-between; align-items:center; padding:4px 30px 0; font-size:15px; font-weight:600; }
+  #island { position:absolute; left:135px; top:11px; width:120px; height:30px; border-radius:20px; background:#000; z-index:10; }
+  #view { position:absolute; left:0; top:44px; width:390px; height:800px; overflow:hidden; }
+  #view > img { position:absolute; left:0; top:0; width:390px; }
+  #nav { position:absolute; left:0; bottom:0; width:390px; height:87px; overflow:hidden; }
+  #nav img { position:absolute; left:0; bottom:0; width:390px; }
+  #result { right:34px; top:377px; padding:7px 14px; border-radius:30px; background:var(--teal); color:#042f2a; font-size:21px; font-weight:700; }
+  #bar { left:0; bottom:0; height:8px; background:var(--teal); }
+  #logo { width:168px; height:168px; border-radius:40px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="blob1" class="abs blob"></div><div id="blob2" class="abs blob"></div>
+  <div id="ring1" class="abs ring"></div><div id="ring2" class="abs ring"></div>
+  <div id="copy" class="abs">
+    <div id="kicker"></div>
+    <div id="title" class="big" style="margin-top:22px"></div>
+    <div id="sub"></div>
+    <div id="pro">PRO</div>
+  </div>
+  <div id="phone" class="abs">
+    <div id="screen">
+      <div id="status"><span>9:41</span><span>5G ▮</span></div>
+      <div id="island"></div>
+      <div id="view">
+        <img id="a"><img id="b"><div id="nav"><img id="navimg"></div>
+      </div>
+      <div id="result" class="abs">= $17.40</div>
+    </div>
+  </div>
+  <div id="end" class="abs" style="inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+    <img id="logo" src="../../public/logo.png">
+    <div class="big" style="font-size:108px;margin-top:40px">WhereDidIt<span class="teal">Go</span></div>
+    <div style="font-size:40px;color:var(--mute);margin:14px 0 50px">Know where every dollar went.</div>
+    <div style="font-size:34px;font-weight:700;color:#042f2a;background:var(--teal);padding:22px 44px;border-radius:100px">Android testers wanted</div>
+    <div style="font-size:30px;margin-top:34px">groups.google.com/g/wherediditgo</div>
+  </div>
+  <div id="bar" class="abs"></div>
+</div>
+
+<script>
+const q = new URLSearchParams(location.search)
+const tall = q.get('format') === 'vertical'
+const W = tall ? 1080 : 1920, H = tall ? 1920 : 1080
+const $ = (id) => document.getElementById(id)
+Object.assign($('stage').style, { width: W+'px', height: H+'px' })
+
+const clamp = (v) => Math.max(0, Math.min(1, v))
+const out = (p) => 1 - Math.pow(1 - p, 3)
+const inOut = (p) => p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p + 2, 3) / 2
+const back = (p) => 1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2)
+const ramp = (t, start, dur, ease = out) => ease(clamp((t - start) / dur))
+const mix = (a, b, p) => a + (b - a) * p
+
+let plan
+const src = (n) => n.startsWith('qa-') ? `build/shots/${n}.png` : n === 'blur' ? 'build/shots/home-blur.png' : `build/tour/${n}.png`
+window.ready = new Promise((res) => {
+  window.__plan = async (p) => {
+    plan = p
+    const names = new Set()
+    for (const s of p.scenes) {
+      for (const n of s.img || []) names.add(src(n))
+      if (s.scroll) names.add(src(s.img[0] + '-tall'))
+      if (s.typing) for (let i = 0; i <= 10; i++) names.add(src(`qa-${i}`))
+    }
+    window.cache = Object.fromEntries([...names].map((u) => [u, Object.assign(new Image(), { src: u })]))
+    await Promise.all([...Object.values(window.cache).map((i) => i.decode()), $('logo').decode()])
+    res()
+  }
+  const s = document.createElement('script'); s.src = `build/tour/plan-${q.get('video') || '1-track'}.js`; document.head.append(s)
+})
+
+const set = (el, u) => { if (el.getAttribute('src') !== u) el.src = u }
+
+window.seek = async (t) => {
+  let i = plan.scenes.findIndex((s) => t < s.start + s.dur)
+  if (i < 0) i = plan.scenes.length - 1
+  const s = plan.scenes[i], u = t - s.start, p = clamp(u / s.dur)
+  const flip = i % 2 === 0 // landscape alternates which side the phone is on
+
+  /* backdrop */
+  const bx = W * (.5 + .34 * Math.sin(t * .23)), by = H * (.5 + .3 * Math.cos(t * .31))
+  Object.assign($('blob1').style, { left: bx - 600 + 'px', top: by - 600 + 'px' })
+  Object.assign($('blob2').style, { left: W - bx - 600 + 'px', top: H - by - 600 + 'px', opacity: .6 })
+  const px = tall ? W/2 : W * (flip ? .72 : .28), py = tall ? 1225 : H/2
+  ;[['ring1', 1100, 1], ['ring2', 1500, -1]].forEach(([id, d, dir]) => {
+    const size = d * (1 + .04 * Math.sin(t * Math.PI * dir))
+    Object.assign($(id).style, { width: size+'px', height: size+'px', left: (s.intro || s.end ? W/2 : px) - size/2 + 'px', top: (s.intro || s.end ? H/2 : py) - size/2 + 'px' })
+  })
+  $('bar').style.width = (t / plan.total) * W + 'px'
+
+  /* copy */
+  const card = s.intro || s.end
+  $('end').style.opacity = s.end ? ramp(u, 0, .6) : 0
+  $('end').style.transform = `scale(${s.end ? mix(.9, 1, ramp(u, 0, .7, back)) + p * .03 : 1})`
+  const fade = s.end ? 1 : 1 - ramp(u, s.dur - .25, .25, inOut)
+  if (!s.end) {
+    $('kicker').textContent = plan.kicker
+    $('title').innerHTML = s.title.map((l, n) => {
+      const e = ramp(u, .08 + n * .14, .55, back)
+      return `<span class="line${n ? ' teal' : ''}" style="opacity:${clamp(e)};transform:translateY(${mix(70, 0, e)}px)">${l}</span>`
+    }).join('')
+    $('title').style.fontSize = (s.intro ? (tall ? 100 : 130) : tall ? 100 : 108) + 'px'
+    $('sub').textContent = s.sub || ''
+    $('sub').style.fontSize = (tall ? 38 : 36) + 'px'
+    $('sub').style.opacity = ramp(u, .4, .5)
+    $('pro').style.display = s.pro ? 'inline-block' : 'none'
+    Object.assign($('copy').style, s.intro
+      ? { left: '0', width: W+'px', textAlign: 'center', top: H/2 - 190 + 'px' }
+      : tall ? { left: '0', width: W+'px', textAlign: 'center', top: '100px' }
+      : { left: (flip ? 140 : 940) + 'px', width: '860px', textAlign: 'left', top: '310px' })
+  }
+  $('copy').style.opacity = s.end ? 0 : fade
+
+  /* phone */
+  $('phone').style.visibility = card ? 'hidden' : 'visible'
+  $('result').style.opacity = 0
+  if (card) return
+  const prevCard = plan.scenes[i-1]?.intro
+  const enter = prevCard ? ramp(u, 0, .8, back) : 1
+  const swing = 1 - ramp(u, 0, .9)
+  const leave = plan.scenes[i+1]?.end ? ramp(u, s.dur - .4, .4, inOut) : 0
+  const scale = (tall ? 1.42 : 1.1) * (1 + .04 * p) * (s.typing ? 1 + .1 * ramp(u, .6, 1, inOut) : 1)
+  Object.assign($('phone').style, {
+    left: px - 207 + 'px', top: py - 434 + (s.typing && tall ? 60 : 0) + 'px',
+    opacity: 1 - leave,
+    transform: `translateY(${mix(900, 0, enter) + Math.sin(t * 1.4) * 8}px) rotateY(${(tall ? 1 : flip ? -1 : 1) * (7 + swing * 28)}deg) rotateZ(${Math.sin(t * .8) * .8}deg) scale(${scale * (1 - leave * .15)})`,
+  })
+
+  /* screens */
+  const a = $('a'), b = $('b'), nav = $('nav')
+  nav.style.display = 'none'
+  b.style.top = '0'; b.style.transform = 'none'; b.style.opacity = 1
+  if (s.typing) {
+    const keys = Math.max(0, Math.min(10, Math.floor((u - .9) / .18) + 1))
+    set(a, src('qa-0')); set(b, src(`qa-${keys}`))
+    const e = ramp(u, .9 + 10 * .18, .35, back)
+    Object.assign($('result').style, { opacity: clamp(e), transform: `scale(${mix(1.8, 1, e)})` })
+  } else if (s.scroll) {
+    const tallSrc = src(s.img[0] + '-tall')
+    set(a, tallSrc); set(b, tallSrc)
+    const travel = Math.max(0, window.cache[tallSrc].naturalHeight / 2 - 800)
+    b.style.top = a.style.top = -travel * ramp(u, .7, s.dur - 1.1, inOut) + 'px'
+    nav.style.display = s.img[0] === 'settings' ? 'none' : 'block' // settings has no bottom bar
+    set($('navimg'), src(s.img[0]))
+  } else {
+    const each = s.dur / s.img.length
+    const n = Math.min(s.img.length - 1, Math.floor(u / each))
+    set(b, src(s.img[n])); set(a, src(s.img[Math.max(0, n - 1)]))
+    a.style.top = '0'
+    if (n) {
+      const e = ramp(u, n * each, .45, inOut)
+      b.style.transform = `translateX(${mix(390, 0, e)}px)`
+    }
+  }
+  if (!s.scroll) a.style.top = '0'
+  await Promise.all([a, b, ...(s.scroll ? [$('navimg')] : [])].map((el) => el.decode()))
+}
+</script>
+</body>
+</html>

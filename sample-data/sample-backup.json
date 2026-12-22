@@ -1,0 +1,1017 @@
+{
+  "version": 2,
+  "exportedAt": "2026-12-22T16:13:44.596Z",
+  "meta": {
+    "onboardingDone": true,
+    "currency": "USD",
+    "theme": "dark",
+    "locale": "en",
+    "currencyPosition": "before",
+    "heroMetric": "balance",
+    "hideAmounts": false,
+    "privacyMode": "none",
+    "lastBackupAt": "2026-12-22T16:13:32.253Z"
+  },
+  "accounts": [
+    {
+      "id": "acc_83d37f67-2f41-4dbe-b78c-2c2384aac0de",
+      "name": "Cash",
+      "type": "cash",
+      "balance": 33765,
+      "currency": "USD",
+      "color": "#0b6e6a",
+      "archived": false,
+      "createdAt": "2026-12-22T15:50:26.729Z"
+    },
+    {
+      "id": "acc_daefd8ec-0de3-4004-a8bf-edb77f4b01bc",
+      "name": "Savings",
+      "type": "savings",
+      "balance": 590000,
+      "currency": "USD",
+      "color": "#2a9d8f",
+      "archived": false,
+      "createdAt": "2026-12-22T16:13:17.470Z"
+    },
+    {
+      "id": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "name": "Checking",
+      "type": "checking",
+      "balance": 648511,
+      "currency": "USD",
+      "color": "#3d5a80",
+      "archived": false,
+      "createdAt": "2026-12-22T15:50:26.729Z"
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat_0980e2c0-8c86-4cf5-a7b0-652ee6ad1b25",
+      "name": "Shopping",
+      "kind": "expense",
+      "icon": "shopping-bag",
+      "color": "#f2cc8f",
+      "sortOrder": 2
+    },
+    {
+      "id": "cat_20b49bcf-1728-4ae2-9a38-5425457f87d3",
+      "name": "Gifts",
+      "kind": "income",
+      "icon": "gift",
+      "color": "#e9c46a",
+      "sortOrder": 1
+    },
+    {
+      "id": "cat_48ec0c89-2a68-46a1-8506-287ee689cf22",
+      "name": "Salary",
+      "kind": "income",
+      "icon": "briefcase",
+      "color": "#2a9d8f",
+      "sortOrder": 0
+    },
+    {
+      "id": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "name": "Food & Drink",
+      "kind": "expense",
+      "icon": "utensils",
+      "color": "#e07a5f",
+      "sortOrder": 5
+    },
+    {
+      "id": "cat_7f57ac48-5126-4d78-9494-70bedf128529",
+      "name": "Entertainment",
+      "kind": "expense",
+      "icon": "clapperboard",
+      "color": "#9b5de5",
+      "sortOrder": 3
+    },
+    {
+      "id": "cat_8b77325c-2f14-4c9f-b486-ac512b8fe8ea",
+      "name": "Health",
+      "kind": "expense",
+      "icon": "heart-pulse",
+      "color": "#ef476f",
+      "sortOrder": 4
+    },
+    {
+      "id": "cat_a500d971-e619-4fc6-87d9-bce1d0c8717d",
+      "name": "Other income",
+      "kind": "income",
+      "icon": "plus-circle",
+      "color": "#6c757d",
+      "sortOrder": 2
+    },
+    {
+      "id": "cat_afac41a3-7488-4f54-bb23-5291728357b5",
+      "name": "Bills",
+      "kind": "expense",
+      "icon": "receipt",
+      "color": "#118ab2",
+      "sortOrder": 0
+    },
+    {
+      "id": "cat_c6cee184-8c42-4692-a52a-63595f082786",
+      "name": "Housing",
+      "kind": "expense",
+      "icon": "home",
+      "color": "#81b29a",
+      "sortOrder": 6
+    },
+    {
+      "id": "cat_c733d106-fe8a-4377-bc78-90dfb69e1fb2",
+      "name": "Other",
+      "kind": "expense",
+      "icon": "circle-ellipsis",
+      "color": "#6c757d",
+      "sortOrder": 7
+    }
+  ],
+  "budgets": [
+    {
+      "id": "bud_0527de9c-ad4b-4141-bbf6-3db86dfa35b1",
+      "categoryId": "cat_0980e2c0-8c86-4cf5-a7b0-652ee6ad1b25",
+      "month": "2026-10",
+      "limitAmount": 12000,
+      "rollover": false
+    },
+    {
+      "id": "bud_639d92cd-bf8b-4b23-ac45-92957c9064f6",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "month": "2026-10",
+      "limitAmount": 40000,
+      "rollover": false
+    },
+    {
+      "id": "bud_6fe9ee44-31f5-4760-873a-4dc717d05e3f",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "month": "2026-12",
+      "limitAmount": 40000,
+      "rollover": false
+    },
+    {
+      "id": "bud_7f3add93-5e5b-49e7-a81a-726bcdd8fd3a",
+      "categoryId": "cat_0980e2c0-8c86-4cf5-a7b0-652ee6ad1b25",
+      "month": "2026-11",
+      "limitAmount": 12000,
+      "rollover": false
+    },
+    {
+      "id": "bud_862968b7-52c0-46b3-bb14-416f8738dd9e",
+      "categoryId": "cat_8b77325c-2f14-4c9f-b486-ac512b8fe8ea",
+      "month": "2026-11",
+      "limitAmount": 7000,
+      "rollover": false
+    },
+    {
+      "id": "bud_918b81e0-2e76-46ac-b010-2f513662c00b",
+      "categoryId": "cat_afac41a3-7488-4f54-bb23-5291728357b5",
+      "month": "2026-12",
+      "limitAmount": 15000,
+      "rollover": false
+    },
+    {
+      "id": "bud_92ee67b9-8fd8-4d6a-818e-546875642648",
+      "categoryId": "cat_afac41a3-7488-4f54-bb23-5291728357b5",
+      "month": "2026-10",
+      "limitAmount": 15000,
+      "rollover": false
+    },
+    {
+      "id": "bud_9351cd19-250c-49a1-b1bd-9aa270babae1",
+      "categoryId": "cat_8b77325c-2f14-4c9f-b486-ac512b8fe8ea",
+      "month": "2026-12",
+      "limitAmount": 7000,
+      "rollover": false
+    },
+    {
+      "id": "bud_b6c155a1-9dd0-4554-b0a9-79e8f55493e2",
+      "categoryId": "cat_7f57ac48-5126-4d78-9494-70bedf128529",
+      "month": "2026-11",
+      "limitAmount": 6000,
+      "rollover": false
+    },
+    {
+      "id": "bud_c1db2013-6f04-44dd-8108-a81d3f625243",
+      "categoryId": "cat_7f57ac48-5126-4d78-9494-70bedf128529",
+      "month": "2026-10",
+      "limitAmount": 6000,
+      "rollover": false
+    },
+    {
+      "id": "bud_d0ea0ba1-1b83-41d2-ba2e-46d0d2159f79",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "month": "2026-11",
+      "limitAmount": 40000,
+      "rollover": false
+    },
+    {
+      "id": "bud_d0fff376-1e74-4436-8f05-55d42bd2c55d",
+      "categoryId": "cat_8b77325c-2f14-4c9f-b486-ac512b8fe8ea",
+      "month": "2026-10",
+      "limitAmount": 7000,
+      "rollover": false
+    },
+    {
+      "id": "bud_d94866bd-fc56-4dd2-9406-358d09ad52d2",
+      "categoryId": "cat_7f57ac48-5126-4d78-9494-70bedf128529",
+      "month": "2026-12",
+      "limitAmount": 6000,
+      "rollover": false
+    },
+    {
+      "id": "bud_e3495621-d23e-4192-9ffd-beb12d1df2a9",
+      "categoryId": "cat_0980e2c0-8c86-4cf5-a7b0-652ee6ad1b25",
+      "month": "2026-12",
+      "limitAmount": 12000,
+      "rollover": false
+    },
+    {
+      "id": "bud_f568aaf9-7d46-4532-b496-5f5de0c48b67",
+      "categoryId": "cat_afac41a3-7488-4f54-bb23-5291728357b5",
+      "month": "2026-11",
+      "limitAmount": 15000,
+      "rollover": false
+    }
+  ],
+  "transactions": [
+    {
+      "id": "tx_0146c3c0-b689-457c-8403-5e552d864b5b",
+      "type": "expense",
+      "amount": 450,
+      "accountId": "acc_83d37f67-2f41-4dbe-b78c-2c2384aac0de",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "note": "Coffee",
+      "date": "2026-11-06",
+      "createdAt": "2026-12-22T16:13:17.840Z",
+      "updatedAt": "2026-12-22T16:13:17.840Z"
+    },
+    {
+      "id": "tx_02b3c5c9-34f2-4126-98db-7a85aa61180e",
+      "type": "expense",
+      "amount": 4500,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_8b77325c-2f14-4c9f-b486-ac512b8fe8ea",
+      "note": "Gym membership",
+      "date": "2026-12-12",
+      "createdAt": "2026-12-22T16:13:18.831Z",
+      "updatedAt": "2026-12-22T16:13:18.831Z"
+    },
+    {
+      "id": "tx_07c51b80-b01c-438d-9d33-5077d1a17b5c",
+      "type": "income",
+      "amount": 29000,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_a500d971-e619-4fc6-87d9-bce1d0c8717d",
+      "note": "Freelance work",
+      "date": "2026-11-18",
+      "createdAt": "2026-12-22T16:13:17.962Z",
+      "updatedAt": "2026-12-22T16:13:17.962Z"
+    },
+    {
+      "id": "tx_15de7ffa-02c2-4f69-8bb9-7a3f5e1f0cdb",
+      "type": "expense",
+      "amount": 7355,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_afac41a3-7488-4f54-bb23-5291728357b5",
+      "note": "Electricity",
+      "date": "2026-11-05",
+      "createdAt": "2026-12-22T16:13:17.757Z",
+      "updatedAt": "2026-12-22T16:13:17.757Z"
+    },
+    {
+      "id": "tx_1aa4f8c9-76f5-42cc-9e04-131caa314f43",
+      "type": "expense",
+      "amount": 525,
+      "accountId": "acc_83d37f67-2f41-4dbe-b78c-2c2384aac0de",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "note": "Coffee and cake",
+      "date": "2026-10-14",
+      "createdAt": "2026-12-22T16:13:17.581Z",
+      "updatedAt": "2026-12-22T16:13:17.581Z"
+    },
+    {
+      "id": "tx_1ac481a1-ac5d-4245-bf95-0a5a451bfc95",
+      "type": "expense",
+      "amount": 1200,
+      "accountId": "acc_83d37f67-2f41-4dbe-b78c-2c2384aac0de",
+      "categoryId": "cat_c733d106-fe8a-4377-bc78-90dfb69e1fb2",
+      "note": "Haircut",
+      "date": "2026-11-11",
+      "createdAt": "2026-12-22T16:13:17.934Z",
+      "updatedAt": "2026-12-22T16:13:17.934Z"
+    },
+    {
+      "id": "tx_1c2eb5b9-83c8-4cd4-b672-c926ff3df103",
+      "type": "transfer",
+      "amount": 8000,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "toAccountId": "acc_83d37f67-2f41-4dbe-b78c-2c2384aac0de",
+      "note": "Cash withdrawal",
+      "date": "2026-10-05",
+      "createdAt": "2026-12-22T16:13:17.722Z",
+      "updatedAt": "2026-12-22T16:13:17.722Z"
+    },
+    {
+      "id": "tx_1ede51b6-df48-4832-b94c-ddbe62cfbf57",
+      "type": "expense",
+      "amount": 1200,
+      "accountId": "acc_83d37f67-2f41-4dbe-b78c-2c2384aac0de",
+      "categoryId": "cat_c733d106-fe8a-4377-bc78-90dfb69e1fb2",
+      "note": "Haircut",
+      "date": "2026-10-11",
+      "createdAt": "2026-12-22T16:13:17.660Z",
+      "updatedAt": "2026-12-22T16:13:17.660Z"
+    },
+    {
+      "id": "tx_246ad834-750d-4511-b316-1759e056f0c8",
+      "type": "income",
+      "amount": 320000,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_48ec0c89-2a68-46a1-8506-287ee689cf22",
+      "note": "Monthly salary",
+      "date": "2026-10-01",
+      "createdAt": "2026-12-22T16:13:17.473Z",
+      "updatedAt": "2026-12-22T16:13:17.473Z"
+    },
+    {
+      "id": "tx_27a251a5-19d9-4a97-a1ad-3c55cb214fa5",
+      "type": "expense",
+      "amount": 10190,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_0980e2c0-8c86-4cf5-a7b0-652ee6ad1b25",
+      "note": "Clothes",
+      "date": "2026-11-15",
+      "createdAt": "2026-12-22T16:13:17.919Z",
+      "updatedAt": "2026-12-22T16:13:17.919Z"
+    },
+    {
+      "id": "tx_2b94c545-5556-4971-9257-670495e19bb9",
+      "type": "expense",
+      "amount": 4500,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_8b77325c-2f14-4c9f-b486-ac512b8fe8ea",
+      "note": "Gym membership",
+      "date": "2026-11-12",
+      "createdAt": "2026-12-22T16:13:17.896Z",
+      "updatedAt": "2026-12-22T16:13:17.896Z"
+    },
+    {
+      "id": "tx_2cf644fa-fad6-4b02-b18d-771b63ee8df0",
+      "type": "income",
+      "amount": 25000,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_a500d971-e619-4fc6-87d9-bce1d0c8717d",
+      "note": "Freelance work",
+      "date": "2026-10-18",
+      "createdAt": "2026-12-22T16:13:17.685Z",
+      "updatedAt": "2026-12-22T16:13:17.685Z"
+    },
+    {
+      "id": "tx_2d504ce1-b718-41b5-890c-c2740de79d8e",
+      "type": "expense",
+      "amount": 3999,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_afac41a3-7488-4f54-bb23-5291728357b5",
+      "note": "Internet",
+      "date": "2026-12-07",
+      "createdAt": "2026-12-22T16:13:18.074Z",
+      "updatedAt": "2026-12-22T16:13:18.074Z"
+    },
+    {
+      "id": "tx_37149398-54cf-489a-913e-15fe1e692383",
+      "type": "income",
+      "amount": 320000,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_48ec0c89-2a68-46a1-8506-287ee689cf22",
+      "note": "Monthly salary",
+      "date": "2026-12-01",
+      "createdAt": "2026-12-22T16:13:18.003Z",
+      "updatedAt": "2026-12-22T16:13:18.003Z"
+    },
+    {
+      "id": "tx_3dc68023-040d-470f-9eef-90a81d0cea40",
+      "type": "expense",
+      "amount": 9820,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "note": "Weekly groceries",
+      "date": "2026-12-17",
+      "createdAt": "2026-12-22T16:13:18.273Z",
+      "updatedAt": "2026-12-22T16:13:18.273Z"
+    },
+    {
+      "id": "tx_3e07f441-252b-4c3e-a7db-e3ee0ae218d3",
+      "type": "expense",
+      "amount": 8375,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "note": "Weekly groceries",
+      "date": "2026-12-10",
+      "createdAt": "2026-12-22T16:13:18.223Z",
+      "updatedAt": "2026-12-22T16:13:18.223Z"
+    },
+    {
+      "id": "tx_3eeaa6b3-65b0-4138-8433-e086003e7f13",
+      "type": "expense",
+      "amount": 1200,
+      "accountId": "acc_83d37f67-2f41-4dbe-b78c-2c2384aac0de",
+      "categoryId": "cat_c733d106-fe8a-4377-bc78-90dfb69e1fb2",
+      "note": "Haircut",
+      "date": "2026-12-11",
+      "createdAt": "2026-12-22T16:13:19.170Z",
+      "updatedAt": "2026-12-22T16:13:19.170Z"
+    },
+    {
+      "id": "tx_47646ef5-f7f4-4b95-a7fc-d56d86c58bf7",
+      "type": "expense",
+      "amount": 110000,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_c6cee184-8c42-4692-a52a-63595f082786",
+      "note": "Rent",
+      "date": "2026-10-02",
+      "createdAt": "2026-12-22T16:13:17.478Z",
+      "updatedAt": "2026-12-22T16:13:17.478Z"
+    },
+    {
+      "id": "tx_4b11840e-aa16-4e56-bdda-66c1d1c8578d",
+      "type": "expense",
+      "amount": 110000,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_c6cee184-8c42-4692-a52a-63595f082786",
+      "note": "Rent",
+      "date": "2026-12-02",
+      "createdAt": "2026-12-22T16:13:18.019Z",
+      "updatedAt": "2026-12-22T16:13:18.019Z"
+    },
+    {
+      "id": "tx_4c00f825-3b7c-43a7-8348-e742aa8fc68a",
+      "type": "expense",
+      "amount": 8275,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_afac41a3-7488-4f54-bb23-5291728357b5",
+      "note": "Electricity",
+      "date": "2026-12-05",
+      "createdAt": "2026-12-22T16:13:18.032Z",
+      "updatedAt": "2026-12-22T16:13:18.032Z"
+    },
+    {
+      "id": "tx_4c14db41-2f4b-47be-b3f8-427a76301ddc",
+      "type": "expense",
+      "amount": 7620,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "note": "Weekly groceries",
+      "date": "2026-10-17",
+      "createdAt": "2026-12-22T16:13:17.540Z",
+      "updatedAt": "2026-12-22T16:13:17.540Z"
+    },
+    {
+      "id": "tx_4d0e2014-042c-4228-8a88-68ebeabbe7b7",
+      "type": "expense",
+      "amount": 3000,
+      "accountId": "acc_83d37f67-2f41-4dbe-b78c-2c2384aac0de",
+      "categoryId": "cat_7f57ac48-5126-4d78-9494-70bedf128529",
+      "note": "Cinema",
+      "date": "2026-12-21",
+      "createdAt": "2026-12-22T16:13:18.745Z",
+      "updatedAt": "2026-12-22T16:13:18.745Z"
+    },
+    {
+      "id": "tx_4ea7cafb-ecb9-4899-bb6c-77439deab405",
+      "type": "expense",
+      "amount": 525,
+      "accountId": "acc_83d37f67-2f41-4dbe-b78c-2c2384aac0de",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "note": "Coffee and cake",
+      "date": "2026-12-14",
+      "createdAt": "2026-12-22T16:13:18.444Z",
+      "updatedAt": "2026-12-22T16:13:18.444Z"
+    },
+    {
+      "id": "tx_511607db-f852-42f0-bd0f-ac037c539399",
+      "type": "expense",
+      "amount": 8240,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "note": "Weekly groceries",
+      "date": "2026-10-03",
+      "createdAt": "2026-12-22T16:13:17.516Z",
+      "updatedAt": "2026-12-22T16:13:17.516Z"
+    },
+    {
+      "id": "tx_5ca5ee1a-7497-4725-8e69-11d88c1ea842",
+      "type": "expense",
+      "amount": 450,
+      "accountId": "acc_83d37f67-2f41-4dbe-b78c-2c2384aac0de",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "note": "Coffee",
+      "date": "2026-12-06",
+      "createdAt": "2026-12-22T16:13:18.352Z",
+      "updatedAt": "2026-12-22T16:13:18.352Z"
+    },
+    {
+      "id": "tx_5ecaa2aa-ad50-4286-8d1c-08780c1d15e5",
+      "type": "expense",
+      "amount": 8810,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "note": "Weekly groceries",
+      "date": "2026-10-24",
+      "createdAt": "2026-12-22T16:13:17.551Z",
+      "updatedAt": "2026-12-22T16:13:17.551Z"
+    },
+    {
+      "id": "tx_605f116c-5aff-4b88-ac95-3b5a8b5965aa",
+      "type": "expense",
+      "amount": 4500,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_8b77325c-2f14-4c9f-b486-ac512b8fe8ea",
+      "note": "Gym membership",
+      "date": "2026-10-12",
+      "createdAt": "2026-12-22T16:13:17.632Z",
+      "updatedAt": "2026-12-22T16:13:17.632Z"
+    },
+    {
+      "id": "tx_685bd8af-50f7-487e-8274-b0ff8ae17ab4",
+      "type": "expense",
+      "amount": 14390,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_0980e2c0-8c86-4cf5-a7b0-652ee6ad1b25",
+      "note": "Holiday presents",
+      "date": "2026-12-15",
+      "createdAt": "2026-12-22T16:13:19.014Z",
+      "updatedAt": "2026-12-22T16:13:19.014Z"
+    },
+    {
+      "id": "tx_6b909177-c779-4046-b4b2-4eeccc797488",
+      "type": "expense",
+      "amount": 1870,
+      "accountId": "acc_83d37f67-2f41-4dbe-b78c-2c2384aac0de",
+      "categoryId": "cat_8b77325c-2f14-4c9f-b486-ac512b8fe8ea",
+      "note": "Pharmacy",
+      "date": "2026-10-20",
+      "createdAt": "2026-12-22T16:13:17.642Z",
+      "updatedAt": "2026-12-22T16:13:17.642Z"
+    },
+    {
+      "id": "tx_706575f3-5fc8-484d-8daf-1a4b91304521",
+      "type": "expense",
+      "amount": 2730,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_c733d106-fe8a-4377-bc78-90dfb69e1fb2",
+      "note": "Taxi rides",
+      "date": "2026-10-26",
+      "createdAt": "2026-12-22T16:13:17.671Z",
+      "updatedAt": "2026-12-22T16:13:17.671Z"
+    },
+    {
+      "id": "tx_7071ded8-24cd-45aa-bffb-a781ee6b9ddd",
+      "type": "transfer",
+      "amount": 30000,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "toAccountId": "acc_daefd8ec-0de3-4004-a8bf-edb77f4b01bc",
+      "note": "Monthly saving",
+      "date": "2026-12-04",
+      "createdAt": "2026-12-22T16:13:19.361Z",
+      "updatedAt": "2026-12-22T16:13:19.361Z"
+    },
+    {
+      "id": "tx_74890884-043b-42e7-a8ec-ef54bd285c75",
+      "type": "expense",
+      "amount": 110000,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_c6cee184-8c42-4692-a52a-63595f082786",
+      "note": "Rent",
+      "date": "2026-11-02",
+      "createdAt": "2026-12-22T16:13:17.746Z",
+      "updatedAt": "2026-12-22T16:13:17.746Z"
+    },
+    {
+      "id": "tx_76784a43-8bd2-4740-b2cd-a853c0848283",
+      "type": "income",
+      "amount": 33000,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_a500d971-e619-4fc6-87d9-bce1d0c8717d",
+      "note": "Freelance work",
+      "date": "2026-12-18",
+      "createdAt": "2026-12-22T16:13:19.288Z",
+      "updatedAt": "2026-12-22T16:13:19.288Z"
+    },
+    {
+      "id": "tx_76a97e2e-535e-4653-9fa7-98b0d0ec6706",
+      "type": "expense",
+      "amount": 8855,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "note": "Weekly groceries",
+      "date": "2026-11-03",
+      "createdAt": "2026-12-22T16:13:17.796Z",
+      "updatedAt": "2026-12-22T16:13:17.796Z"
+    },
+    {
+      "id": "tx_7c643466-8aae-4139-95d8-2544af9b023a",
+      "type": "expense",
+      "amount": 3999,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_afac41a3-7488-4f54-bb23-5291728357b5",
+      "note": "Internet",
+      "date": "2026-10-07",
+      "createdAt": "2026-12-22T16:13:17.499Z",
+      "updatedAt": "2026-12-22T16:13:17.499Z"
+    },
+    {
+      "id": "tx_7d7220ee-865a-4c70-9b5d-dc6286823cb2",
+      "type": "expense",
+      "amount": 9470,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "note": "Weekly groceries",
+      "date": "2026-12-03",
+      "createdAt": "2026-12-22T16:13:18.152Z",
+      "updatedAt": "2026-12-22T16:13:18.152Z"
+    },
+    {
+      "id": "tx_894d2857-8f66-42f4-ac2b-dd2dca124637",
+      "type": "expense",
+      "amount": 525,
+      "accountId": "acc_83d37f67-2f41-4dbe-b78c-2c2384aac0de",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "note": "Coffee and cake",
+      "date": "2026-11-14",
+      "createdAt": "2026-12-22T16:13:17.851Z",
+      "updatedAt": "2026-12-22T16:13:17.851Z"
+    },
+    {
+      "id": "tx_8ef8714c-c7ef-40f9-bf60-065e192286ee",
+      "type": "expense",
+      "amount": 1599,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_7f57ac48-5126-4d78-9494-70bedf128529",
+      "note": "Streaming subscription",
+      "date": "2026-10-08",
+      "createdAt": "2026-12-22T16:13:17.609Z",
+      "updatedAt": "2026-12-22T16:13:17.609Z"
+    },
+    {
+      "id": "tx_93d5a86d-0a45-4587-bd64-2556245bf112",
+      "type": "expense",
+      "amount": 8810,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "note": "Weekly groceries",
+      "date": "2026-11-24",
+      "createdAt": "2026-12-22T16:13:17.829Z",
+      "updatedAt": "2026-12-22T16:13:17.829Z"
+    },
+    {
+      "id": "tx_980027b0-659b-49f2-aada-95d70dc63be1",
+      "type": "expense",
+      "amount": 5990,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_0980e2c0-8c86-4cf5-a7b0-652ee6ad1b25",
+      "note": "Clothes",
+      "date": "2026-10-15",
+      "createdAt": "2026-12-22T16:13:17.651Z",
+      "updatedAt": "2026-12-22T16:13:17.651Z"
+    },
+    {
+      "id": "tx_9d151a90-381b-47d0-b433-aabc4b628bc1",
+      "type": "expense",
+      "amount": 3999,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_afac41a3-7488-4f54-bb23-5291728357b5",
+      "note": "Internet",
+      "date": "2026-11-07",
+      "createdAt": "2026-12-22T16:13:17.773Z",
+      "updatedAt": "2026-12-22T16:13:17.773Z"
+    },
+    {
+      "id": "tx_a3983050-2688-4c27-9ab2-792fc0dfe437",
+      "type": "expense",
+      "amount": 3260,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "note": "Dinner with friends",
+      "date": "2026-10-19",
+      "createdAt": "2026-12-22T16:13:17.593Z",
+      "updatedAt": "2026-12-22T16:13:17.593Z"
+    },
+    {
+      "id": "tx_a9b7891c-1e2a-414b-a00d-7fd58db01735",
+      "type": "expense",
+      "amount": 9650,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "note": "Supermarket: food and home items",
+      "date": "2026-12-20",
+      "splits": [
+        {
+          "id": "split_demo_1",
+          "amount": 6150,
+          "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+          "note": "Food"
+        },
+        {
+          "id": "split_demo_2",
+          "amount": 3500,
+          "categoryId": "cat_0980e2c0-8c86-4cf5-a7b0-652ee6ad1b25",
+          "note": "Home items"
+        }
+      ],
+      "createdAt": "2026-12-22T16:13:19.583Z",
+      "updatedAt": "2026-12-22T16:13:19.583Z"
+    },
+    {
+      "id": "tx_ab0b9a19-eaaa-47f7-bc20-b0d7c6a2127c",
+      "type": "expense",
+      "amount": 1870,
+      "accountId": "acc_83d37f67-2f41-4dbe-b78c-2c2384aac0de",
+      "categoryId": "cat_8b77325c-2f14-4c9f-b486-ac512b8fe8ea",
+      "note": "Pharmacy",
+      "date": "2026-12-20",
+      "createdAt": "2026-12-22T16:13:18.934Z",
+      "updatedAt": "2026-12-22T16:13:18.934Z"
+    },
+    {
+      "id": "tx_ab442488-f1e4-4d32-8615-944a5fa21536",
+      "type": "income",
+      "amount": 320000,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_48ec0c89-2a68-46a1-8506-287ee689cf22",
+      "note": "Monthly salary",
+      "date": "2026-11-01",
+      "createdAt": "2026-12-22T16:13:17.736Z",
+      "updatedAt": "2026-12-22T16:13:17.736Z"
+    },
+    {
+      "id": "tx_ac2e215b-cc95-40e9-b6d9-e4bbd0535b1b",
+      "type": "transfer",
+      "amount": 30000,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "toAccountId": "acc_daefd8ec-0de3-4004-a8bf-edb77f4b01bc",
+      "note": "Monthly saving",
+      "date": "2026-10-04",
+      "createdAt": "2026-12-22T16:13:17.697Z",
+      "updatedAt": "2026-12-22T16:13:17.697Z"
+    },
+    {
+      "id": "tx_ac3af756-9705-44e2-8a6d-5b6130c34a7e",
+      "type": "transfer",
+      "amount": 8000,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "toAccountId": "acc_83d37f67-2f41-4dbe-b78c-2c2384aac0de",
+      "note": "Cash withdrawal",
+      "date": "2026-11-05",
+      "createdAt": "2026-12-22T16:13:17.991Z",
+      "updatedAt": "2026-12-22T16:13:17.991Z"
+    },
+    {
+      "id": "tx_ac639c20-19b3-417c-b568-bc50e82e524e",
+      "type": "expense",
+      "amount": 3260,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "note": "Dinner with friends",
+      "date": "2026-11-19",
+      "createdAt": "2026-12-22T16:13:17.863Z",
+      "updatedAt": "2026-12-22T16:13:17.863Z"
+    },
+    {
+      "id": "tx_af89faa6-ae91-4459-9582-d380483adb2c",
+      "type": "transfer",
+      "amount": 8000,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "toAccountId": "acc_83d37f67-2f41-4dbe-b78c-2c2384aac0de",
+      "note": "Cash withdrawal",
+      "date": "2026-12-05",
+      "createdAt": "2026-12-22T16:13:19.434Z",
+      "updatedAt": "2026-12-22T16:13:19.434Z"
+    },
+    {
+      "id": "tx_b03a027c-872a-4a47-a70c-30793a23fe2d",
+      "type": "expense",
+      "amount": 8720,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "note": "Weekly groceries",
+      "date": "2026-11-17",
+      "createdAt": "2026-12-22T16:13:17.819Z",
+      "updatedAt": "2026-12-22T16:13:17.819Z"
+    },
+    {
+      "id": "tx_b77ca400-b525-4698-ad25-287f034097b6",
+      "type": "expense",
+      "amount": 9175,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "note": "Weekly groceries",
+      "date": "2026-10-10",
+      "createdAt": "2026-12-22T16:13:17.528Z",
+      "updatedAt": "2026-12-22T16:13:17.528Z"
+    },
+    {
+      "id": "tx_c5b0f1fc-62f2-4b31-991f-08b021021440",
+      "type": "expense",
+      "amount": 6435,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_afac41a3-7488-4f54-bb23-5291728357b5",
+      "note": "Electricity",
+      "date": "2026-10-05",
+      "createdAt": "2026-12-22T16:13:17.488Z",
+      "updatedAt": "2026-12-22T16:13:17.488Z"
+    },
+    {
+      "id": "tx_d18bbc90-bea9-4acb-b1d9-b2f5fa7ac561",
+      "type": "expense",
+      "amount": 3260,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "note": "Dinner with friends",
+      "date": "2026-12-19",
+      "createdAt": "2026-12-22T16:13:18.539Z",
+      "updatedAt": "2026-12-22T16:13:18.539Z"
+    },
+    {
+      "id": "tx_d79ef277-0982-42c0-962f-afd5d970aa4f",
+      "type": "expense",
+      "amount": 2730,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_c733d106-fe8a-4377-bc78-90dfb69e1fb2",
+      "note": "Taxi rides",
+      "date": "2026-11-26",
+      "createdAt": "2026-12-22T16:13:17.947Z",
+      "updatedAt": "2026-12-22T16:13:17.947Z"
+    },
+    {
+      "id": "tx_dadcf07a-f4c1-4bdf-8b05-e036fc29b48c",
+      "type": "expense",
+      "amount": 450,
+      "accountId": "acc_83d37f67-2f41-4dbe-b78c-2c2384aac0de",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "note": "Coffee",
+      "date": "2026-10-06",
+      "createdAt": "2026-12-22T16:13:17.562Z",
+      "updatedAt": "2026-12-22T16:13:17.562Z"
+    },
+    {
+      "id": "tx_ddce726c-a63e-4bc4-9231-3f885da304ce",
+      "type": "expense",
+      "amount": 1599,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_7f57ac48-5126-4d78-9494-70bedf128529",
+      "note": "Streaming subscription",
+      "date": "2026-11-08",
+      "createdAt": "2026-12-22T16:13:17.871Z",
+      "updatedAt": "2026-12-22T16:13:17.871Z"
+    },
+    {
+      "id": "tx_e4dfc2eb-94f1-494e-8d13-093cc8999fca",
+      "type": "expense",
+      "amount": 2400,
+      "accountId": "acc_83d37f67-2f41-4dbe-b78c-2c2384aac0de",
+      "categoryId": "cat_7f57ac48-5126-4d78-9494-70bedf128529",
+      "note": "Cinema",
+      "date": "2026-10-21",
+      "createdAt": "2026-12-22T16:13:17.619Z",
+      "updatedAt": "2026-12-22T16:13:17.619Z"
+    },
+    {
+      "id": "tx_ec37688e-e806-4af6-9dd5-c565de61c5ed",
+      "type": "expense",
+      "amount": 1870,
+      "accountId": "acc_83d37f67-2f41-4dbe-b78c-2c2384aac0de",
+      "categoryId": "cat_8b77325c-2f14-4c9f-b486-ac512b8fe8ea",
+      "note": "Pharmacy",
+      "date": "2026-11-20",
+      "createdAt": "2026-12-22T16:13:17.908Z",
+      "updatedAt": "2026-12-22T16:13:17.908Z"
+    },
+    {
+      "id": "tx_f16ffb2a-3360-4378-8fab-f64bb6bff8ab",
+      "type": "expense",
+      "amount": 1599,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_7f57ac48-5126-4d78-9494-70bedf128529",
+      "note": "Streaming subscription",
+      "date": "2026-12-08",
+      "createdAt": "2026-12-22T16:13:18.672Z",
+      "updatedAt": "2026-12-22T16:13:18.672Z"
+    },
+    {
+      "id": "tx_f2689836-9688-41c3-b4ec-3a05f03077ae",
+      "type": "expense",
+      "amount": 2700,
+      "accountId": "acc_83d37f67-2f41-4dbe-b78c-2c2384aac0de",
+      "categoryId": "cat_7f57ac48-5126-4d78-9494-70bedf128529",
+      "note": "Cinema",
+      "date": "2026-11-21",
+      "createdAt": "2026-12-22T16:13:17.887Z",
+      "updatedAt": "2026-12-22T16:13:17.887Z"
+    },
+    {
+      "id": "tx_f5d1b731-f796-49ea-9d70-3bcfe9dd505f",
+      "type": "income",
+      "amount": 10000,
+      "accountId": "acc_83d37f67-2f41-4dbe-b78c-2c2384aac0de",
+      "categoryId": "cat_20b49bcf-1728-4ae2-9a38-5425457f87d3",
+      "note": "Birthday gift",
+      "date": "2026-11-22",
+      "createdAt": "2026-12-22T16:13:19.510Z",
+      "updatedAt": "2026-12-22T16:13:19.510Z"
+    },
+    {
+      "id": "tx_fadfc047-1faf-4a0a-87c4-8afa506842fc",
+      "type": "transfer",
+      "amount": 30000,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "toAccountId": "acc_daefd8ec-0de3-4004-a8bf-edb77f4b01bc",
+      "note": "Monthly saving",
+      "date": "2026-11-04",
+      "createdAt": "2026-12-22T16:13:17.974Z",
+      "updatedAt": "2026-12-22T16:13:17.974Z"
+    },
+    {
+      "id": "tx_fb682cd7-4e88-4405-b52f-bfed44631807",
+      "type": "expense",
+      "amount": 8775,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_745ed168-bce4-498c-bd97-7337602bf674",
+      "note": "Weekly groceries",
+      "date": "2026-11-10",
+      "createdAt": "2026-12-22T16:13:17.808Z",
+      "updatedAt": "2026-12-22T16:13:17.808Z"
+    }
+  ],
+  "goals": [
+    {
+      "id": "goal_d53bec7e-d36f-49b7-8199-4d4f9008df23",
+      "name": "Summer trip",
+      "targetAmount": 200000,
+      "currentAmount": 65000,
+      "deadline": "2027-06-01",
+      "color": "#0b6e6a",
+      "icon": "piggy-bank",
+      "createdAt": "2026-12-22T16:13:19.857Z"
+    },
+    {
+      "id": "goal_dbef76f1-0324-4990-9318-7fc9cf11c38c",
+      "name": "New laptop",
+      "targetAmount": 120000,
+      "currentAmount": 90000,
+      "deadline": "2027-03-15",
+      "color": "#3d5a80",
+      "icon": "piggy-bank",
+      "createdAt": "2026-12-22T16:13:19.859Z"
+    }
+  ],
+  "recurring": [
+    {
+      "id": "rec_24332d86-0c77-48b9-a333-7ca4592048a5",
+      "type": "income",
+      "amount": 320000,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_48ec0c89-2a68-46a1-8506-287ee689cf22",
+      "note": "Monthly salary",
+      "dayOfMonth": 1,
+      "lastPostedMonth": "2026-12",
+      "createdAt": "2026-12-22T16:13:19.867Z"
+    },
+    {
+      "id": "rec_4298fcb9-b579-4db6-b9a8-2f3e855b7aa6",
+      "type": "expense",
+      "amount": 110000,
+      "accountId": "acc_e520cb1a-3434-4d68-a5a7-f8fe98b2c809",
+      "categoryId": "cat_c6cee184-8c42-4692-a52a-63595f082786",
+      "note": "Rent",
+      "dayOfMonth": 2,
+      "lastPostedMonth": "2026-12",
+      "createdAt": "2026-12-22T16:13:19.865Z"
+    }
+  ],
+  "debts": [
+    {
+      "id": "debt_40e4a54e-3ca9-4a7a-9b52-33fb27cf0eba",
+      "type": "lent",
+      "personName": "Sample Friend A",
+      "amount": 15000,
+      "paidAmount": 5000,
+      "status": "active",
+      "dueDate": "2027-01-15",
+      "note": "Lunch and tickets",
+      "createdAt": "2026-12-22T16:13:19.862Z",
+      "updatedAt": "2026-12-22T16:13:19.862Z"
+    },
+    {
+      "id": "debt_f8f02029-b249-4490-9cc4-fab6b72c84f7",
+      "type": "borrowed",
+      "personName": "Sample Friend B",
+      "amount": 30000,
+      "paidAmount": 10000,
+      "status": "active",
+      "dueDate": "2027-02-01",
+      "note": "Bike repair",
+      "createdAt": "2026-12-22T16:13:19.864Z",
+      "updatedAt": "2026-12-22T16:13:19.864Z"
+    }
+  ]
+}

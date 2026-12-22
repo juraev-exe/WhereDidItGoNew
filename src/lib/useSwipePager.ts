@@ -160,6 +160,8 @@ export function useSwipePager(options: SwipePagerOptions) {
     const from = current.value
     if (!to || to === from) return
     halt()
+    // Going back mid-swipe ends the drag here, because its release is no longer ours to see.
+    if (dragging) options.onDrag?.(null, 0)
     pointerId = null
     dragging = false
     const scrollBefore = window.scrollY

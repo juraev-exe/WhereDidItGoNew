@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
-import { Flame, Moon, Settings, Sun, Wallet, Zap } from '@lucide/vue'
+import { Flame, Moon, Settings, Sun, Wallet } from '@lucide/vue'
 import { getThemeTransitionOrigin } from '@/lib/theme-transition'
 import { toggleOffFeedback, toggleOnFeedback } from '@/services/native/haptics'
 import { useSettingsStore } from '@/stores/settings'
@@ -21,11 +21,10 @@ const streakLabel = computed(() =>
 
 async function toggleTheme(event: MouseEvent) {
   spinning.value = true
-  const modes: ('light' | 'dark' | 'oled')[] = ['light', 'dark', 'oled']
-  const idx = modes.indexOf(settings.resolvedTheme)
-  const nextMode = modes[(idx + 1) % modes.length]!
+  // Light and dark only; OLED is chosen in Settings.
+  const nextMode = settings.resolvedTheme === 'light' ? 'dark' : 'light'
   await settings.setTheme(nextMode, getThemeTransitionOrigin(event))
-  if (nextMode === 'dark' || nextMode === 'oled') void toggleOnFeedback()
+  if (nextMode === 'dark') void toggleOnFeedback()
   else void toggleOffFeedback()
   setTimeout(() => { spinning.value = false }, 400)
 }
@@ -54,9 +53,8 @@ async function toggleTheme(event: MouseEvent) {
       :disabled="settings.themeTransitioning"
       @click="toggleTheme"
     >
-      <Zap v-if="settings.resolvedTheme === 'oled'" :size="19" />
-      <Sun v-else-if="settings.resolvedTheme === 'dark'" :size="19" />
-      <Moon v-else :size="19" />
+      <Moon v-if="settings.resolvedTheme === 'light'" :size="19" />
+      <Sun v-else :size="19" />
     </button>
 
     <!-- Accounts -->

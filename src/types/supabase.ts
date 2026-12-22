@@ -9,6 +9,12 @@ export type Json =
 export interface Database {
   public: {
     Tables: {
+      sync_deletions: {
+        Row: { user_id: string; table_name: string; row_id: string; deleted_at: string }
+        Insert: { user_id: string; table_name: string; row_id: string; deleted_at?: string }
+        Update: Partial<Database['public']['Tables']['sync_deletions']['Insert']>
+        Relationships: []
+      }
       accounts: {
         Row: {
           id: string

@@ -1,17 +1,17 @@
 import { supabase, isSupabaseConfigured, getCurrentUser } from './supabase'
 import { buildBackup, mergeFromBackup, replaceFromBackup } from './backup'
 import { db } from '@/db'
-import type {
-  BackupPayload,
-  Account,
-  Category,
-  Budget,
-  Goal,
-  Transaction,
-  TransactionSplit,
-  Recurring,
-  Debt,
-} from '@/types/finance'
+import {
+  SYNC_MANIFEST_KEY,
+  SYNC_TABLES,
+  adoptRemoteRows,
+  balanceEffects,
+  parseManifest,
+  type SyncManifest,
+  type SyncRows,
+  type SyncTable,
+} from './syncMerge'
+import type { BackupPayload, Account, Category, TransactionSplit } from '@/types/finance'
 import type { Database, SyncStats, Json } from '@/types/supabase'
 
 export interface CloudBackupItem {
@@ -51,7 +51,6 @@ export async function uploadCloudSnapshot(): Promise<{ id: string; timestamp: st
 
   if (error) throw error
 
-  await db.meta.put({ key: 'supabaseLastSyncAt', value: now })
   return { id: data.id, timestamp: data.client_timestamp }
 }
 
@@ -119,70 +118,6 @@ export async function restoreCloudSnapshot(snapshotId?: string, mode: 'merge' | 
   } else {
     await mergeFromBackup(payload)
   }
-
-  await db.meta.put({ key: 'supabaseLastSyncAt', value: new Date().toISOString() })
-}
-
-/**
- * Recalculate account balances after merging transactions during sync.
- * Preserves the manual starting base (initial balance) of each account while
- * ensuring all combined transactions are applied exactly once without double-counting.
- */
-async function syncAccountBalances(
-  localManualBases: Map<string, number>,
-  remoteAccounts: Database['public']['Tables']['accounts']['Row'][],
-  remoteTransactions: Database['public']['Tables']['transactions']['Row'][],
-  pulledAccountIds: ReadonlySet<string> = new Set(),
-): Promise<void> {
-  const remoteManualBases = new Map<string, number>()
-  const remoteAccMap = new Map(remoteAccounts.map((a) => [a.id, a]))
-  for (const a of remoteAccounts) remoteManualBases.set(a.id, a.balance)
-
-  for (const tx of remoteTransactions) {
-    const acc = remoteAccMap.get(tx.account_id)
-    if (acc) {
-      const sign = acc.type === 'credit' ? -1 : 1
-      const cur = remoteManualBases.get(acc.id) ?? 0
-      if (tx.type === 'income') remoteManualBases.set(acc.id, cur - sign * tx.amount)
-      else if (tx.type === 'expense' || tx.type === 'transfer') remoteManualBases.set(acc.id, cur + sign * tx.amount)
-    }
-    if (tx.type === 'transfer' && tx.to_account_id) {
-      const toAcc = remoteAccMap.get(tx.to_account_id)
-      if (toAcc) {
-        const sign = toAcc.type === 'credit' ? -1 : 1
-        const cur = remoteManualBases.get(toAcc.id) ?? 0
-        remoteManualBases.set(toAcc.id, cur - sign * tx.amount)
-      }
-    }
-  }
-
-  const allAccs = await db.accounts.toArray()
-  for (const acc of allAccs) {
-    acc.balance = pulledAccountIds.has(acc.id)
-      ? (remoteManualBases.get(acc.id) ?? localManualBases.get(acc.id) ?? 0)
-      : (localManualBases.get(acc.id) ?? remoteManualBases.get(acc.id) ?? 0)
-  }
-
-  const allTxs = await db.transactions.toArray()
-  const newAccMap = new Map(allAccs.map((a) => [a.id, a]))
-
-  for (const tx of allTxs) {
-    const acc = newAccMap.get(tx.accountId)
-    if (acc) {
-      const sign = acc.type === 'credit' ? -1 : 1
-      if (tx.type === 'income') acc.balance += sign * tx.amount
-      else if (tx.type === 'expense' || tx.type === 'transfer') acc.balance -= sign * tx.amount
-    }
-    if (tx.type === 'transfer' && tx.toAccountId) {
-      const toAcc = newAccMap.get(tx.toAccountId)
-      if (toAcc) {
-        const sign = toAcc.type === 'credit' ? -1 : 1
-        toAcc.balance += sign * tx.amount
-      }
-    }
-  }
-
-  await db.accounts.bulkPut(allAccs)
 }
 
 /**
@@ -262,12 +197,11 @@ export function diffUntimestampedRows<
 let activeSyncPromise: Promise<SyncStats> | null = null
 
 /**
- * Two-way granular sync between local Dexie and Supabase tables.
+ * Two-way sync between local Dexie and Supabase tables.
  *
- * NOTE ON DELETIONS:
- * This performs an additive union merge (upsert). Deleting a record locally does not
- * automatically delete it in Supabase, and vice versa. Full bidirectional deletion sync
- * requires adding a `deleted_at: string | null` tombstone column or a local tombstone ledger.
+ * Deletions travel as rows in `sync_deletions`. A device learns that the user
+ * deleted something by comparing its tables with the ids it held after its last
+ * sync, so no delete path in the app has to remember to record anything.
  */
 export async function syncTwoWay(): Promise<SyncStats> {
   if (activeSyncPromise) return activeSyncPromise
@@ -277,180 +211,127 @@ export async function syncTwoWay(): Promise<SyncStats> {
   return activeSyncPromise
 }
 
-async function runSyncTwoWay(): Promise<SyncStats> {
-  if (!isSupabaseConfigured) {
-    throw new Error('Supabase is not configured.')
+/** PostgREST returns at most this many rows per request. */
+const PAGE_SIZE = 1000
+const ID_BATCH = 200
+
+type Tables = Database['public']['Tables']
+type RemoteRows = { [K in SyncTable]: Tables[K]['Row'][] }
+type Deletion = Tables['sync_deletions']['Row']
+
+async function fetchAll<T>(
+  table: SyncTable | 'sync_deletions',
+  userId: string,
+): Promise<{ rows: T[]; error: { code?: string; message: string } | null }> {
+  const rows: T[] = []
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from(table)
+      .select('*')
+      .eq('user_id', userId)
+      .order(table === 'sync_deletions' ? 'row_id' : 'id')
+      .range(from, from + PAGE_SIZE - 1)
+    if (error) return { rows, error }
+    rows.push(...((data ?? []) as unknown as T[]))
+    if (!data || data.length < PAGE_SIZE) return { rows, error: null }
   }
-  const user = await getCurrentUser()
-  if (!user) {
-    throw new Error('You must be signed in to sync data.')
+}
+
+/** `null` means the database migration that adds `sync_deletions` is not applied yet. */
+async function fetchDeletions(userId: string): Promise<Deletion[] | null> {
+  const { rows, error } = await fetchAll<Deletion>('sync_deletions', userId)
+  if (!error) return rows
+  if (error.code === 'PGRST205' || error.code === '42P01') {
+    console.warn('[sync] sync_deletions table is missing; deletions will not sync until it is created.')
+    return null
   }
+  throw new Error(`Cloud sync pull failed: ${error.message}`)
+}
 
-  let pulled = 0
-  let pushed = 0
-  const now = new Date().toISOString()
-
-  // 1. Fetch Local Data & lastSyncAt
-  const [
-    localAccounts,
-    localCategories,
-    localBudgets,
-    localGoals,
-    localTxs,
-    localRecurring,
-    localDebts,
-    lastSyncAt,
-  ] = await Promise.all([
-    db.accounts.toArray(),
-    db.categories.toArray(),
-    db.budgets.toArray(),
-    db.goals.toArray(),
-    db.transactions.toArray(),
-    db.recurring.toArray(),
-    db.debts.toArray(),
-    getLastSyncAt(),
-  ])
-
-  // Track initial manual bases for local accounts to avoid balance corruption when remote txs arrive
-  const localManualBases = new Map<string, number>()
-  const localAccMap = new Map(localAccounts.map((a) => [a.id, a]))
-  for (const a of localAccounts) localManualBases.set(a.id, a.balance)
-  for (const tx of localTxs) {
-    const acc = localAccMap.get(tx.accountId)
-    if (acc) {
-      const sign = acc.type === 'credit' ? -1 : 1
-      const cur = localManualBases.get(acc.id) ?? 0
-      if (tx.type === 'income') localManualBases.set(acc.id, cur - sign * tx.amount)
-      else if (tx.type === 'expense' || tx.type === 'transfer') localManualBases.set(acc.id, cur + sign * tx.amount)
-    }
-    if (tx.type === 'transfer' && tx.toAccountId) {
-      const toAcc = localAccMap.get(tx.toAccountId)
-      if (toAcc) {
-        const sign = toAcc.type === 'credit' ? -1 : 1
-        const cur = localManualBases.get(toAcc.id) ?? 0
-        localManualBases.set(toAcc.id, cur - sign * tx.amount)
-      }
-    }
-  }
-
-  // 2. Fetch Remote Data for User BEFORE pushing anything
-  const [remoteAccs, remoteCats, remoteBudgets, remoteGoals, remoteTxs, remoteRecs, remoteDebts] =
-    await Promise.all([
-      supabase.from('accounts').select('*').eq('user_id', user.id),
-      supabase.from('categories').select('*').eq('user_id', user.id),
-      supabase.from('budgets').select('*').eq('user_id', user.id),
-      supabase.from('goals').select('*').eq('user_id', user.id),
-      supabase.from('transactions').select('*').eq('user_id', user.id),
-      supabase.from('recurring').select('*').eq('user_id', user.id),
-      supabase.from('debts').select('*').eq('user_id', user.id),
-    ])
-
-  const firstFetchError =
-    remoteAccs.error ||
-    remoteCats.error ||
-    remoteBudgets.error ||
-    remoteGoals.error ||
-    remoteTxs.error ||
-    remoteRecs.error ||
-    remoteDebts.error
-  if (firstFetchError) {
-    throw new Error(`Cloud sync pull failed: ${firstFetchError.message}`)
-  }
-
-  // 3. Compute diffs across all 7 entities before mutating remote or local
-  const accDiff = diffUntimestampedRows(
-    localAccounts,
-    remoteAccs.data || [],
-    lastSyncAt,
-    (l, r) =>
-      l.name === r.name &&
-      l.type === r.type &&
-      l.balance === r.balance &&
-      l.currency === r.currency &&
-      l.color === r.color &&
-      l.archived === r.archived,
-  )
-
-  const sameSubcategories = (
-    localSubs: Category['subcategories'],
-    remoteSubs: unknown,
-  ): boolean => {
-    const ls = localSubs || []
-    const rs = Array.isArray(remoteSubs) ? (remoteSubs as Array<Record<string, unknown>>) : []
-    if (ls.length !== rs.length) return false
-    return ls.every((sub, idx) => {
-      const rSub = rs[idx]
-      return (
-        rSub != null &&
-        sub.id === rSub.id &&
-        sub.name === rSub.name &&
-        (sub.icon || '') === (typeof rSub.icon === 'string' ? rSub.icon : '')
-      )
-    })
-  }
-
-  const catDiff = diffUntimestampedRows(
-    localCategories,
-    remoteCats.data || [],
-    lastSyncAt,
-    (l, r) =>
-      l.name === r.name &&
-      l.kind === r.kind &&
-      l.icon === r.icon &&
-      l.color === r.color &&
-      l.sortOrder === r.sort_order &&
-      sameSubcategories(l.subcategories, r.subcategories),
-  )
-
-  const txDiff = diffTimestampedRows(localTxs, remoteTxs.data || [])
-
-  const budgetDiff = diffUntimestampedRows(
-    localBudgets,
-    remoteBudgets.data || [],
-    lastSyncAt,
-    (l, r) =>
-      l.categoryId === r.category_id &&
-      l.month === r.month &&
-      l.limitAmount === r.limit_amount &&
-      Boolean(l.rollover) === Boolean(r.rollover),
-  )
-
-  const goalDiff = diffUntimestampedRows(
-    localGoals,
-    remoteGoals.data || [],
-    lastSyncAt,
-    (l, r) =>
-      l.name === r.name &&
-      l.targetAmount === r.target_amount &&
-      l.currentAmount === r.current_amount &&
-      (l.deadline || null) === (r.deadline || null) &&
-      l.color === r.color &&
-      l.icon === r.icon,
-  )
-
-  const debtDiff = diffTimestampedRows(localDebts, remoteDebts.data || [])
-
-  const remoteRecMap = new Map((remoteRecs.data || []).map((r) => [r.id, r]))
-  const localRecMap = new Map(localRecurring.map((l) => [l.id, l]))
-  const recDiff = diffUntimestampedRows(
-    localRecurring,
-    remoteRecs.data || [],
-    lastSyncAt,
-    (l, r) =>
-      l.type === r.type &&
-      l.amount === r.amount &&
-      l.accountId === r.account_id &&
-      l.categoryId === r.category_id &&
-      (l.note || '') === (r.note || '') &&
-      l.dayOfMonth === r.day_of_month &&
-      (l.lastPostedMonth || null) === (r.last_posted_month || null),
-  )
-
-  // 4. Push local-winning rows to Supabase (in dependency order: accounts/categories -> txs/budgets/goals/debts/recurring)
-  if (accDiff.toPush.length > 0) {
-    const accRows: Database['public']['Tables']['accounts']['Insert'][] = accDiff.toPush.map((a) => ({
+/** Cloud rows in the same shape as local rows, so both sides compare directly. */
+function fromRemote(r: RemoteRows): SyncRows {
+  return {
+    accounts: r.accounts.map((a) => ({
       id: a.id,
-      user_id: user.id,
+      name: a.name,
+      type: a.type as Account['type'],
+      balance: a.balance,
+      currency: a.currency,
+      color: a.color,
+      archived: a.archived,
+      createdAt: a.created_at,
+    })),
+    categories: r.categories.map((c) => ({
+      id: c.id,
+      name: c.name,
+      kind: c.kind,
+      icon: c.icon,
+      color: c.color,
+      sortOrder: c.sort_order,
+      subcategories: Array.isArray(c.subcategories) ? (c.subcategories as unknown as Category['subcategories']) : [],
+    })),
+    budgets: r.budgets.map((b) => ({
+      id: b.id,
+      categoryId: b.category_id,
+      month: b.month,
+      limitAmount: b.limit_amount,
+      rollover: b.rollover,
+    })),
+    goals: r.goals.map((g) => ({
+      id: g.id,
+      name: g.name,
+      targetAmount: g.target_amount,
+      currentAmount: g.current_amount,
+      deadline: g.deadline || undefined,
+      color: g.color,
+      icon: g.icon,
+      createdAt: g.created_at,
+    })),
+    transactions: r.transactions.map((t) => ({
+      id: t.id,
+      type: t.type,
+      amount: t.amount,
+      accountId: t.account_id,
+      toAccountId: t.to_account_id || undefined,
+      categoryId: t.category_id || undefined,
+      subcategoryId: t.subcategory_id || undefined,
+      note: t.note || '',
+      date: t.date,
+      ...(Array.isArray(t.splits) && t.splits.length > 0 ? { splits: t.splits as unknown as TransactionSplit[] } : {}),
+      createdAt: t.created_at,
+      updatedAt: t.updated_at,
+    })),
+    recurring: r.recurring.map((rec) => ({
+      id: rec.id,
+      type: rec.type,
+      amount: rec.amount,
+      accountId: rec.account_id,
+      categoryId: rec.category_id,
+      note: rec.note || '',
+      dayOfMonth: rec.day_of_month,
+      ...(rec.last_posted_month ? { lastPostedMonth: rec.last_posted_month } : {}),
+      createdAt: rec.created_at,
+    })),
+    debts: r.debts.map((d) => ({
+      id: d.id,
+      type: d.type,
+      personName: d.person_name,
+      amount: d.amount,
+      paidAmount: d.paid_amount,
+      status: d.status,
+      dueDate: d.due_date || undefined,
+      note: d.note || undefined,
+      createdAt: d.created_at,
+      updatedAt: d.updated_at,
+    })),
+  }
+}
+
+function toRemote(rows: SyncRows, userId: string, now: string): { [K in SyncTable]: Tables[K]['Insert'][] } {
+  return {
+    accounts: rows.accounts.map((a) => ({
+      id: a.id,
+      user_id: userId,
       name: a.name,
       type: a.type,
       balance: a.balance,
@@ -459,16 +340,10 @@ async function runSyncTwoWay(): Promise<SyncStats> {
       archived: a.archived,
       created_at: a.createdAt || now,
       updated_at: now,
-    }))
-    const { error } = await supabase.from('accounts').upsert(accRows, { onConflict: 'id' })
-    if (error) throw new Error(`Cloud sync accounts push failed: ${error.message}`)
-    pushed += accRows.length
-  }
-
-  if (catDiff.toPush.length > 0) {
-    const catRows: Database['public']['Tables']['categories']['Insert'][] = catDiff.toPush.map((c) => ({
+    })),
+    categories: rows.categories.map((c) => ({
       id: c.id,
-      user_id: user.id,
+      user_id: userId,
       name: c.name,
       kind: c.kind,
       icon: c.icon,
@@ -477,16 +352,32 @@ async function runSyncTwoWay(): Promise<SyncStats> {
       subcategories: (c.subcategories || []) as unknown as Json,
       created_at: now,
       updated_at: now,
-    }))
-    const { error } = await supabase.from('categories').upsert(catRows, { onConflict: 'id' })
-    if (error) throw new Error(`Cloud sync categories push failed: ${error.message}`)
-    pushed += catRows.length
-  }
-
-  if (txDiff.toPush.length > 0) {
-    const txRows: Database['public']['Tables']['transactions']['Insert'][] = txDiff.toPush.map((t) => ({
+    })),
+    budgets: rows.budgets.map((b) => ({
+      id: b.id,
+      user_id: userId,
+      category_id: b.categoryId,
+      month: b.month,
+      limit_amount: b.limitAmount,
+      rollover: Boolean(b.rollover),
+      created_at: now,
+      updated_at: now,
+    })),
+    goals: rows.goals.map((g) => ({
+      id: g.id,
+      user_id: userId,
+      name: g.name,
+      target_amount: g.targetAmount,
+      current_amount: g.currentAmount,
+      deadline: g.deadline || null,
+      color: g.color,
+      icon: g.icon,
+      created_at: g.createdAt || now,
+      updated_at: now,
+    })),
+    transactions: rows.transactions.map((t) => ({
       id: t.id,
-      user_id: user.id,
+      user_id: userId,
       type: t.type,
       amount: t.amount,
       account_id: t.accountId,
@@ -498,50 +389,23 @@ async function runSyncTwoWay(): Promise<SyncStats> {
       splits: t.splits && t.splits.length > 0 ? (t.splits as unknown as Json) : null,
       created_at: t.createdAt || now,
       updated_at: t.updatedAt || now,
-    }))
-    const { error } = await supabase.from('transactions').upsert(txRows, { onConflict: 'id' })
-    if (error) throw new Error(`Cloud sync transactions push failed: ${error.message}`)
-    pushed += txRows.length
-  }
-
-  if (budgetDiff.toPush.length > 0) {
-    const budgetRows: Database['public']['Tables']['budgets']['Insert'][] = budgetDiff.toPush.map((b) => ({
-      id: b.id,
-      user_id: user.id,
-      category_id: b.categoryId,
-      month: b.month,
-      limit_amount: b.limitAmount,
-      rollover: Boolean(b.rollover),
-      created_at: now,
+    })),
+    recurring: rows.recurring.map((r) => ({
+      id: r.id,
+      user_id: userId,
+      type: r.type,
+      amount: r.amount,
+      account_id: r.accountId,
+      category_id: r.categoryId,
+      note: r.note || '',
+      day_of_month: r.dayOfMonth,
+      last_posted_month: r.lastPostedMonth || null,
+      created_at: r.createdAt || now,
       updated_at: now,
-    }))
-    const { error } = await supabase.from('budgets').upsert(budgetRows, { onConflict: 'id' })
-    if (error) throw new Error(`Cloud sync budgets push failed: ${error.message}`)
-    pushed += budgetRows.length
-  }
-
-  if (goalDiff.toPush.length > 0) {
-    const goalRows: Database['public']['Tables']['goals']['Insert'][] = goalDiff.toPush.map((g) => ({
-      id: g.id,
-      user_id: user.id,
-      name: g.name,
-      target_amount: g.targetAmount,
-      current_amount: g.currentAmount,
-      deadline: g.deadline || null,
-      color: g.color,
-      icon: g.icon,
-      created_at: g.createdAt || now,
-      updated_at: now,
-    }))
-    const { error } = await supabase.from('goals').upsert(goalRows, { onConflict: 'id' })
-    if (error) throw new Error(`Cloud sync goals push failed: ${error.message}`)
-    pushed += goalRows.length
-  }
-
-  if (debtDiff.toPush.length > 0) {
-    const debtRows: Database['public']['Tables']['debts']['Insert'][] = debtDiff.toPush.map((d) => ({
+    })),
+    debts: rows.debts.map((d) => ({
       id: d.id,
-      user_id: user.id,
+      user_id: userId,
       type: d.type,
       person_name: d.personName,
       amount: d.amount,
@@ -551,192 +415,298 @@ async function runSyncTwoWay(): Promise<SyncStats> {
       note: d.note || '',
       created_at: d.createdAt || now,
       updated_at: d.updatedAt || now,
-    }))
-    const { error } = await supabase.from('debts').upsert(debtRows, { onConflict: 'id' })
-    if (error) throw new Error(`Cloud sync debts push failed: ${error.message}`)
-    pushed += debtRows.length
+    })),
+  }
+}
+
+const sameSubcategories = (a: Category['subcategories'], b: Category['subcategories']) =>
+  (a?.length ?? 0) === (b?.length ?? 0) &&
+  (a ?? []).every((s, i) => s.id === b![i]!.id && s.name === b![i]!.name && (s.icon || '') === (b![i]!.icon || ''))
+
+type UntimestampedTable = Exclude<SyncTable, 'transactions' | 'debts'>
+
+/** Field equality for tables without a local `updatedAt`. Account balance is merged separately. */
+const SAME: { [K in UntimestampedTable]: (l: SyncRows[K][number], r: SyncRows[K][number]) => boolean } = {
+  accounts: (l, r) =>
+    l.name === r.name && l.type === r.type && l.currency === r.currency && l.color === r.color && l.archived === r.archived,
+  categories: (l, r) =>
+    l.name === r.name &&
+    l.kind === r.kind &&
+    l.icon === r.icon &&
+    l.color === r.color &&
+    l.sortOrder === r.sortOrder &&
+    sameSubcategories(l.subcategories, r.subcategories),
+  budgets: (l, r) =>
+    l.categoryId === r.categoryId &&
+    l.month === r.month &&
+    l.limitAmount === r.limitAmount &&
+    Boolean(l.rollover) === Boolean(r.rollover),
+  goals: (l, r) =>
+    l.name === r.name &&
+    l.targetAmount === r.targetAmount &&
+    l.currentAmount === r.currentAmount &&
+    (l.deadline || null) === (r.deadline || null) &&
+    l.color === r.color &&
+    l.icon === r.icon,
+  recurring: (l, r) =>
+    l.type === r.type &&
+    l.amount === r.amount &&
+    l.accountId === r.accountId &&
+    l.categoryId === r.categoryId &&
+    (l.note || '') === (r.note || '') &&
+    l.dayOfMonth === r.dayOfMonth &&
+    (l.lastPostedMonth || null) === (r.lastPostedMonth || null),
+}
+
+const emptyRows = (): SyncRows => ({
+  accounts: [],
+  categories: [],
+  budgets: [],
+  goals: [],
+  transactions: [],
+  recurring: [],
+  debts: [],
+})
+
+async function runSyncTwoWay(): Promise<SyncStats> {
+  if (!isSupabaseConfigured) {
+    throw new Error('Supabase is not configured.')
+  }
+  const user = await getCurrentUser()
+  if (!user) {
+    throw new Error('You must be signed in to sync data.')
+  }
+  const now = new Date().toISOString()
+
+  // 1. Read both sides before changing either.
+  const original = emptyRows()
+  const remoteRaw = {} as RemoteRows
+  const [lastSyncAt, manifestRow, deletions] = await Promise.all([
+    getLastSyncAt(),
+    db.meta.get(SYNC_MANIFEST_KEY),
+    fetchDeletions(user.id),
+    ...SYNC_TABLES.map(async (table) => {
+      original[table] = (await db[table].toArray()) as never
+      const { rows, error } = await fetchAll<never>(table, user.id)
+      if (error) throw new Error(`Cloud sync pull failed: ${error.message}`)
+      remoteRaw[table] = rows
+    }),
+  ])
+  const manifest = parseManifest(manifestRow?.value, user.id)
+  const allRemote = fromRemote(remoteRaw)
+
+  // Opening balances: what each side holds once its own transactions are taken out.
+  const basesOf = (rows: SyncRows) => {
+    const effects = balanceEffects(rows.accounts, rows.transactions)
+    return new Map(rows.accounts.map((a) => [a.id, a.balance - (effects.get(a.id) ?? 0)]))
+  }
+  const localBases = basesOf(original)
+  const remoteBases = basesOf(allRemote)
+
+  // 2. Deletions.
+  let local: SyncRows = { ...original }
+  const remote: SyncRows = { ...allRemote }
+  const newDeletions: Tables['sync_deletions']['Insert'][] = []
+  const revived: Deletion[] = []
+  const dead = new Map<SyncTable, Set<string>>(SYNC_TABLES.map((t) => [t, new Set<string>()]))
+  if (deletions) {
+    for (const d of deletions) dead.get(d.table_name as SyncTable)?.add(d.row_id)
+    for (const table of SYNC_TABLES) {
+      const gone = dead.get(table)!
+      const present = new Set<string>(original[table].map((r) => r.id))
+      const known = new Set(manifest?.ids[table] ?? [])
+      // A deleted row that is back on a device which had dropped it was restored on purpose.
+      for (const id of [...gone]) {
+        const restored = present.has(id) && (manifest ? !known.has(id) : !lastSyncAt)
+        if (restored) {
+          gone.delete(id)
+          revived.push({ user_id: user.id, table_name: table, row_id: id, deleted_at: now })
+        }
+      }
+      for (const id of known) {
+        if (present.has(id) || gone.has(id)) continue
+        gone.add(id)
+        newDeletions.push({ user_id: user.id, table_name: table, row_id: id, deleted_at: now })
+      }
+      local[table] = local[table].filter((r) => !gone.has(r.id)) as never
+      remote[table] = remote[table].filter((r) => !gone.has(r.id)) as never
+    }
   }
 
-  const recLocalPostedFixes: Array<{ id: string; lastPostedMonth: string }> = []
-  if (recDiff.toPush.length > 0) {
-    const recRows: Database['public']['Tables']['recurring']['Insert'][] = recDiff.toPush.map((rec) => {
-      const remotePosted = remoteRecMap.get(rec.id)?.last_posted_month || undefined
-      const maxPosted =
-        [rec.lastPostedMonth, remotePosted].filter((v): v is string => Boolean(v)).sort().at(-1) || null
-      if (maxPosted && maxPosted !== rec.lastPostedMonth) {
-        recLocalPostedFixes.push({ id: rec.id, lastPostedMonth: maxPosted })
+  // 3. First sync from this device: reuse cloud rows instead of duplicating them.
+  const adoption = manifest ? null : adoptRemoteRows(local, remote, localBases, remoteBases)
+  if (adoption) local = adoption.rows
+
+  // 4. Decide which side wins for every row.
+  const merged = emptyRows()
+  const push = emptyRows()
+  const pulledIds = new Set<string>()
+  for (const table of SYNC_TABLES) {
+    const stamps = new Map(remoteRaw[table].map((r) => [r.id, r.updated_at]))
+    const stamped = remote[table].map((row) => ({ id: row.id, updated_at: stamps.get(row.id)!, row }))
+    const diff =
+      table === 'transactions' || table === 'debts'
+        ? diffTimestampedRows(local[table] as SyncRows['debts'], stamped)
+        : diffUntimestampedRows(local[table] as Array<{ id: string }>, stamped, lastSyncAt, (l, r) =>
+            (SAME[table] as (a: unknown, b: unknown) => boolean)(l, r.row),
+          )
+
+    const rows = new Map<string, { id: string }>(local[table].map((r) => [r.id, r]))
+    for (const { row } of diff.toPull) {
+      rows.set(row.id, row)
+      pulledIds.add(row.id)
+    }
+    const outgoing = new Set<string>(diff.toPush.map((r) => r.id))
+
+    if (table === 'categories') {
+      for (const cat of adoption?.changedCategories ?? []) {
+        rows.set(cat.id, cat)
+        outgoing.add(cat.id)
       }
-      return {
-        id: rec.id,
-        user_id: user.id,
-        type: rec.type,
-        amount: rec.amount,
-        account_id: rec.accountId,
-        category_id: rec.categoryId,
-        note: rec.note || '',
-        day_of_month: rec.dayOfMonth,
-        last_posted_month: maxPosted,
-        created_at: rec.createdAt || now,
-        updated_at: now,
+    }
+    if (table === 'recurring') {
+      // Whichever device posted most recently sets the month, so nothing posts twice.
+      const posted = new Map(remote.recurring.map((r) => [r.id, r.lastPostedMonth]))
+      const mine = new Map(local.recurring.map((r) => [r.id, r.lastPostedMonth]))
+      for (const rec of [...rows.values()] as SyncRows['recurring']) {
+        const latest = [mine.get(rec.id), posted.get(rec.id), rec.lastPostedMonth].filter(Boolean).sort().at(-1)
+        if (latest && latest !== rec.lastPostedMonth) {
+          rows.set(rec.id, { ...rec, lastPostedMonth: latest } as SyncRows['recurring'][number])
+        }
       }
-    })
-    const { error } = await supabase.from('recurring').upsert(recRows, { onConflict: 'id' })
-    if (error) throw new Error(`Cloud sync recurring push failed: ${error.message}`)
-    pushed += recRows.length
+    }
+    merged[table] = [...rows.values()] as never
+    push[table] = [...rows.values()].filter((r) => outgoing.has(r.id)) as never
   }
 
-  // 5. Apply all remote-winning rows atomically in a single Dexie transaction
+  // 5. Balances: merge the opening amounts, then apply every surviving transaction once.
+  const bases: Record<string, number> = {}
+  for (const acc of merged.accounts) {
+    const mine = localBases.get(acc.id)
+    const theirs = remoteBases.get(acc.id)
+    let base = mine ?? theirs ?? 0
+    if (mine !== undefined && theirs !== undefined) {
+      const synced = manifest?.bases[acc.id]
+      const useTheirs = synced === undefined ? pulledIds.has(acc.id) : mine === synced
+      base = useTheirs ? theirs : mine
+    }
+    bases[acc.id] = base
+  }
+  const effects = balanceEffects(merged.accounts, merged.transactions)
+  merged.accounts = merged.accounts.map((a) => ({ ...a, balance: bases[a.id]! + (effects.get(a.id) ?? 0) }))
+
+  // 6. Upload.
+  const upload = toRemote(push, user.id, now)
+  const cloudAccounts = new Map(remoteRaw.accounts.map((a) => [a.id, a]))
+  const editedAccountIds = new Set(push.accounts.map((a) => a.id))
+  const accountsToSend = merged.accounts.filter(
+    (a) => editedAccountIds.has(a.id) || cloudAccounts.get(a.id)?.balance !== a.balance,
+  )
+  upload.accounts = toRemote({ ...emptyRows(), accounts: accountsToSend }, user.id, now).accounts.map((row) => {
+    // A balance-only change must not look like an edit, or it would beat a rename made elsewhere.
+    const cloud = cloudAccounts.get(row.id)
+    return cloud && !editedAccountIds.has(row.id) ? { ...row, updated_at: cloud.updated_at } : row
+  })
+
+  const check = (error: { message: string } | null, what: string) => {
+    if (error) throw new Error(`Cloud sync ${what} failed: ${error.message}`)
+  }
+  for (const d of revived) {
+    const { error } = await supabase
+      .from('sync_deletions')
+      .delete()
+      .eq('user_id', user.id)
+      .eq('table_name', d.table_name)
+      .eq('row_id', d.row_id)
+    check(error, 'restore')
+  }
+  let pushed = 0
+  // Order matters: accounts and categories go up before the rows that point at them.
+  for (const table of ['accounts', 'categories', 'transactions', 'budgets', 'goals', 'debts', 'recurring'] as const) {
+    if (upload[table].length === 0) continue
+    const { error } = await supabase.from(table).upsert(upload[table] as never, { onConflict: 'id' })
+    check(error, `${table} push`)
+    pushed += upload[table].length
+  }
+  // The deletion is recorded before the row is removed, so an interruption cannot lose it.
+  if (newDeletions.length > 0) {
+    const { error } = await supabase
+      .from('sync_deletions')
+      .upsert(newDeletions, { onConflict: 'user_id,table_name,row_id' })
+    check(error, 'deletion record')
+  }
+  if (deletions) {
+    for (const table of SYNC_TABLES) {
+      const stale = remoteRaw[table].map((r) => r.id).filter((id) => dead.get(table)!.has(id))
+      for (let i = 0; i < stale.length; i += ID_BATCH) {
+        const { error } = await supabase
+          .from(table)
+          .delete()
+          .eq('user_id', user.id)
+          .in('id', stale.slice(i, i + ID_BATCH))
+        check(error, `${table} deletion`)
+      }
+    }
+  }
+
+  // 7. Apply locally in one Dexie transaction, touching only rows this sync changed.
   await db.transaction(
     'rw',
-    [db.accounts, db.categories, db.budgets, db.goals, db.transactions, db.recurring, db.debts, db.meta],
+    [db.accounts, db.categories, db.budgets, db.goals, db.transactions, db.recurring, db.debts, db.drafts, db.meta],
     async () => {
-      let accountsNeedRecalculation = false
-
-      if (accDiff.toPull.length > 0) {
-        const incoming: Account[] = accDiff.toPull.map((r) => ({
-          id: r.id,
-          name: r.name,
-          type: r.type as Account['type'],
-          balance: r.balance,
-          currency: r.currency,
-          color: r.color,
-          archived: r.archived,
-          createdAt: r.created_at,
-        }))
-        await db.accounts.bulkPut(incoming)
-        pulled += incoming.length
-        accountsNeedRecalculation = true
+      for (const table of SYNC_TABLES) {
+        const before = new Map<string, string>(original[table].map((r) => [r.id, JSON.stringify(r)]))
+        const after = new Set<string>(merged[table].map((r) => r.id))
+        const removed = [...before.keys()].filter((id) => !after.has(id))
+        if (removed.length > 0) await db[table].bulkDelete(removed)
+        if (table === 'accounts') continue
+        const changed = (merged[table] as Array<{ id: string }>).filter((r) => before.get(r.id) !== JSON.stringify(r))
+        if (changed.length > 0) await (db[table] as unknown as { bulkPut: (rows: unknown[]) => Promise<unknown> }).bulkPut(changed)
       }
 
-      if (catDiff.toPull.length > 0) {
-        const incoming: Category[] = catDiff.toPull.map((r) => ({
-          id: r.id,
-          name: r.name,
-          kind: r.kind,
-          icon: r.icon,
-          color: r.color,
-          sortOrder: r.sort_order,
-          subcategories: Array.isArray(r.subcategories)
-            ? (r.subcategories as unknown as Category['subcategories'])
-            : [],
-        }))
-        await db.categories.bulkPut(incoming)
-        pulled += incoming.length
-      }
+      // Recomputed from the table, so an entry added while the network was busy still counts.
+      const current = balanceEffects(merged.accounts, await db.transactions.toArray())
+      const before = new Map(original.accounts.map((r) => [r.id, JSON.stringify(r)]))
+      const accounts = merged.accounts
+        .map((a) => ({ ...a, balance: bases[a.id]! + (current.get(a.id) ?? 0) }))
+        .filter((a) => before.get(a.id) !== JSON.stringify(a))
+      if (accounts.length > 0) await db.accounts.bulkPut(accounts)
 
-      if (txDiff.toPull.length > 0) {
-        const incoming: Transaction[] = txDiff.toPull.map((r) => {
-          const splits =
-            Array.isArray(r.splits) && r.splits.length > 0
-              ? (r.splits as unknown as TransactionSplit[])
-              : undefined
-          return {
-            id: r.id,
-            type: r.type,
-            amount: r.amount,
-            accountId: r.account_id,
-            toAccountId: r.to_account_id || undefined,
-            categoryId: r.category_id || undefined,
-            subcategoryId: r.subcategory_id || undefined,
-            note: r.note || '',
-            date: r.date,
-            ...(splits ? { splits } : {}),
-            createdAt: r.created_at,
-            updatedAt: r.updated_at,
-          }
-        })
-        await db.transactions.bulkPut(incoming)
-        pulled += incoming.length
-        accountsNeedRecalculation = true
-      }
+      if (adoption) await repointReferences(adoption.accountIds, adoption.categoryIds)
 
-      if (accountsNeedRecalculation) {
-        const pulledAccountIds = new Set(accDiff.toPull.map((r) => r.id))
-        await syncAccountBalances(
-          localManualBases,
-          remoteAccs.data || [],
-          remoteTxs.data || [],
-          pulledAccountIds,
-        )
+      const ids: SyncManifest['ids'] = {}
+      for (const table of SYNC_TABLES) {
+        // Without the deletions table, keep remembering old ids so they can be reported later.
+        const kept = deletions ? [] : (manifest?.ids[table] ?? [])
+        ids[table] = [...new Set<string>([...kept, ...merged[table].map((r) => r.id)])]
       }
-
-      if (budgetDiff.toPull.length > 0) {
-        const incoming: Budget[] = budgetDiff.toPull.map((r) => ({
-          id: r.id,
-          categoryId: r.category_id,
-          month: r.month,
-          limitAmount: r.limit_amount,
-          rollover: r.rollover,
-        }))
-        await db.budgets.bulkPut(incoming)
-        pulled += incoming.length
-      }
-
-      if (goalDiff.toPull.length > 0) {
-        const incoming: Goal[] = goalDiff.toPull.map((r) => ({
-          id: r.id,
-          name: r.name,
-          targetAmount: r.target_amount,
-          currentAmount: r.current_amount,
-          deadline: r.deadline || undefined,
-          color: r.color,
-          icon: r.icon,
-          createdAt: r.created_at,
-        }))
-        await db.goals.bulkPut(incoming)
-        pulled += incoming.length
-      }
-
-      if (debtDiff.toPull.length > 0) {
-        const incoming: Debt[] = debtDiff.toPull.map((r) => ({
-          id: r.id,
-          type: r.type,
-          personName: r.person_name,
-          amount: r.amount,
-          paidAmount: r.paid_amount,
-          status: r.status,
-          dueDate: r.due_date || undefined,
-          note: r.note || undefined,
-          createdAt: r.created_at,
-          updatedAt: r.updated_at,
-        }))
-        await db.debts.bulkPut(incoming)
-        pulled += incoming.length
-      }
-
-      if (recDiff.toPull.length > 0) {
-        const incoming: Recurring[] = recDiff.toPull.map((r) => {
-          const localPosted = localRecMap.get(r.id)?.lastPostedMonth
-          const maxPosted =
-            [localPosted, r.last_posted_month || undefined]
-              .filter((v): v is string => Boolean(v))
-              .sort()
-              .at(-1)
-          return {
-            id: r.id,
-            type: r.type,
-            amount: r.amount,
-            accountId: r.account_id,
-            categoryId: r.category_id,
-            note: r.note || '',
-            dayOfMonth: r.day_of_month,
-            ...(maxPosted ? { lastPostedMonth: maxPosted } : {}),
-            createdAt: r.created_at,
-          }
-        })
-        await db.recurring.bulkPut(incoming)
-        pulled += incoming.length
-      }
-
-      for (const fix of recLocalPostedFixes) {
-        await db.recurring.update(fix.id, { lastPostedMonth: fix.lastPostedMonth })
-      }
-
+      await db.meta.put({ key: SYNC_MANIFEST_KEY, value: JSON.stringify({ userId: user.id, ids, bases }) })
       await db.meta.put({ key: 'supabaseLastSyncAt', value: now })
     },
   )
 
-  return { pulled, pushed, syncedAt: now }
+  return { pulled: pulledIds.size, pushed, syncedAt: now }
+}
+
+/** Drafts and remembered picks may still name a row that was folded into another. */
+async function repointReferences(accountIds: Map<string, string>, categoryIds: Map<string, string>): Promise<void> {
+  for (const draft of await db.drafts.toArray()) {
+    const accountId = draft.accountId && accountIds.get(draft.accountId)
+    const categoryId = draft.categoryId && categoryIds.get(draft.categoryId)
+    if (accountId || categoryId) {
+      await db.drafts.update(draft.id, { ...(accountId ? { accountId } : {}), ...(categoryId ? { categoryId } : {}) })
+    }
+  }
+  const remembered = [
+    ['lastAccountId', accountIds],
+    ['lastToAccountId', accountIds],
+    ['lastExpenseCategoryId', categoryIds],
+    ['lastIncomeCategoryId', categoryIds],
+  ] as const
+  for (const [key, map] of remembered) {
+    const next = map.get((await db.meta.get(key))?.value ?? '')
+    if (next) await db.meta.put({ key, value: next })
+  }
 }
 
 /**

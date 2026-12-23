@@ -26,6 +26,8 @@ const LIVE_APP_ORIGIN = "https://moneytracker-vert-nu.vercel.app"
 const appHref = (route: string) => (IS_DOCS_HOST ? LIVE_APP_ORIGIN + route : route)
 const legalHref = (page: string) => (IS_DOCS_HOST ? "./" + page : "/legal/" + page)
 const APK_HREF = "./wherediditgo.apk"
+const GROUP_HREF = "https://groups.google.com/g/wherediditgo"
+const OPTIN_HREF = "https://play.google.com/apps/testing/com.wherediditgo.app"
 
 const CUSTOM_PALETTES: Record<ThemeKey, any> = {
   graphite: "graphite",
@@ -129,7 +131,7 @@ const COPY: Record<LocaleKey, any> = {
         title: "WhereDidItGo Pro (Optional Cloud Vault & Camera Receipt OCR)",
         text: "Unlock multi-device Supabase Cloud Vault synchronization, instant camera receipt OCR via local Tesseract WASM, and zero mobile banner ads while keeping local-first storage.",
       },
-      note: "MIT open-source codebase · Signed v1.1.8 Android APK (13.3 MB, versionCode 15).",
+      note: "MIT open-source codebase · Signed v1.1.9 Android APK (13.3 MB, versionCode 16).",
     },
     faq: {
       label: "FAQ",
@@ -145,9 +147,12 @@ const COPY: Record<LocaleKey, any> = {
     },
     cta: {
       title: "Ready to track every cent\\n*on your own device?*",
-      text: "Download the signed v1.1.8 Android APK (13.3 MB), launch the full Vue 3 web app right now, or get notified when v1.2 lands on Google Play.",
-      button: "Notify me on Play Store",
-      secondary: { label: "Download Android APK", href: APK_HREF },
+      text: "Join the Android beta on Google Play in two steps, using the same Google account for both. Or download the signed v1.1.9 APK (13.3 MB), or just open the web app.",
+      links: [
+        { label: "1. Join the tester group", href: GROUP_HREF },
+        { label: "2. Become a tester on Play", href: OPTIN_HREF },
+        { label: "Download Android APK", href: APK_HREF },
+      ],
     },
     operating: {
       title: "Set your cycle to start on payday, not the 1st.",
@@ -155,7 +160,7 @@ const COPY: Record<LocaleKey, any> = {
       link: { label: "Open the live Vue 3 app", href: appHref("/") },
     },
     resources: {
-      title: "Real screens from *WhereDidItGo* v1.1.8",
+      title: "Real screens from *WhereDidItGo* v1.1.9",
       items: [
         { title: "Home Dashboard: Wallets, Privacy Blur & SMS Drafts", tag: "01 · Home", art: "dashboard", href: appHref("/") },
         { title: "Monthly Budgets: ZBB Rollover & Pacing Bars", tag: "02 · Budgets", art: "report", href: appHref("/budgets") },
@@ -168,7 +173,7 @@ const COPY: Record<LocaleKey, any> = {
       eyebrow: "Product film · 30 seconds",
       title: "WhereDidItGo in 30 seconds",
       note: "Silent, captioned film rendered from the real app. 100% local — like everything else here.",
-      apk: "Download APK · 14.4 MB",
+      apk: "Download APK · 13.3 MB",
       open: "Open web app",
       close: "Close film",
       lang: "Language",
@@ -198,7 +203,7 @@ const COPY: Record<LocaleKey, any> = {
     hero: {
       title: "Знайте, куда ушёл\\nкаждый *рубль*.",
       text: "Попробуйте живой движок WhereDidItGo прямо ниже: размойте баланс, посчитайте 12.50 + 4.00 в + QuickAdd, разделите чек или разберите банковское СМС — 100% локально в IndexedDB.",
-      primary: { label: "Скачать Android APK · 14.4 МБ", href: APK_HREF },
+      primary: { label: "Скачать Android APK · 13.3 МБ", href: APK_HREF },
       secondary: { label: "Запустить Vue 3 приложение", href: appHref("/") },
     },
     benefits: {
@@ -250,7 +255,7 @@ const COPY: Record<LocaleKey, any> = {
         title: "WhereDidItGo Pro (облачное хранилище и камера-сканер чеков)",
         text: "Синхронизация между устройствами через Supabase Cloud Vault, мгновенное распознавание чеков камерой и отключение баннеров при сохранении локальной базы.",
       },
-      note: "Открытый код MIT · Подписанный Android APK v1.1.6 (14.4 МБ, versionCode 12).",
+      note: "Открытый код MIT · Подписанный Android APK v1.1.9 (13.3 МБ, versionCode 16).",
     },
     faq: {
       label: "Вопросы",
@@ -266,9 +271,12 @@ const COPY: Record<LocaleKey, any> = {
     },
     cta: {
       title: "Готовы контролировать каждую\\nкопейку *на своём устройстве?*",
-      text: "Скачайте подписанный Android APK v1.1.6 (14.4 МБ), откройте полную веб-версию Vue 3 прямо сейчас или оставьте почту к релизу в Google Play.",
-      button: "Сообщить о выходе в Play",
-      secondary: { label: "Скачать Android APK", href: APK_HREF },
+      text: "Вступите в бета-тест Android в Google Play за два шага с одним и тем же аккаунтом Google. Или скачайте подписанный APK v1.1.9 (13.3 МБ), или просто откройте веб-версию.",
+      links: [
+        { label: "1. Вступить в группу тестеров", href: GROUP_HREF },
+        { label: "2. Стать тестером в Play", href: OPTIN_HREF },
+        { label: "Скачать Android APK", href: APK_HREF },
+      ],
     },
     operating: {
       title: "Начните бюджет в день зарплаты, а не 1-го числа.",
@@ -276,7 +284,7 @@ const COPY: Record<LocaleKey, any> = {
       link: { label: "Открыть веб-приложение Vue 3", href: appHref("/") },
     },
     resources: {
-      title: "Живые экраны *WhereDidItGo* v1.1.6",
+      title: "Живые экраны *WhereDidItGo* v1.1.9",
       items: [
         { title: "Главная: кошельки, скрытие баланса и черновики СМС", tag: "01 · Главная", art: "dashboard", href: appHref("/") },
         { title: "Бюджеты: перенос остатка ZBB и индикатор темпа", tag: "02 · Бюджеты", art: "report", href: appHref("/budgets") },
@@ -289,7 +297,7 @@ const COPY: Record<LocaleKey, any> = {
       eyebrow: "Фильм о продукте · 30 секунд",
       title: "WhereDidItGo за 30 секунд",
       note: "Фильм без звука и с субтитрами, снят по реальному приложению. 100% локально — как и всё здесь.",
-      apk: "Скачать APK · 14.4 МБ",
+      apk: "Скачать APK · 13.3 МБ",
       open: "Открыть веб-версию",
       close: "Закрыть фильм",
       lang: "Язык",
@@ -319,7 +327,7 @@ const COPY: Record<LocaleKey, any> = {
     hero: {
       title: "Донед, ки ҳар\\n*сомонӣ* куҷо рафт.",
       text: "Муҳаррики аслии WhereDidItGo-ро дар поён санҷед: тавозунро хира кунед, дар + QuickAdd ифодаи 12.50 + 4.00 нависед, чекро тақсим кунед ё СМС-и бонки Алифро таҳлил кунед — 100% дар дастгоҳи шумо.",
-      primary: { label: "Боргирии Android APK · 14.4 МБ", href: APK_HREF },
+      primary: { label: "Боргирии Android APK · 13.3 МБ", href: APK_HREF },
       secondary: { label: "Кушодани барномаи Vue 3", href: appHref("/") },
     },
     benefits: {
@@ -371,7 +379,7 @@ const COPY: Record<LocaleKey, any> = {
         title: "WhereDidItGo Pro (анбори абрӣ ва сканери чекҳо бо камера)",
         text: "Ҳамоҳангсозӣ байни дастгоҳҳо тавассути Supabase Cloud Vault, хондани фаврии чекҳо бо камера ва истифода бе таблиғот.",
       },
-      note: "Рамзи кушодаи MIT · Файли имзошудаи Android APK v1.1.6 (14.4 МБ, versionCode 12).",
+      note: "Рамзи кушодаи MIT · Файли имзошудаи Android APK v1.1.9 (13.3 МБ, versionCode 16).",
     },
     faq: {
       label: "Саволҳо",
@@ -387,9 +395,12 @@ const COPY: Record<LocaleKey, any> = {
     },
     cta: {
       title: "Омодаед ҳар дирамро *дар\\nдастгоҳи худ* назорат кунед?",
-      text: "Файли имзошудаи Android APK v1.1.6 (14.4 МБ)-ро зеркашӣ кунед, барномаи веби Vue 3-ро кушоед ё барои нашри Google Play огоҳинома гиред.",
-      button: "Огоҳ кардан дар Play Store",
-      secondary: { label: "Боргирии Android APK", href: APK_HREF },
+      text: "Дар ду қадам бо ҳамон як ҳисоби Google ба санҷиши бетаи Android дар Google Play ҳамроҳ шавед. Ё APK-и имзошудаи v1.1.9 (13.3 МБ)-ро зеркашӣ кунед, ё танҳо версияи вебро кушоед.",
+      links: [
+        { label: "1. Ба гурӯҳи санҷандагон ҳамроҳ шавед", href: GROUP_HREF },
+        { label: "2. Дар Play санҷанда шавед", href: OPTIN_HREF },
+        { label: "Боргирии Android APK", href: APK_HREF },
+      ],
     },
     operating: {
       title: "Давраи буҷаро аз рӯзи маош оғоз кунед, на аз рӯзи 1-ум.",
@@ -397,7 +408,7 @@ const COPY: Record<LocaleKey, any> = {
       link: { label: "Кушодани барномаи зиндаи Vue 3", href: appHref("/") },
     },
     resources: {
-      title: "Экранҳои аслии *WhereDidItGo* v1.1.6",
+      title: "Экранҳои аслии *WhereDidItGo* v1.1.9",
       items: [
         { title: "Саҳифаи асосӣ: ҳамёнҳо, хиракунии тавозун ва СМС", tag: "01 · Асосӣ", art: "dashboard", href: appHref("/") },
         { title: "Буҷаҳои моҳона: лифофаҳои ZBB ва суръати хароҷот", tag: "02 · Буҷаҳо", art: "report", href: appHref("/budgets") },
@@ -410,7 +421,7 @@ const COPY: Record<LocaleKey, any> = {
       eyebrow: "Филми маҳсулот · 30 сония",
       title: "WhereDidItGo дар 30 сония",
       note: "Филми беовоз бо зернавиштҳо, аз рӯи барномаи воқеӣ. 100% маҳаллӣ — мисли ҳама чиз дар ин ҷо.",
-      apk: "Боргирии APK · 14.4 МБ",
+      apk: "Боргирии APK · 13.3 МБ",
       open: "Кушодани веб-барнома",
       close: "Пӯшидани филм",
       lang: "Забон",
@@ -822,13 +833,13 @@ function App() {
         resources={c.resources}
         footer={{
           columns: [
-            { title: "WhereDidItGo", links: [{ label: "Launch Live Web App", href: appHref("/") }, { label: "Download Android APK", href: APK_HREF }, { label: "v1.1.8 Release", href: "#get-started" }] },
+            { title: "WhereDidItGo", links: [{ label: "Launch Live Web App", href: appHref("/") }, { label: "Download Android APK", href: APK_HREF }, { label: "v1.1.9 Release", href: "#get-started" }] },
             { title: "Live App Routes", links: [{ label: "Home Dashboard", href: appHref("/") }, { label: "Activity Search", href: appHref("/activity") }, { label: "Debts & Loans", href: appHref("/debts") }, { label: "Budgets & Goals", href: appHref("/budgets") }, { label: "Heatmap Insights", href: appHref("/insights") }] },
             { title: "Privacy & Security", links: [{ label: "Local IndexedDB", href: "#benefits" }, { label: "4-Digit PIN & Biometrics", href: "#features" }, { label: "Encrypted JSON Backup", href: "#coverage" }, { label: "Opt-in Cloud Vault", href: "#coverage" }] },
             { title: "Open Source", links: [{ label: "GitHub Repo", href: "https://github.com/juraev-exe/WhereDidItGoNew" }] },
             { title: "Legal", links: [{ label: "Privacy Policy", href: legalHref("privacy.html") }, { label: "Terms of Service", href: legalHref("terms.html") }, { label: "Refund Policy", href: legalHref("refund.html") }, { label: "Cookie Policy", href: legalHref("cookies.html") }, { label: "Data Deletion", href: legalHref("data-deletion.html") }] },
           ],
-          legal: "WhereDidItGo v1.1.8 (versionCode 15) · Built by Juraev.exe · MIT License. All financial records are stored on your device in IndexedDB by default; Cloud Vault sync via Supabase is strictly opt-in.",
+          legal: "WhereDidItGo v1.1.9 (versionCode 16) · Built by Juraev.exe · MIT License. All financial records are stored on your device in IndexedDB by default; Cloud Vault sync via Supabase is strictly opt-in.",
         }}
       />
 
@@ -901,7 +912,7 @@ const html = `<!doctype html>
         "name": "WhereDidItGo",
         "operatingSystem": "Android 8.0+, Web, Windows",
         "applicationCategory": "FinanceApplication",
-        "softwareVersion": "1.1.8",
+        "softwareVersion": "1.1.9",
         "url": "https://moneytracker-vert-nu.vercel.app/landing",
         "downloadUrl": "https://moneytracker-vert-nu.vercel.app/wherediditgo.apk",
         "offers": {
@@ -1076,6 +1087,8 @@ const html = `<!doctype html>
     <script src="./vendor/gsap.min.js"></script>
     <script src="./vendor/ScrollTrigger.min.js"></script>
     <script src="./vendor/teal-treasury-app.js"></script>
+    <!-- Cookie-free visitor count, landing page only (not the app). -->
+    <script defer src="/_vercel/insights/script.js"></script>
   </body>
 </html>
 `

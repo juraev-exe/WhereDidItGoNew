@@ -25,7 +25,8 @@ const IS_DOCS_HOST =
 const LIVE_APP_ORIGIN = "https://moneytracker-vert-nu.vercel.app"
 const appHref = (route: string) => (IS_DOCS_HOST ? LIVE_APP_ORIGIN + route : route)
 const legalHref = (page: string) => (IS_DOCS_HOST ? "./" + page : "/legal/" + page)
-const APK_HREF = "./wherediditgo.apk"
+// Served from GitHub releases so downloads are counted.
+const APK_HREF = "https://github.com/juraev-exe/WhereDidItGoNew/releases/latest/download/wherediditgo.apk"
 const GROUP_HREF = "https://groups.google.com/g/wherediditgo"
 const OPTIN_HREF = "https://play.google.com/apps/testing/com.wherediditgo.app"
 

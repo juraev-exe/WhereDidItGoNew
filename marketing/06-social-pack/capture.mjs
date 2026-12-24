@@ -10,6 +10,14 @@ import { seedDemo } from '../05-launch-film/seed.mjs'
 
 const BASE = process.env.WDG_BASE ?? 'http://localhost:5173'
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'build', 'shots')
+// LANG_CODE=ru or tj captures the app in that language, into files with that prefix.
+const LANG = process.env.LANG_CODE ?? ''
+const PREFIX = LANG ? `${LANG}-` : ''
+// Demo names typed by a user, so the app does not translate them.
+const NAMES = {
+  ru: { 'Food & Drink': 'Еда и напитки', Transport: 'Транспорт', Housing: 'Жильё', Shopping: 'Покупки', Bills: 'Счета и связь', Entertainment: 'Развлечения', Health: 'Здоровье', Other: 'Другое', Gifts: 'Подарки', 'Other income': 'Прочий доход', Cash: 'Наличные', Checking: 'Текущий счёт', Groceries: 'Продукты', Coffee: 'Кофе', Fuel: 'Бензин', 'New sneakers': 'Кроссовки', Internet: 'Интернет', Cinema: 'Кино', Pharmacy: 'Аптека', Lunch: 'Обед', Salary: 'Зарплата', 'Emergency fund': 'Запас на всякий случай', 'New laptop': 'Новый ноутбук', 'Summer trip': 'Отпуск летом', Alex: 'Саша', Sam: 'Оля', 'Concert tickets': 'Билеты на концерт', Dinner: 'Ужин' },
+  tj: { 'Food & Drink': 'Хӯрок ва нӯшокиҳо', Transport: 'Нақлиёт', Housing: 'Манзил', Shopping: 'Харидҳо', Bills: 'Ҳисобҳо ва алоқа', Entertainment: 'Фароғат', Health: 'Саломатӣ', Other: 'Дигар', Gifts: 'Тӯҳфаҳо', 'Other income': 'Даромади дигар', Cash: 'Нақдӣ', Checking: 'Ҳисоби ҷорӣ', Groceries: 'Хӯрокворӣ', Coffee: 'Қаҳва', Fuel: 'Бензин', 'New sneakers': 'Кроссовка', Internet: 'Интернет', Cinema: 'Кино', Pharmacy: 'Дорухона', Lunch: 'Хӯроки нисфирӯзӣ', Salary: 'Маош', 'Emergency fund': 'Захира', 'New laptop': 'Ноутбуки нав', 'Summer trip': 'Сафари тобистона', Alex: 'Фирӯз', Sam: 'Мадина', 'Concert tickets': 'Чиптаи консерт', Dinner: 'Хӯроки шом' },
+}
 await fs.mkdir(OUT, { recursive: true })
 
 for (const theme of (process.env.THEMES ?? 'dark,light').split(',')) {
@@ -18,17 +26,33 @@ for (const theme of (process.env.THEMES ?? 'dark,light').split(',')) {
   await resetDb(page)
   await completeOnboarding(page)
   await seedDemo(page)
-  await page.evaluate(async (value) => {
+  await page.evaluate(async ({ value, locale, names }) => {
     const db = await new Promise((res) => {
       indexedDB.open('wherediditgo').onsuccess = (e) => res(e.target.result)
     })
     await new Promise((res) => {
       const tx = db.transaction('meta', 'readwrite')
       tx.objectStore('meta').put({ key: 'theme', value })
+      if (locale) tx.objectStore('meta').put({ key: 'locale', value: locale })
       tx.oncomplete = res
     })
+    if (names) {
+      for (const [store, fields] of [['categories', ['name']], ['accounts', ['name']], ['transactions', ['note']], ['goals', ['name']], ['debts', ['personName', 'note']]]) {
+        const rows = await new Promise((res) => {
+          db.transaction(store).objectStore(store).getAll().onsuccess = (e) => res(e.target.result)
+        })
+        await new Promise((res) => {
+          const tx = db.transaction(store, 'readwrite')
+          for (const row of rows) {
+            for (const f of fields) if (names[row[f]]) row[f] = names[row[f]]
+            tx.objectStore(store).put(row)
+          }
+          tx.oncomplete = res
+        })
+      }
+    }
     db.close()
-  }, theme)
+  }, { value: theme, locale: LANG, names: NAMES[LANG] })
 
   const settle = (ms = 1500) => page.waitForTimeout(ms)
   const clean = async () => {
@@ -44,7 +68,7 @@ for (const theme of (process.env.THEMES ?? 'dark,light').split(',')) {
   }
   const shot = async (name) => {
     await clean()
-    await page.screenshot({ path: path.join(OUT, `${theme}-${name}.png`) })
+    await page.screenshot({ path: path.join(OUT, `${PREFIX}${theme}-${name}.png`) })
   }
   const open = async (route) => {
     await page.goto(BASE + route, { waitUntil: 'domcontentloaded' })
@@ -86,5 +110,5 @@ for (const theme of (process.env.THEMES ?? 'dark,light').split(',')) {
     }
   }
   await browser.close()
-  console.log('captured', theme)
+  console.log('captured', LANG || 'en', theme)
 }

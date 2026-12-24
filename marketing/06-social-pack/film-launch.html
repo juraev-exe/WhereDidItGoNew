@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { overflow:hidden; background:#fff; color:#111; font-family:'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif; }
+  #stage { position:relative; width:100vw; height:100vh; overflow:hidden; }
+  .s { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; }
+  .h { font-size:110px; font-weight:700; letter-spacing:-.045em; line-height:1.1; padding:0 60px; }
+  .corner { position:absolute; font-size:19px; line-height:1.35; color:#777; z-index:9; }
+  .tile { position:absolute; width:250px; height:250px; border-radius:40px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:30px; font-weight:600; gap:8px; }
+  .tile b { font-size:96px; font-weight:400; }
+  #toggle { position:relative; width:250px; height:128px; border-radius:80px; background:#dfe3e3; box-shadow:0 24px 60px rgba(0,0,0,.14); flex:none; }
+  #knob { position:absolute; top:12px; left:12px; width:146px; height:104px; border-radius:60px; background:#fff; box-shadow:0 8px 24px rgba(0,0,0,.25); }
+  .phone { position:absolute; width:420px; padding:12px; border-radius:66px; background:#0d1112; box-shadow:0 0 0 3px #aab2b4, 0 60px 130px rgba(0,0,0,.25); }
+  .phone .scr { position:relative; width:396px; height:856px; border-radius:54px; overflow:hidden; background:#f7f5ee; }
+  .phone img { position:absolute; left:0; top:44px; width:396px; }
+  .island { position:absolute; left:138px; top:10px; width:120px; height:30px; border-radius:20px; background:#000; }
+  #cap { position:absolute; font-size:72px; font-weight:700; letter-spacing:-.04em; white-space:nowrap; }
+  .side { position:absolute; font-size:64px; font-weight:700; color:#777; letter-spacing:-.03em; }
+  #logo { width:190px; border-radius:44px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="s" id="s1"><div class="h" id="h1"></div></div>
+  <div class="s" id="s2"><div class="h" id="h2"></div></div>
+  <div class="s" id="s3" style="background:linear-gradient(180deg,#02110f 0%,#065f56 40%,#2dd4bf 68%,#f6e7a8 100%)"><img id="bigLogo" src="../../public/logo.png" style="width:220px;border-radius:52px;box-shadow:0 30px 90px rgba(0,0,0,.4)"></div>
+  <div class="s" id="s4" style="gap:48px;flex-wrap:wrap;align-content:center"><div class="h" id="h4a" style="font-size:76px" data-l>Your notes app</div><div id="toggle"><div id="knob"></div></div><div class="h" id="h4b" style="font-size:76px" data-l>is now a budget</div></div>
+  <div class="s" id="s5"><div class="h" id="h5"></div><div id="tiles"></div></div>
+  <div class="s" id="s6"><div id="cap"></div><div class="side" id="ding" data-l>Saved.</div>
+    <div class="phone" id="phone"><div class="scr"><img id="a"><img id="b"><div class="island"></div></div></div></div>
+  <div class="s" id="s7" style="background:#000;color:#fff"><div class="h" id="h7"></div></div>
+  <div class="s" id="s8" style="flex-direction:column"><img id="logo" src="../../public/logo.png"><div class="h" id="h8" style="margin-top:36px">WhereDidItGo</div><div id="tag" data-l style="font-size:46px;color:#666;margin-top:10px">Know where it actually went.</div><div id="url" style="font-size:34px;margin-top:56px;background:#111;color:#fff;padding:22px 42px;border-radius:80px">moneytracker-vert-nu.vercel.app</div></div>
+  <div class="corner" style="left:30px;top:26px">WhereDidItGo<br><b data-l>local-first</b></div>
+  <div class="corner" style="right:30px;top:26px;text-align:right" data-l>Android<br>+ Web</div>
+  <div class="corner" style="left:30px;bottom:26px">EN / RU<br>/ TJ</div>
+  <div class="corner" style="right:30px;bottom:26px;text-align:right" data-l>No bank<br>login</div>
+</div>
+<script src="strings.js"></script>
+<script src="anim.js"></script>
+<script>
+const W = tall ? 1080 : 1920, H = tall ? 1920 : 1080
+window.DURATION = 26
+window.cues = { whoosh: [3, 5.6, 7.2, 10.6, 14.6, 20.4, 23], tick: [8.9, 11, 11.45, 11.9, 12.35, 12.8, 16.2, 16.4, 16.6, 16.8, 17, 17.2, 17.4, 17.6], ding: [18.6] }
+$('h1').innerHTML = split(L('Where did your money go?'))
+$('h2').innerHTML = split(L('Your notebook is retiring…'))
+$('h7').innerHTML = split(L('No bank login. No account. No internet needed.'))
+const tiles = [['🛒','Groceries','#e7f6ec'],['☕','Coffee','#f6efe6'],['⛽','Fuel','#e8f0fb'],['🎬','Cinema','#f1eafc'],['💊','Pharmacy','#fdecee'],['🏠','Rent','#fff4dc']]
+$('tiles').innerHTML = tiles.map(([e, n, c]) => `<div class="tile" style="background:${c}"><b>${e}</b>${L(n)}</div>`).join('')
+const spots = tall ? [[70,200],[760,280],[40,1280],[770,1350],[400,1600],[410,80]] : [[140,110],[1540,150],[90,700],[1500,720],[560,800],[1080,60]]
+const frames = ['light-home', ...Array.from({ length: 11 }, (_, i) => `light-qa-${i}`), 'light-home-after', 'light-budgets', 'light-goals', 'light-debts']
+const cache = frames.map((n) => Object.assign(new Image(), { src: shot(n) }))
+window.ready = Promise.all(cache.map((i) => i.decode())).then(ready)
+
+const setSrc = (el, src) => { if (el.getAttribute('src') !== src) el.src = src }
+
+window.seek = async (t) => {
+  const scene = (id, a, b) => { const o = live(t, a, b); $(id).style.opacity = o; $(id).style.visibility = o ? 'visible' : 'hidden' }
+  scene('s1', 0, 3); words($('h1'), t, 0.15, 0.22)
+  scene('s2', 3, 5.6); words($('h2'), t, 3.1, 0.2)
+  scene('s3', 5.6, 7.2)
+  $('bigLogo').style.transform = `scale(${mix(0.6, 1.08, ramp(t, 5.6, 1.6))})`
+
+  scene('s4', 7.2, 10.6)
+  const on = ramp(t, 8.9, 0.35, inOut)
+  $('knob').style.transform = `translateX(${mix(0, 80, on)}px) scaleX(${1 + Math.sin(Math.PI * on) * 0.25})`
+  $('toggle').style.background = on > 0.5 ? '#2dd4bf' : '#dfe3e3'
+  $('toggle').style.transform = `scale(${mix(0.6, 1, ramp(t, 7.6, 0.6, back))})`
+  $('h4a').style.opacity = ramp(t, 7.3, 0.4)
+  $('h4b').style.opacity = mix(0.15, 1, on)
+  $('s4').style.flexDirection = tall ? 'column' : 'row'
+
+  scene('s5', 10.6, 14.6)
+  const word = tiles[Math.min(5, Math.floor(Math.max(0, t - 11) / 0.45))][1]
+  $('h5').textContent = t < 13.7 ? L(word) : L('All of it.')
+  ;[...$('tiles').children].forEach((el, i) => {
+    const p = ramp(t, 11 + i * 0.45, 0.5, back)
+    el.style.left = spots[i][0] + 'px'
+    el.style.top = spots[i][1] + 'px'
+    el.style.opacity = clamp(p)
+    el.style.transform = `scale(${p}) translateY(${Math.sin(t * 2 + i) * 10}px)`
+  })
+
+  scene('s6', 14.6, 20.4)
+  const rise = ramp(t, 14.6, 0.9)
+  const scale = tall ? 1.5 : 0.9
+  const ph = $('phone')
+  ph.style.left = (W - 420) / 2 + 'px'
+  ph.style.top = (tall ? 620 : 215) + 'px'
+  ph.style.transform = `translateY(${mix(900, 0, rise)}px) scale(${scale})`
+  ph.style.transformOrigin = '50% 20%'
+  let screen = 'light-home', cap = L('Tap. Type. Done.')
+  if (t >= 16) screen = `light-qa-${Math.min(10, Math.floor((t - 16) / 0.2))}`
+  if (t >= 16) cap = t < 18.6 ? '4.50 + 12.90' : L('That’s $17.40.')
+  if (t >= 18.6) screen = 'light-home-after'
+  setSrc($('a'), shot(screen))
+  await $('a').decode()
+  $('b').style.display = 'none'
+  $('cap').textContent = cap
+  $('cap').style.top = (tall ? 250 : 70) + 'px'
+  const ding = ramp(t, 18.6, 0.4, back)
+  $('ding').style.opacity = clamp(ding)
+  $('ding').style.left = tall ? '420px' : '330px'
+  $('ding').style.top = tall ? '380px' : '520px'
+  $('ding').style.transform = `scale(${ding})`
+
+  document.querySelectorAll('.corner').forEach((c) => (c.style.opacity = t >= 20.4 && t < 23 ? 0 : 1))
+  scene('s7', 20.4, 23); words($('h7'), t, 20.5, 0.16)
+  const o8 = ramp(t, 23, 0.4)
+  $('s8').style.opacity = o8; $('s8').style.visibility = o8 ? 'visible' : 'hidden'
+  $('logo').style.transform = `scale(${mix(0.4, 1, ramp(t, 23.1, 0.7, back))})`
+  words($('h8'), t, 23.4)
+  $('h8').style.opacity = ramp(t, 23.4, 0.5)
+  $('tag').style.opacity = ramp(t, 23.9, 0.5)
+  $('url').style.opacity = ramp(t, 24.4, 0.5)
+}
+</script>
+</body>
+</html>

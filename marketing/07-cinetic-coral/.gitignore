@@ -1,0 +1,4 @@
+build/parts/
+build/stills/
+build/*.wav
+__pycache__/

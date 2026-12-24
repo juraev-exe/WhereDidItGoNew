@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { width:1080px; height:1920px; overflow:hidden; font-family:'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif; }
+  #stage { position:relative; width:1080px; height:1920px; }
+  .tag { display:inline-block; border:3px solid currentColor; padding:6px 18px; font:600 30px Consolas,monospace; }
+  #top { position:absolute; left:80px; right:80px; top:150px; display:flex; justify-content:space-between; align-items:center; }
+  #title { position:absolute; left:80px; right:60px; top:260px; font-size:92px; font-weight:700; letter-spacing:-.035em; line-height:1.05; }
+  .panel { position:absolute; left:80px; width:920px; height:430px; border-radius:36px; background:#131416; color:#f5f5f5; padding:50px; font-size:40px; }
+  .label { position:absolute; left:30px; top:-26px; padding:6px 20px; font:700 28px Consolas,monospace; background:#fff; color:#111; }
+  #without { top:500px; } #with { top:1000px; }
+  #cap { position:absolute; left:80px; right:80px; top:1520px; text-align:center; font-size:56px; font-weight:600; line-height:1.3; }
+  .ln { display:flex; justify-content:space-between; align-items:center; padding:20px 30px; margin-top:18px; background:#1f2124; border-radius:22px; }
+  .dim { color:#80848a; }
+  .big { font-size:96px; font-weight:700; letter-spacing:-.03em; }
+  .big.dim:lang(tg) { font-size:80px; } /* Tajik "Loading" is longer */
+  .btn { margin-top:30px; background:#2dd4bf; color:#04211d; border-radius:22px; text-align:center; padding:22px; font-weight:700; }
+  .bar { height:22px; border-radius:12px; background:#2a2d31; margin-top:16px; overflow:hidden; } .bar i { display:block; height:100%; border-radius:12px; }
+  #intro, #outro { position:absolute; inset:0; padding:200px 80px; }
+  #outro { text-align:left; }
+  ol { list-style:none; margin-top:60px; font-size:52px; line-height:1.9; }
+  ol span { font:600 32px Consolas,monospace; margin-right:30px; opacity:.6; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="intro"><div class="tag" data-l>MONEY</div><div id="n" style="font-size:520px;font-weight:700;line-height:1;margin-top:60px">7</div><div style="font-size:88px;font-weight:700;line-height:1.1;letter-spacing:-.03em" data-l>things your budget app should just do</div></div>
+  <div id="item">
+    <div id="top"><span class="tag" data-l>MONEY</span><span id="count" style="font:600 34px Consolas,monospace"></span></div>
+    <div id="title"></div>
+    <div class="panel" id="without"><div class="label" data-l>WITHOUT</div><div id="bad"></div></div>
+    <div class="panel" id="with"><div class="label" data-l>WITH</div><div id="good"></div></div>
+    <div id="cap"></div>
+  </div>
+  <div id="outro"><div class="tag" data-l>SAVE THIS</div><div style="font-size:96px;font-weight:700;letter-spacing:-.035em;line-height:1.1;margin-top:40px" data-l>WhereDidItGo<br>does all 7</div><ol id="list"></ol><div style="margin-top:80px;font-size:40px;font-weight:600">moneytracker-vert-nu.vercel.app</div></div>
+</div>
+<script src="strings.js"></script>
+<script src="anim.js"></script>
+<script>
+const ln = (a, b = '', cls = '') => `<div class="ln ${cls}"><span>${L(a)}</span><b>${b}</b></div>`
+const bar = (p, c) => `<div class="bar"><i style="width:${p}%;background:${c}"></i></div>`
+// [title, background, text colour, without(p), with(p), caption]  p runs 0..1 during the slide
+const items = [
+  ['Quick math', '#f28c38', '#111', () => `<span class="dim">${L('Open a calculator, add it up, come back.')}</span><div class="big" style="margin-top:40px">____</div>`,
+    (p) => `<div class="dim">${L('Amount')}</div><div class="big">${'4.50+12.90'.slice(0, Math.floor(p * 16))}</div><div style="color:#2dd4bf;font-size:64px;font-weight:700">${p > 0.65 ? '= $17.40' : ''}</div>`, 'Type the sum right in the box.'],
+  ['Works offline', '#8b18f0', '#fff', () => `<div class="big dim" style="margin-top:60px">${L('⏳ Loading…')}</div><div class="dim">${L('No signal, no ledger.')}</div>`,
+    (p) => ln('☕ Coffee', '−$4.50') + (p > 0.3 ? ln('🛒 Groceries', '−$48.20') : '') + (p > 0.6 ? ln('⛽ Fuel', '−$42.60') : ''), 'Your data lives on your phone.'],
+  ['No bank login', '#8cff2f', '#111', () => `<div class="dim">${L('Connect your bank')}</div>${ln('Username', '')}${ln('Password', '••••••')}`,
+    (p) => `<div class="big" style="margin-top:20px">${L('Start now')}</div><div class="dim">${L('No account. No password.')}</div><div class="btn" style="transform:scale(${p > 0.5 && p < 0.6 ? 0.95 : 1})">${L('Add first expense')}</div>`, 'Nothing to hand over.'],
+  ['Budget warnings', '#3353f5', '#fff', () => `<div class="dim">${L('End of the month:')}</div><div class="big" style="color:#ff6b6b;margin-top:50px">−$95.94</div>`,
+    (p) => `${ln('Food & Drink', `$${Math.round(496 * out(p))} / $400`)}${bar(Math.min(100, 124 * out(p)), p > 0.55 ? '#ff6b6b' : '#2dd4bf')}<div style="margin-top:30px;color:#ff6b6b">${p > 0.55 ? L('Over budget, and you know it today.') : ''}</div>`, 'See it before the month ends.'],
+  ['Split one receipt', '#f28c38', '#111', () => ln('Supermarket', '−$64.00') + `<div class="dim" style="margin-top:30px">${L('All filed under “Food”?')}</div>`,
+    (p) => ln('Supermarket', '$64.00') + (p > 0.3 ? ln('↳ Food', '$41.00') : '') + (p > 0.55 ? ln('↳ Home', '$23.00') : ''), 'One receipt, many categories.'],
+  ['Who owes who', '#8b18f0', '#fff', () => `<div class="dim" style="margin-top:50px">${L('“Did Alex pay me back?”')}</div><div class="big">🤷</div>`,
+    (p) => ln('Alex owes you', '$80') + bar(33 * out(p), '#8cff2f') + ln('You owe Sam', '$50') + bar(33 * out(p), '#ff6b6b'), 'IOUs with partial payments.'],
+  ['Hide your balance', '#8cff2f', '#111', () => `<div class="dim">${L('Someone looks over your shoulder')}</div><div class="big" style="margin-top:50px">$4,028.50 👀</div>`,
+    (p) => `<div class="dim">${L('Available balance')}</div><div class="big" style="margin-top:50px;filter:blur(${24 * ramp(p, 0.3, 0.2)}px)">$4,028.50</div><div class="dim" style="margin-top:20px">${L('Hidden with one tap')}</div>`, 'Blur it in one tap.'],
+]
+const INTRO = 2.8, EACH = 3.4, END = INTRO + EACH * items.length
+window.DURATION = END + 4.5
+window.cues = { whoosh: [...items.map((_, i) => INTRO + i * EACH), END], tick: items.map((_, i) => INTRO + i * EACH + 1), ding: [END + 0.6] }
+$('list').innerHTML = items.map((it, i) => `<li><span>0${i + 1}</span>${L(it[0])}</li>`).join('')
+window.ready = ready()
+window.seek = (t) => {
+  const idx = Math.floor((t - INTRO) / EACH)
+  const mode = t < INTRO ? 'intro' : t < END ? 'item' : 'outro'
+  for (const id of ['intro', 'item', 'outro']) $(id).style.display = id === mode ? 'block' : 'none'
+  if (mode === 'intro') {
+    document.body.style.background = '#8b18f0'; document.body.style.color = '#fff'
+    $('n').textContent = Math.max(1, Math.min(7, Math.floor(ramp(t, 0, 1.2) * 7)))
+    $('intro').style.transform = `scale(${mix(1.08, 1, ramp(t, 0, 0.8))})`
+  } else if (mode === 'item') {
+    const [title, bg, fg, bad, good, cap] = items[idx]
+    const p = (t - INTRO - idx * EACH) / EACH
+    document.body.style.background = bg; document.body.style.color = fg
+    $('count').textContent = `0${idx + 1} / 07`
+    $('title').textContent = L(title)
+    $('bad').innerHTML = bad(p)
+    $('good').innerHTML = good(clamp((p - 0.2) / 0.75))
+    $('cap').textContent = L(cap)
+    $('without').style.transform = `translateY(${mix(80, 0, ramp(p, 0, 0.14))}px)`
+    $('with').style.transform = `translateY(${mix(160, 0, ramp(p, 0.04, 0.18, back))}px)`
+    $('with').style.opacity = ramp(p, 0.04, 0.1)
+    $('cap').style.opacity = ramp(p, 0.3, 0.12)
+    $('title').style.transform = `translateX(${mix(-60, 0, ramp(p, 0, 0.14))}px)`
+  } else {
+    document.body.style.background = '#fbfbfa'; document.body.style.color = '#111'
+    ;[...$('list').children].forEach((li, i) => { li.style.opacity = ramp(t, END + 0.2 + i * 0.12, 0.3) })
+  }
+}
+</script>
+</body>
+</html>

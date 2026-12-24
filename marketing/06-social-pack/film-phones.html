@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { width:1080px; height:1350px; overflow:hidden; background:#f3f3f1; color:#151515; font-family:Cambria,Georgia,serif; }
+  #head { position:absolute; left:0; right:0; top:90px; text-align:center; font-size:78px; line-height:1.14; font-weight:700; letter-spacing:-.015em; }
+  #head .g { color:#8a8a88; }
+  #cam { position:absolute; left:0; top:0; width:1080px; height:1350px; transform-origin:0 0; }
+  .phone { position:absolute; padding:12px; border-radius:62px; background:#0d0f10; box-shadow:0 0 0 3px #9aa0a2, 0 50px 100px rgba(0,0,0,.28); }
+  .phone img { display:block; width:100%; border-radius:50px; }
+  #left { left:90px; top:380px; width:500px; }
+  #right { left:640px; top:500px; width:380px; }
+  #tap { position:absolute; width:70px; height:70px; margin:-35px; border-radius:50%; border:4px solid #fff; background:rgba(45,212,191,.45); }
+</style>
+</head>
+<body>
+<div id="head"></div>
+<div id="cam">
+  <div class="phone" id="left"><img id="l"></div>
+  <div class="phone" id="right"><img id="r"></div>
+  <div id="tap"></div>
+</div>
+<script src="strings.js"></script>
+<script src="anim.js"></script>
+<script>
+const names = ['dark-home', ...Array.from({ length: 11 }, (_, i) => `dark-qa-${i}`), 'dark-home-after', 'dark-insights', 'dark-activity', 'light-home', 'light-home-after']
+const cache = names.map((n) => Object.assign(new Image(), { src: shot(n) }))
+window.DURATION = 20
+window.cues = { whoosh: [2.6, 9.4, 12.4, 16], tick: [3.4, ...Array.from({ length: 10 }, (_, i) => 4.4 + i * 0.4)], ding: [9.4] }
+const heads = [[0, 'Spent some money?', 'Type it in seconds.'], [9.4, 'Added.', 'Your balance moved.'], [12.4, 'Then see', 'where it all went.'], [16, 'WhereDidItGo', 'Android and Web.']]
+window.ready = Promise.all(cache.map((i) => i.decode())).then(() => { $('l').src = shot('dark-home'); $('r').src = shot('light-home') }).then(ready)
+const set = async (el, n) => { if (el.getAttribute('src') !== shot(n)) el.src = shot(n); await el.decode() }
+
+window.seek = async (t) => {
+  const [at, a, b] = [...heads].reverse().find((h) => t >= h[0])
+  $('head').innerHTML = `<div class="g">${L(a)}</div><div>${L(b)}</div>`
+  $('head').style.opacity = at ? ramp(t, at, 0.5) : 1
+  $('head').style.transform = `translateY(${at ? mix(30, 0, ramp(t, at, 0.5)) : 0}px)`
+
+  let left = 'dark-home', right = 'light-home'
+  if (t >= 3.6) left = `dark-qa-${t < 4.4 ? 0 : Math.min(10, 1 + Math.floor((t - 4.4) / 0.4))}`
+  if (t >= 9.4) { left = 'dark-home-after'; right = 'light-home-after' }
+  if (t >= 12.4) left = 'dark-insights'
+  if (t >= 14.2) left = 'dark-activity'
+  if (t >= 16) left = 'dark-home-after'
+  await set($('l'), left); await set($('r'), right)
+
+  // Camera pushes in on the typing, then pulls back.
+  const z = ramp(t, 3.6, 0.9, inOut) - ramp(t, 8.8, 0.8, inOut)
+  const s = mix(1, 1.55, z)
+  $('cam').style.transform = `translate(${mix(0, -20, z)}px, ${mix(0, -520, z)}px) scale(${s})`
+  $('head').style.zIndex = 2
+  $('head').style.textShadow = z > 0 ? '0 0 30px #f3f3f1, 0 0 60px #f3f3f1' : 'none'
+  if (z > 0.05 && t < 9.4) $('head').style.opacity = 1 - z
+
+  const enter = ramp(t, 0, 1)
+  $('left').style.transform = `translateY(${mix(500, 0, enter)}px)`
+  $('right').style.transform = `translateY(${mix(700, 0, ramp(t, 0.2, 1))}px)`
+
+  // Tap on the add button before the sheet opens.
+  const p = clamp((t - 3.1) / 0.6)
+  $('tap').style.left = '340px'
+  $('tap').style.top = '1335px'
+  $('tap').style.opacity = t > 3.1 && t < 3.7 ? 1 : 0
+  $('tap').style.transform = `scale(${1 - Math.sin(Math.PI * p) * 0.35})`
+}
+</script>
+</body>
+</html>

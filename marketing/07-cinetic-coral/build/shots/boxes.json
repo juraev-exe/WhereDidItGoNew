@@ -1,0 +1,32 @@
+{
+  "qaAmount": {
+    "x": 17,
+    "y": 332.5,
+    "width": 356,
+    "height": 44
+  },
+  "scanPill": {
+    "x": 17,
+    "y": 261,
+    "width": 356,
+    "height": 37.5
+  },
+  "scanValues": {
+    "amount": "22.60",
+    "store": "GREEN BASKET MARKET",
+    "date": "2026-12-23",
+    "category": "Food & Drink"
+  },
+  "scanAmount": {
+    "x": 50,
+    "y": 414,
+    "width": 290,
+    "height": 53
+  },
+  "scanStore": {
+    "x": 50,
+    "y": 501,
+    "width": 290,
+    "height": 42.5
+  }
+}

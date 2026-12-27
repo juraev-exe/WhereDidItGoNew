@@ -170,3 +170,21 @@ async function toggleTheme(event: MouseEvent) {
   transform: scale(0.96);
 }
 </style>
+
+<style>
+/* On narrow screens (320px) the buttons drop to their own line instead of running off the right edge. */
+*:has(> .header-actions) {
+  flex-wrap: wrap;
+}
+
+*:has(> .header-actions) > .header-actions {
+  margin-left: auto;
+}
+
+/* 360px phones still fit one row with a tighter gap. */
+@media (max-width: 374px) {
+  :is(header, div):has(> .header-actions.header-actions) {
+    column-gap: var(--space-2);
+  }
+}
+</style>

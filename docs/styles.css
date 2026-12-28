@@ -1531,3 +1531,8 @@ html[lang='tg'] h3 {
     transition: none;
   }
 }
+
+/* the app icon is a square tile; round it where it sits beside the name */
+.brand img {
+  border-radius: 8px;
+}

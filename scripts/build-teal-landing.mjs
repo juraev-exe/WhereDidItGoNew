@@ -71,7 +71,7 @@ const COPY: Record<LocaleKey, any> = {
       ],
       links: [
         { label: "App Screens", href: "#features" },
-        { label: "Free vs Pro", href: "#pricing" },
+        { label: "Pricing", href: "#pricing" },
         { label: "FAQ", href: "#faq" },
       ],
       login: { label: "Open Web App", href: appHref("/") },
@@ -129,8 +129,8 @@ const COPY: Record<LocaleKey, any> = {
         "Passphrase-encrypted AES-GCM JSON backups and formula-sanitized CSV spreadsheet export",
       ],
       addon: {
-        title: "WhereDidItGo Pro (Optional Cloud Vault & Camera Receipt OCR)",
-        text: "Unlock multi-device Supabase Cloud Vault synchronization, instant camera receipt OCR via local Tesseract WASM, and zero mobile banner ads while keeping local-first storage.",
+        title: "WhereDidItGo Pro is free in the Android app",
+        text: "Every Pro feature is included at no cost: multi-device Supabase Cloud Vault synchronization, instant camera receipt OCR via local Tesseract WASM, and no mobile banner ads, while keeping local-first storage.",
       },
       note: "MIT open-source codebase · Signed v1.1.10 Android APK (12.2 MB, versionCode 17).",
     },
@@ -253,8 +253,8 @@ const COPY: Record<LocaleKey, any> = {
         "Зашифрованные паролем JSON-бэкапы AES-GCM и защищённый экспорт в таблицы CSV",
       ],
       addon: {
-        title: "WhereDidItGo Pro (облачное хранилище и камера-сканер чеков)",
-        text: "Синхронизация между устройствами через Supabase Cloud Vault, мгновенное распознавание чеков камерой и отключение баннеров при сохранении локальной базы.",
+        title: "WhereDidItGo Pro бесплатно в приложении для Android",
+        text: "Все функции Pro доступны бесплатно: синхронизация между устройствами через Supabase Cloud Vault, мгновенное распознавание чеков камерой и никаких баннеров, при сохранении локальной базы.",
       },
       note: "Открытый код MIT · Подписанный Android APK v1.1.10 (12.2 МБ, versionCode 17).",
     },
@@ -377,8 +377,8 @@ const COPY: Record<LocaleKey, any> = {
         "Нусхаҳои эҳтиётии рамзгузоришудаи AES-GCM JSON ва содироти бехатар ба CSV",
       ],
       addon: {
-        title: "WhereDidItGo Pro (анбори абрӣ ва сканери чекҳо бо камера)",
-        text: "Ҳамоҳангсозӣ байни дастгоҳҳо тавассути Supabase Cloud Vault, хондани фаврии чекҳо бо камера ва истифода бе таблиғот.",
+        title: "WhereDidItGo Pro дар барномаи Android ройгон аст",
+        text: "Ҳамаи имкониятҳои Pro ройгонанд: ҳамоҳангсозӣ байни дастгоҳҳо тавассути Supabase Cloud Vault, хондани фаврии чекҳо бо камера ва истифода бе таблиғот.",
       },
       note: "Рамзи кушодаи MIT · Файли имзошудаи Android APK v1.1.10 (12.2 МБ, versionCode 17).",
     },

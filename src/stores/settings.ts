@@ -17,6 +17,7 @@ import type { AppFont, ColorScheme, CurrencyPosition, HeroMetric, NavLabelStyle,
 
 const VALID_COLOR_SCHEMES: ColorScheme[] = [
   'teal', 'blue', 'rose', 'amber', 'obsidian', 'luxury-navy', 'navy-cyan',
+  'riviera', 'harbor', 'grove', 'signal', 'orchard',
 ]
 
 function isColorScheme(value: string | undefined | null): value is ColorScheme {

@@ -1,0 +1,357 @@
+/* Full-surface palettes: unlike the accent schemes in tokens.css these also
+   tint backgrounds and text, so every mode sets the same list of tokens. */
+
+/* Sand Linen #D4AF83 · Soft Ivory #F3ECDE · Terracotta #A9501C · Riviera Blue #183451 */
+[data-color-scheme='riviera'] {
+  --color-primary: #a24d1b;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #e7d3bf;
+  --color-on-primary-container: #183451;
+  --color-tertiary: #183451;
+  --color-secondary-container: #ede1ce;
+  --color-on-secondary-container: #183451;
+  --color-background: #f3ecde;
+  --color-on-background: #183451;
+  --color-surface: #fbf8f3;
+  --color-on-surface: #183451;
+  --color-surface-container: #ede1ce;
+  --color-surface-container-high: #e2d8c8;
+  --color-surface-container-highest: #d6cec0;
+  --color-surface-variant: #f3ecde;
+  --color-on-surface-variant: #546777;
+  --color-muted: #546678;
+  --color-outline: rgba(24, 52, 81, 0.16);
+  --color-outline-variant: rgba(24, 52, 81, 0.09);
+  --color-expense: #b91c1c;
+  --color-income: #137337;
+}
+[data-theme='dark'][data-color-scheme='riviera'] {
+  --color-primary: #d4af83;
+  --color-on-primary: #081019;
+  --color-primary-container: #333537;
+  --color-on-primary-container: #f3ecde;
+  --color-tertiary: #c96f3d;
+  --color-secondary-container: #1b2631;
+  --color-on-secondary-container: #f3ecde;
+  --color-background: #0b1724;
+  --color-on-background: #f3ecde;
+  --color-surface: #131e2b;
+  --color-on-surface: #f3ecde;
+  --color-surface-container: #1b2631;
+  --color-surface-container-high: #262f39;
+  --color-surface-container-highest: #303942;
+  --color-surface-variant: #1b2631;
+  --color-on-surface-variant: #b2b0aa;
+  --color-muted: #9b9b97;
+  --color-outline: rgba(243, 236, 222, 0.16);
+  --color-outline-variant: rgba(243, 236, 222, 0.09);
+  --color-expense: #f87171;
+  --color-income: #4ade80;
+}
+[data-theme='oled'][data-color-scheme='riviera'] {
+  --color-primary: #d4af83;
+  --color-on-primary: #000000;
+  --color-primary-container: #2a231a;
+  --color-on-primary-container: #f3ecde;
+  --color-tertiary: #c96f3d;
+  --color-secondary-container: #161514;
+  --color-on-secondary-container: #f3ecde;
+  --color-background: #000000;
+  --color-on-background: #f3ecde;
+  --color-surface: #0b0b0a;
+  --color-on-surface: #f3ecde;
+  --color-surface-container: #161514;
+  --color-surface-container-high: #201f1d;
+  --color-surface-container-highest: #292826;
+  --color-surface-variant: #161514;
+  --color-on-surface-variant: #afaaa0;
+  --color-muted: #97928a;
+  --color-outline: rgba(243, 236, 222, 0.16);
+  --color-outline-variant: rgba(243, 236, 222, 0.09);
+  --color-expense: #f87171;
+  --color-income: #4ade80;
+}
+
+/* Sand #E5E1DD · Teal #407E8C · Gold #A58D66 · Navy #083A4F */
+[data-color-scheme='harbor'] {
+  --color-primary: #083a4f;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #c2c6c6;
+  --color-on-primary-container: #083a4f;
+  --color-tertiary: #407e8c;
+  --color-secondary-container: #d8d9d7;
+  --color-on-secondary-container: #083a4f;
+  --color-background: #e5e1dd;
+  --color-on-background: #083a4f;
+  --color-surface: #f6f5f3;
+  --color-on-surface: #083a4f;
+  --color-surface-container: #d8d9d7;
+  --color-surface-container-high: #ced1d0;
+  --color-surface-container-highest: #c1c8c8;
+  --color-surface-variant: #e5e1dd;
+  --color-on-surface-variant: #406473;
+  --color-muted: #3f6473;
+  --color-outline: rgba(8, 58, 79, 0.16);
+  --color-outline-variant: rgba(8, 58, 79, 0.09);
+  --color-expense: #b91c1c;
+  --color-income: #126c33;
+}
+[data-theme='dark'][data-color-scheme='harbor'] {
+  --color-primary: #a58d66;
+  --color-on-primary: #020f15;
+  --color-primary-container: #232e2c;
+  --color-on-primary-container: #e5e1dd;
+  --color-tertiary: #407e8c;
+  --color-secondary-container: #13242b;
+  --color-on-secondary-container: #e5e1dd;
+  --color-background: #03161e;
+  --color-on-background: #e5e1dd;
+  --color-surface: #0b1d25;
+  --color-on-surface: #e5e1dd;
+  --color-surface-container: #13242b;
+  --color-surface-container-high: #1d2d34;
+  --color-surface-container-highest: #27363d;
+  --color-surface-variant: #13242b;
+  --color-on-surface-variant: #a6a8a8;
+  --color-muted: #8f9494;
+  --color-outline: rgba(229, 225, 221, 0.16);
+  --color-outline-variant: rgba(229, 225, 221, 0.09);
+  --color-expense: #f87171;
+  --color-income: #4ade80;
+}
+[data-theme='oled'][data-color-scheme='harbor'] {
+  --color-primary: #a58d66;
+  --color-on-primary: #000000;
+  --color-primary-container: #211c14;
+  --color-on-primary-container: #e5e1dd;
+  --color-tertiary: #407e8c;
+  --color-secondary-container: #151414;
+  --color-on-secondary-container: #e5e1dd;
+  --color-background: #000000;
+  --color-on-background: #e5e1dd;
+  --color-surface: #0a0a0a;
+  --color-on-surface: #e5e1dd;
+  --color-surface-container: #151414;
+  --color-surface-container-high: #1e1d1d;
+  --color-surface-container-highest: #272626;
+  --color-surface-variant: #151414;
+  --color-on-surface-variant: #a5a29f;
+  --color-muted: #8e8c89;
+  --color-outline: rgba(229, 225, 221, 0.16);
+  --color-outline-variant: rgba(229, 225, 221, 0.09);
+  --color-expense: #f87171;
+  --color-income: #4ade80;
+}
+
+/* Tangerine #EB7D00 · Vanilla #EBE3A7 · Brunswick Green #2C5745 · Drab Dark Brown #2E2910 */
+[data-color-scheme='grove'] {
+  --color-primary: #2c5745;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #d8ddcb;
+  --color-on-primary-container: #2e2910;
+  --color-tertiary: #d87300;
+  --color-secondary-container: #f8f5e0;
+  --color-on-secondary-container: #2e2910;
+  --color-background: #f9f7e5;
+  --color-on-background: #2e2910;
+  --color-surface: #fdfcf6;
+  --color-on-surface: #2e2910;
+  --color-surface-container: #f8f5e0;
+  --color-surface-container-high: #eeebd6;
+  --color-surface-container-highest: #e2dfc9;
+  --color-surface-variant: #f9f7e5;
+  --color-on-surface-variant: #67634c;
+  --color-muted: #736f59;
+  --color-outline: rgba(46, 41, 16, 0.16);
+  --color-outline-variant: rgba(46, 41, 16, 0.09);
+  --color-expense: #b91c1c;
+  --color-income: #15803d;
+}
+[data-theme='dark'][data-color-scheme='grove'] {
+  --color-primary: #eb7d00;
+  --color-on-primary: #0f0d05;
+  --color-primary-container: #402706;
+  --color-on-primary-container: #ebe3a7;
+  --color-tertiary: #4e7263;
+  --color-secondary-container: #242112;
+  --color-on-secondary-container: #ebe3a7;
+  --color-background: #151207;
+  --color-on-background: #ebe3a7;
+  --color-surface: #1c190d;
+  --color-on-surface: #ebe3a7;
+  --color-surface-container: #242112;
+  --color-surface-container-high: #2e2a19;
+  --color-surface-container-highest: #373321;
+  --color-surface-variant: #242112;
+  --color-on-surface-variant: #afa87a;
+  --color-muted: #9a946a;
+  --color-outline: rgba(235, 227, 167, 0.16);
+  --color-outline-variant: rgba(235, 227, 167, 0.09);
+  --color-expense: #f87171;
+  --color-income: #4ade80;
+}
+[data-theme='oled'][data-color-scheme='grove'] {
+  --color-primary: #eb7d00;
+  --color-on-primary: #000000;
+  --color-primary-container: #2f1900;
+  --color-on-primary-container: #ebe3a7;
+  --color-tertiary: #456b5b;
+  --color-secondary-container: #15140f;
+  --color-on-secondary-container: #ebe3a7;
+  --color-background: #000000;
+  --color-on-background: #ebe3a7;
+  --color-surface: #0b0a08;
+  --color-on-surface: #ebe3a7;
+  --color-surface-container: #15140f;
+  --color-surface-container-high: #1f1e16;
+  --color-surface-container-highest: #28271c;
+  --color-surface-variant: #15140f;
+  --color-on-surface-variant: #a9a378;
+  --color-muted: #928d68;
+  --color-outline: rgba(235, 227, 167, 0.16);
+  --color-outline-variant: rgba(235, 227, 167, 0.09);
+  --color-expense: #f87171;
+  --color-income: #4ade80;
+}
+
+/* White #F9F9F9 · Blue #004E72 · Orange #FF6E42 · Navy Blue #092634 */
+[data-color-scheme='signal'] {
+  --color-primary: #004e72;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #d1dee3;
+  --color-on-primary-container: #092634;
+  --color-tertiary: #db5f39;
+  --color-secondary-container: #e5ebee;
+  --color-on-secondary-container: #092634;
+  --color-background: #f9f9f9;
+  --color-on-background: #092634;
+  --color-surface: #fdfdfd;
+  --color-on-surface: #092634;
+  --color-surface-container: #e5ebee;
+  --color-surface-container-high: #dae1e5;
+  --color-surface-container-highest: #cdd5da;
+  --color-surface-variant: #f9f9f9;
+  --color-on-surface-variant: #4c616b;
+  --color-muted: #596c76;
+  --color-outline: rgba(9, 38, 52, 0.16);
+  --color-outline-variant: rgba(9, 38, 52, 0.09);
+  --color-expense: #b91c1c;
+  --color-income: #147839;
+}
+[data-theme='dark'][data-color-scheme='signal'] {
+  --color-primary: #ff6e42;
+  --color-on-primary: #041016;
+  --color-primary-container: #372826;
+  --color-on-primary-container: #f9f9f9;
+  --color-tertiary: #387591;
+  --color-secondary-container: #16272e;
+  --color-on-secondary-container: #f9f9f9;
+  --color-background: #05171f;
+  --color-on-background: #f9f9f9;
+  --color-surface: #0e1f27;
+  --color-on-surface: #f9f9f9;
+  --color-surface-container: #16272e;
+  --color-surface-container-high: #213138;
+  --color-surface-container-highest: #2c3b42;
+  --color-surface-variant: #16272e;
+  --color-on-surface-variant: #b5babc;
+  --color-muted: #9ca3a6;
+  --color-outline: rgba(249, 249, 249, 0.16);
+  --color-outline-variant: rgba(249, 249, 249, 0.09);
+  --color-expense: #f87171;
+  --color-income: #4ade80;
+}
+[data-theme='oled'][data-color-scheme='signal'] {
+  --color-primary: #ff6e42;
+  --color-on-primary: #000000;
+  --color-primary-container: #33160d;
+  --color-on-primary-container: #f9f9f9;
+  --color-tertiary: #296a89;
+  --color-secondary-container: #161616;
+  --color-on-secondary-container: #f9f9f9;
+  --color-background: #000000;
+  --color-on-background: #f9f9f9;
+  --color-surface: #0b0b0b;
+  --color-on-surface: #f9f9f9;
+  --color-surface-container: #161616;
+  --color-surface-container-high: #202020;
+  --color-surface-container-highest: #2a2a2a;
+  --color-surface-variant: #161616;
+  --color-on-surface-variant: #b3b3b3;
+  --color-muted: #9a9a9a;
+  --color-outline: rgba(249, 249, 249, 0.16);
+  --color-outline-variant: rgba(249, 249, 249, 0.09);
+  --color-expense: #f87171;
+  --color-income: #4ade80;
+}
+
+/* Dun #E8D1BA · Gamboge #EDA335 · Brunswick Green #2A5945 · Celadon #9DD0B6 */
+[data-color-scheme='orchard'] {
+  --color-primary: #2a5945;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #d5d5ca;
+  --color-on-primary-container: #14291f;
+  --color-tertiary: #af7927;
+  --color-secondary-container: #f3e8dc;
+  --color-on-secondary-container: #14291f;
+  --color-background: #f6ede3;
+  --color-on-background: #14291f;
+  --color-surface: #fcf9f5;
+  --color-on-surface: #14291f;
+  --color-surface-container: #f3e8dc;
+  --color-surface-container-high: #e8ded3;
+  --color-surface-container-highest: #dad3c7;
+  --color-surface-variant: #f6ede3;
+  --color-on-surface-variant: #536056;
+  --color-muted: #616c62;
+  --color-outline: rgba(20, 41, 31, 0.16);
+  --color-outline-variant: rgba(20, 41, 31, 0.09);
+  --color-expense: #b91c1c;
+  --color-income: #147839;
+}
+[data-theme='dark'][data-color-scheme='orchard'] {
+  --color-primary: #9dd0b6;
+  --color-on-primary: #08100d;
+  --color-primary-container: #283c33;
+  --color-on-primary-container: #e8d1ba;
+  --color-tertiary: #eda335;
+  --color-secondary-container: #1a241e;
+  --color-on-secondary-container: #e8d1ba;
+  --color-background: #0b1712;
+  --color-on-background: #e8d1ba;
+  --color-surface: #131e18;
+  --color-on-surface: #e8d1ba;
+  --color-surface-container: #1a241e;
+  --color-surface-container-high: #242c25;
+  --color-surface-container-highest: #2e352d;
+  --color-surface-variant: #1a241e;
+  --color-on-surface-variant: #aa9d8b;
+  --color-muted: #948a7a;
+  --color-outline: rgba(232, 209, 186, 0.16);
+  --color-outline-variant: rgba(232, 209, 186, 0.09);
+  --color-expense: #f87171;
+  --color-income: #4ade80;
+}
+[data-theme='oled'][data-color-scheme='orchard'] {
+  --color-primary: #9dd0b6;
+  --color-on-primary: #000000;
+  --color-primary-container: #1f2a24;
+  --color-on-primary-container: #e8d1ba;
+  --color-tertiary: #eda335;
+  --color-secondary-container: #151311;
+  --color-on-secondary-container: #e8d1ba;
+  --color-background: #000000;
+  --color-on-background: #e8d1ba;
+  --color-surface: #0a0908;
+  --color-on-surface: #e8d1ba;
+  --color-surface-container: #151311;
+  --color-surface-container-high: #1e1b18;
+  --color-surface-container-highest: #272420;
+  --color-surface-variant: #151311;
+  --color-on-surface-variant: #a79686;
+  --color-muted: #908273;
+  --color-outline: rgba(232, 209, 186, 0.16);
+  --color-outline-variant: rgba(232, 209, 186, 0.09);
+  --color-expense: #f87171;
+  --color-income: #4ade80;
+}

@@ -133,6 +133,11 @@ export type ColorScheme =
   | 'obsidian'
   | 'luxury-navy'
   | 'navy-cyan'
+  | 'riviera'
+  | 'harbor'
+  | 'grove'
+  | 'signal'
+  | 'orchard'
 /** Bottom nav tab style: icon + text label, or icon only (more room per tab). */
 export type NavLabelStyle = 'labels' | 'icons'
 export type AppFont =

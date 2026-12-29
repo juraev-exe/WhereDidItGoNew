@@ -4,6 +4,7 @@ import App from './App.vue'
 import router from './app/router'
 import i18n from './i18n'
 import './styles/tokens.css'
+import './styles/palettes.css'
 import './styles/globals.css'
 
 const app = createApp(App)

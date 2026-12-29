@@ -17,7 +17,8 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const settings = useSettingsStore()
 
-const COLOR_SCHEMES: { id: ColorScheme; label: string; color: string }[] = [
+/** `swatch` lists a full palette's four colours; accent schemes show one. */
+const COLOR_SCHEMES: { id: ColorScheme; label: string; color: string; swatch?: string[] }[] = [
   { id: 'teal', label: 'Emerald Teal', color: '#0b6e6a' },
   { id: 'blue', label: 'Ocean Blue', color: '#1d4ed8' },
   { id: 'amber', label: 'Sunset Amber', color: '#b45309' },
@@ -25,7 +26,18 @@ const COLOR_SCHEMES: { id: ColorScheme; label: string; color: string }[] = [
   { id: 'luxury-navy', label: 'Midnight Coral', color: '#c2410c' },
   { id: 'navy-cyan', label: 'Navy Cyan', color: '#0e7490' },
   { id: 'rose', label: 'Rose Coral', color: '#be123c' },
+  { id: 'riviera', label: 'Riviera', color: '#a9501c', swatch: ['#f3ecde', '#d4af83', '#a9501c', '#183451'] },
+  { id: 'harbor', label: 'Harbor', color: '#407e8c', swatch: ['#e5e1dd', '#407e8c', '#a58d66', '#083a4f'] },
+  { id: 'grove', label: 'Grove', color: '#2c5745', swatch: ['#ebe3a7', '#eb7d00', '#2c5745', '#2e2910'] },
+  { id: 'signal', label: 'Signal', color: '#ff6e42', swatch: ['#f9f9f9', '#004e72', '#ff6e42', '#092634'] },
+  { id: 'orchard', label: 'Orchard', color: '#eda335', swatch: ['#e8d1ba', '#eda335', '#2a5945', '#9dd0b6'] },
 ]
+
+function swatchBackground(s: (typeof COLOR_SCHEMES)[number]) {
+  if (!s.swatch) return s.color
+  const [a, b, c, d] = s.swatch
+  return `conic-gradient(${a} 0 25%, ${b} 0 50%, ${c} 0 75%, ${d} 0)`
+}
 
 const FONT_FAMILIES: { id: AppFont; label: string; fontStyle: string; sample: string }[] = [
   { id: 'system', label: 'SF Pro / System', fontStyle: '-apple-system, sans-serif', sample: 'Aa 123' },
@@ -134,7 +146,7 @@ async function onLocale(code: string) {
           :title="s.label"
           @click="onColorScheme(s.id)"
         >
-          <span class="scheme-preview" :style="{ background: s.color }">
+          <span class="scheme-preview" :style="{ background: swatchBackground(s) }">
             <Check v-if="settings.colorScheme === s.id" :size="16" stroke-width="1.75" class="scheme-check" />
           </span>
           <span class="scheme-label">{{ s.label }}</span>
@@ -331,6 +343,7 @@ async function onLocale(code: string) {
 
 .scheme-check {
   color: #ffffff;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.8));
 }
 
 .scheme-label {

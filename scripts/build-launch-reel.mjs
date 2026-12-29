@@ -188,7 +188,7 @@ function buildHtml() {
 
   <div class="topbar">
     <div class="brand"><img src="${logoUrl}" alt="" /><b>WhereDidItGo</b></div>
-    <div class="pill" id="topPill">Local-first finance · v1.1.10</div>
+    <div class="pill" id="topPill">Local-first finance · v1.1.11</div>
   </div>
 
   <div class="stage">

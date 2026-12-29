@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { ChevronDown } from '@lucide/vue'
 import { formatMoney } from '@/lib/money'
-import { shortMonthLabel, weekdayDayLabel } from '@/lib/dates'
+import { shortMonthLabel, weekdayDayLabel, weekdayLabels } from '@/lib/dates'
 import { useSettingsStore } from '@/stores/settings'
 
 export interface ActivityDay {
@@ -35,6 +36,26 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const settings = useSettingsStore()
+
+// Collapsing keeps the newest entries within reach. The choice is remembered.
+const COLLAPSED_KEY = 'wdg_heatmap_collapsed'
+function readCollapsed(): boolean {
+  try {
+    return localStorage.getItem(COLLAPSED_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+const collapsed = ref(readCollapsed())
+function toggleCollapsed() {
+  collapsed.value = !collapsed.value
+  activeTip.value = null
+  try {
+    localStorage.setItem(COLLAPSED_KEY, collapsed.value ? '1' : '0')
+  } catch {
+    // Storage can be blocked; the toggle still works for this visit.
+  }
+}
 
 const DAY_MS = 86_400_000
 const LEVELS = [0, 1, 2, 3, 4] as const
@@ -141,10 +162,13 @@ const model = computed(() => {
   }
 })
 
-// Weekday indicators (Mon, Wed, Fri)
+// Only Monday, Wednesday and Friday are labelled, whichever day the week starts on.
 const weekdayLabelsList = computed(() => {
-  // If Monday start: 0=Mon, 1=Tue, 2=Wed, 3=Thu, 4=Fri, 5=Sat, 6=Sun
-  return ['Mon', '', 'Wed', '', 'Fri', '', '']
+  const names = weekdayLabels(settings.intlLocale, 'short')
+  return Array.from({ length: 7 }, (_, row) => {
+    const day = (props.weekStartsOn + row) % 7
+    return day === 1 || day === 3 || day === 5 ? names[day]! : ''
+  })
 })
 
 function formatDayTooltip(dateStr: string): string {
@@ -189,16 +213,24 @@ function togglePinnedLevel(level: number) {
     <!-- Top Summary Line -->
     <div class="heatmap-header">
       <div class="header-summary">
-        <strong class="total-count">{{ model.total }}</strong>
         <span class="period-text">
           {{ t('activity.transactionsCount', { count: model.total }) }} {{ period }}
         </span>
       </div>
       <slot name="actions" />
+      <button
+        type="button"
+        class="collapse-btn"
+        :aria-expanded="!collapsed"
+        :aria-label="collapsed ? t('activity.showHeatmap') : t('activity.hideHeatmap')"
+        @click="toggleCollapsed"
+      >
+        <ChevronDown :size="18" :class="{ 'is-open': !collapsed }" />
+      </button>
     </div>
 
     <!-- Scrollable Heatmap Grid -->
-    <div class="scroller">
+    <div v-show="!collapsed" class="scroller">
       <div class="canvas" :style="{ '--weeks': model.weeks }">
         <!-- Month Labels Row -->
         <div class="months-row" aria-hidden="true">
@@ -254,7 +286,7 @@ function togglePinnedLevel(level: number) {
     </div>
 
     <!-- Legend -->
-    <div class="heatmap-legend">
+    <div v-show="!collapsed" class="heatmap-legend">
       <span class="legend-label">{{ t('common.less', 'Less') }}</span>
       <div class="legend-swatches" role="group">
         <button
@@ -311,6 +343,32 @@ function togglePinnedLevel(level: number) {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.header-summary {
+  flex: 1;
+}
+
+.collapse-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: -8px -10px -8px 0;
+  border: none;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.collapse-btn svg {
+  transition: transform var(--duration-fast);
+}
+
+.collapse-btn svg.is-open {
+  transform: rotate(180deg);
 }
 
 .header-summary {
@@ -318,15 +376,6 @@ function togglePinnedLevel(level: number) {
   align-items: baseline;
   gap: var(--space-2);
   text-wrap: balance;
-}
-
-.total-count {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--color-on-surface);
-  letter-spacing: var(--tracking-title);
-  font-variant-numeric: tabular-nums;
 }
 
 .period-text {

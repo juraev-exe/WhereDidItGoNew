@@ -101,7 +101,7 @@ async function handleCreateSnapshot() {
 async function handleSignOut() {
   await supabaseStore.logout()
   void tickFeedback()
-  emit('notify', t('supabase.signedOut', 'Signed out of Supabase.'))
+  emit('notify', t('supabase.signedOut', 'Signed out of cloud sync.'))
 }
 
 async function openCloudRestoreSheet() {
@@ -388,7 +388,7 @@ async function executeReset() {
     />
 
     <!-- Supabase Cloud Sync & Vault -->
-    <h3 class="section-title">{{ t('supabase.cloudSyncTitle', 'Supabase Cloud Sync & Vault') }}</h3>
+    <h3 class="section-title">{{ t('supabase.cloudSyncTitle', 'Cloud Sync & Vault') }}</h3>
     <div class="grouped-section">
       <!-- When Not Connected -->
       <button
@@ -402,7 +402,7 @@ async function executeReset() {
             <Cloud :size="18" />
           </div>
           <div class="row-label">
-            <span class="title">{{ t('supabase.notConnected', 'Connect Supabase Account') }}</span>
+            <span class="title">{{ t('supabase.notConnected', 'Connect cloud account') }}</span>
             <span class="subtitle">{{ t('supabase.notConnectedSub', 'TLS-protected cross-device sync & cloud snapshots') }}</span>
           </div>
         </div>
@@ -449,7 +449,7 @@ async function executeReset() {
             </div>
             <div class="row-label">
               <span class="title">{{ supabaseStore.isSyncing ? t('supabase.syncing', 'Syncing…') : t('supabase.syncNow', 'Sync Now') }}</span>
-              <span class="subtitle">{{ t('supabase.syncNowSub', 'Synchronize transactions and balances with Supabase') }}</span>
+              <span class="subtitle">{{ t('supabase.syncNowSub', 'Synchronize transactions and balances with your cloud account') }}</span>
             </div>
           </div>
         </button>

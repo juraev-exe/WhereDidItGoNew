@@ -67,7 +67,7 @@ function onOpenReset() {
           {{
             t(
               'settings.complianceSub',
-              'Your financial records are stored on this device by default. Cloud Vault sync (Supabase) and camera receipt OCR are strictly opt-in, and Pro removes all mobile ads.',
+              'Your financial records are stored on this device by default. Cloud Vault sync (Supabase) and camera receipt OCR are strictly opt-in.',
             )
           }}
         </span>
@@ -120,7 +120,7 @@ function onOpenReset() {
           </div>
           <div class="row-label">
             <span class="title">{{ t('settings.refundPolicy', 'Refund Policy') }}</span>
-            <span class="subtitle">{{ t('settings.refundPolicyDesc', 'Google Play, Apple & Web refund rules, transparent pricing') }}</span>
+            <span class="subtitle">{{ t('settings.refundPolicyDesc', 'The app is free, help with past purchases') }}</span>
           </div>
         </div>
         <div class="row-right">

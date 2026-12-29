@@ -420,7 +420,7 @@ h1 {
 /* Segmented Pill Navigation matching Budgets style */
 .seg {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-1);
   padding: var(--space-1);
   background: var(--color-surface-container);
@@ -436,8 +436,11 @@ h1 {
   background: transparent;
   border: none;
   cursor: pointer;
-  white-space: nowrap;
-  padding: 0 var(--space-2);
+  /* Long labels (Tajik, Russian) wrap instead of pushing the page sideways. */
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  padding: var(--space-1) var(--space-1);
   display: flex;
   align-items: center;
   justify-content: center;

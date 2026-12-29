@@ -12,13 +12,16 @@ import { useAccountsStore } from '@/stores/accounts'
 import { useCategoriesStore } from '@/stores/categories'
 import { useTransactionsStore } from '@/stores/transactions'
 import { monthKey, isInMonth } from '@/lib/dates'
+import { PRO_IS_FREE } from '@/lib/pricing'
+
+export { PRO_IS_FREE }
 
 export const MAX_FREE_ACCOUNTS = 2
 export const MAX_FREE_MONTHLY_TXS = 100
 export const MAX_FREE_CATEGORIES = 15
 
 export const usePremiumStore = defineStore('premium', () => {
-  const isPremiumUser = ref(false)
+  const isPremiumUser = ref(PRO_IS_FREE)
   const isRewardedPassActive = ref(false)
   const paywallOpen = ref(false)
   const paywallReason = ref<string>('')
@@ -39,6 +42,7 @@ export const usePremiumStore = defineStore('premium', () => {
   }
 
   async function load(force = false) {
+    if (PRO_IS_FREE) return
     const isPurchased = await PremiumManager.checkStatus(force)
     isRewardedPassActive.value = hasActiveRewardedPass()
     isPremiumUser.value = isPurchased || isRewardedPassActive.value

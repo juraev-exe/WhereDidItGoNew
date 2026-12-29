@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { addMonths, format } from 'date-fns'
+import { addMonths } from 'date-fns'
 import {
   ArrowDownNarrowWide,
   ArrowUpNarrowWide,
@@ -12,6 +12,8 @@ import {
   TrendingDown,
 } from '@lucide/vue'
 import MoneyText from '@/components/ui/MoneyText.vue'
+import { shortMonthLabel } from '@/lib/dates'
+import { useSettingsStore } from '@/stores/settings'
 import { tickFeedback } from '@/services/native/haptics'
 import type { Debt } from '@/types/finance'
 
@@ -20,6 +22,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
+const settings = useSettingsStore()
 
 const isExpanded = ref(true)
 const strategy = ref<'snowball' | 'avalanche'>('snowball')
@@ -119,7 +122,7 @@ const simulation = computed(() => {
   while (currentRemaining > 0 && monthIndex < maxMonths) {
     monthIndex++
     const monthDate = addMonths(startDate, monthIndex)
-    const dateStr = format(monthDate, 'MMM yyyy')
+    const dateStr = `${shortMonthLabel(monthDate, settings.intlLocale)} ${monthDate.getFullYear()}`
 
     let available = paymentPerMonth
     const newlySettled: string[] = []
@@ -249,7 +252,7 @@ const simulation = computed(() => {
             {{ t('debts.projectedDebtFree', 'Projected Debt-Free:') }} <span class="highlight-date">{{ simulation.debtFreeDate }}</span>
           </p>
           <p class="banner-sub">
-            {{ t('debts.payoffProjectionStart', 'At') }} <MoneyText :amount="monthlyPayment" />/{{ t('common.mo', 'mo') }}, {{ t('debts.payoffProjectionEnd', { count: borrowedDebts.length, months: simulation.monthsCount }) }}
+            {{ t('debts.payoffProjectionStart', 'At') }} <MoneyText :amount="monthlyPayment" />/{{ t('common.mo', 'mo') }}, {{ t(borrowedDebts.length === 1 ? 'debts.payoffProjectionOne' : 'debts.payoffProjectionEnd', { count: borrowedDebts.length, months: simulation.monthsCount }) }}
           </p>
         </div>
       </div>

@@ -81,7 +81,7 @@ async function handleSubmit() {
 <template>
   <BottomSheet
     :open="open"
-    :title="t('supabase.cloudAccount', 'Supabase Cloud Account')"
+    :title="t('supabase.cloudAccount', 'Cloud Account')"
     @close="emit('close')"
   >
     <div class="auth-modal-content">

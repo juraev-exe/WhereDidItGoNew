@@ -10,6 +10,7 @@ import { RevenueCatUI, PAYWALL_RESULT } from '@revenuecat/purchases-capacitor-ui
 import { Purchases as WebPurchases, type CustomerInfo as WebCustomerInfo } from '@revenuecat/purchases-js'
 import { Preferences } from '@capacitor/preferences'
 import { isNative, platform } from '@/lib/platform'
+import { PRO_IS_FREE } from '@/lib/pricing'
 
 const PREMIUM_KEY = 'wdg_is_premium'
 
@@ -147,6 +148,8 @@ function currentApiKey(): string {
 }
 
 export function isConfigured(): boolean {
+  // Nothing is for sale, so the SDK must not start or contact RevenueCat.
+  if (PRO_IS_FREE) return false
   return isBillingConfiguredForEnv({
     native: isNative(),
     platformName: platform(),

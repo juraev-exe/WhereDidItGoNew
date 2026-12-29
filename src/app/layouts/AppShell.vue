@@ -137,6 +137,8 @@ watch(
       :class="{ 'nav-bottom-scrim--hidden': ui.isAnyModalOpen }"
       aria-hidden="true"
     />
+    <!-- Keeps page text from running behind Android's back and home buttons, on every page. -->
+    <div class="system-bar-scrim" aria-hidden="true" />
     <Transition name="nav-slide">
       <MobileBottomNav v-if="showNav" />
     </Transition>
@@ -250,6 +252,18 @@ watch(
 .nav-bottom-scrim--hidden {
   opacity: 0;
   visibility: hidden;
+}
+
+/* Separate from the fade above, which follows the user's bar transparency. */
+.system-bar-scrim {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--safe-bottom);
+  background: color-mix(in srgb, var(--color-background) 92%, transparent);
+  pointer-events: none;
+  z-index: 39;
 }
 
 .nav-slide-enter-active,

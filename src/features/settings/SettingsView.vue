@@ -30,7 +30,7 @@ import { tickFeedback, warningFeedback } from '@/services/native/haptics'
 import { resetLocalData } from '@/db'
 import { useAccountsStore } from '@/stores/accounts'
 import { useUiStore } from '@/stores/ui'
-import { usePremiumStore } from '@/stores/premium'
+import { PRO_IS_FREE, usePremiumStore } from '@/stores/premium'
 import { isNative } from '@/lib/platform'
 import pkg from '../../../package.json'
 
@@ -218,7 +218,7 @@ onUnmounted(() => ui.setSettingsSubpage('root'))
 
       <!-- Manage Subscription (Customer Center) if Pro -->
       <button
-        v-else
+        v-else-if="!PRO_IS_FREE"
         type="button"
         class="pro-banner pro-banner--active"
         @click="openProStatusSheet"

@@ -34,7 +34,7 @@ const FILM = {
       'Bank sync is optional. Tracking is not.',
       'Type 13.50 + 4.80. Split a receipt. Done.',
       'Cycle the 15th and watch real daily runway.',
-      'Free forever core · Signed 14.4 MB Android APK',
+      'Free forever core · Signed 12.2 MB Android APK',
     ],
     chips: {
       hook: [['No bank login', 'Local IndexedDB vault'], ['0 accounts created', 'On-device by default']],
@@ -44,7 +44,7 @@ const FILM = {
     },
     end: {
       tagline: 'Know where every dollar went.',
-      cta: 'Download APK · 14.4 MB',
+      cta: 'Download APK · 12.2 MB',
       sub: 'moneytracker-vert-nu.vercel.app',
     },
     screens: { hook: 'home-light.png' },
@@ -61,7 +61,7 @@ const FILM = {
       'Синхронизация — по желанию. Учёт — нет.',
       'Введите 13.50 + 4.80. Разделите чек. Готово.',
       'Цикл с 15-го — честный запас хода на день.',
-      'Бесплатное ядро · APK 14.4 МБ с подписью',
+      'Бесплатное ядро · APK 12.2 МБ с подписью',
     ],
     chips: {
       hook: [['Без входа в банк', 'Локальное хранилище IndexedDB'], ['0 аккаунтов', 'Всё на устройстве']],
@@ -71,7 +71,7 @@ const FILM = {
     },
     end: {
       tagline: 'Знайте, куда ушёл каждый рубль.',
-      cta: 'Скачать APK · 14.4 МБ',
+      cta: 'Скачать APK · 12.2 МБ',
       sub: 'moneytracker-vert-nu.vercel.app',
     },
     screens: { hook: 'home-ru.png' },
@@ -88,7 +88,7 @@ const FILM = {
       'Ҳамоҳангсозӣ ихтиёрӣ аст. Ҳисоб — не.',
       '13.50 + 4.80-ро нависед. Чекро тақсим кунед.',
       'Давра аз рӯзи 15 — захираи воқеии рӯзона.',
-      'Ядрои ройгон · APK 14.4 МБ имзошуда',
+      'Ядрои ройгон · APK 12.2 МБ имзошуда',
     ],
     chips: {
       hook: [['Бе вуруди бонк', 'Анбори маҳаллии IndexedDB'], ['0 ҳисоб', 'Ҳама чиз дар дастгоҳ']],
@@ -98,7 +98,7 @@ const FILM = {
     },
     end: {
       tagline: 'Донед, ки ҳар сомонӣ куҷо рафт.',
-      cta: 'Боргирии APK · 14.4 МБ',
+      cta: 'Боргирии APK · 12.2 МБ',
       sub: 'moneytracker-vert-nu.vercel.app',
     },
     screens: { hook: 'home-tj.png' },
@@ -188,7 +188,7 @@ function buildHtml() {
 
   <div class="topbar">
     <div class="brand"><img src="${logoUrl}" alt="" /><b>WhereDidItGo</b></div>
-    <div class="pill" id="topPill">Local-first finance · v1.1.6</div>
+    <div class="pill" id="topPill">Local-first finance · v1.1.10</div>
   </div>
 
   <div class="stage">

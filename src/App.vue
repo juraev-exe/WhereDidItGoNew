@@ -179,6 +179,7 @@ const isObscured = ref(false)
 
 function onVisibility() {
   if (document.visibilityState === 'visible') {
+    settings.onAppForeground()
     isObscured.value = false
     void runForegroundJobs()
   } else if (document.visibilityState === 'hidden') {
@@ -251,6 +252,7 @@ onMounted(async () => {
       })
       appStateHandle = await App.addListener('appStateChange', ({ isActive }) => {
         if (isActive) {
+          settings.onAppForeground()
           isObscured.value = false
           void runForegroundJobs()
         } else {

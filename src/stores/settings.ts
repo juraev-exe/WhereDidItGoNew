@@ -334,10 +334,49 @@ export const useSettingsStore = defineStore('settings', () => {
     void clearPinFailures()
   }
 
+  /**
+   * Opening the camera or a file picker sends the app to the background, which
+   * used to lock it at once. The lock screen then replaced the page, so the
+   * receipt scanner (or import) that asked for the photo or file was gone when
+   * it came back, and nothing happened after unlocking. While a picker the user
+   * opened from inside the unlocked app is up, the lock waits; if they stay away
+   * longer than the grace period, the app still locks when it comes back.
+   */
+  const PICKER_LOCK_GRACE_MS = 5 * 60_000
+  let pickerOpenedAt = 0
+  let lockDeferredAt = 0
+
+  function pickerIsOpen(now: number) {
+    return pickerOpenedAt > 0 && now - pickerOpenedAt < PICKER_LOCK_GRACE_MS
+  }
+
+  /** Call right before opening the camera or a file picker. */
+  function allowSystemPicker() {
+    if (pinEnabled.value && isUnlocked.value) pickerOpenedAt = Date.now()
+  }
+
+  /** Call when the picker returns a file or is cancelled. */
+  function systemPickerClosed() {
+    pickerOpenedAt = 0
+  }
+
   function lockApp() {
-    if (pinEnabled.value) {
-      isUnlocked.value = false
+    if (!pinEnabled.value) return
+    const now = Date.now()
+    if (pickerIsOpen(now)) {
+      if (!lockDeferredAt) lockDeferredAt = now
+      return
     }
+    isUnlocked.value = false
+  }
+
+  /** Call when the app is back in the foreground. */
+  function onAppForeground() {
+    if (!lockDeferredAt) return
+    const awayMs = Date.now() - lockDeferredAt
+    lockDeferredAt = 0
+    pickerOpenedAt = 0
+    if (pinEnabled.value && awayMs >= PICKER_LOCK_GRACE_MS) isUnlocked.value = false
   }
 
   function applyTheme(mode: ThemeMode) {
@@ -639,5 +678,8 @@ export const useSettingsStore = defineStore('settings', () => {
     setHideInRecents,
     unlockApp,
     lockApp,
+    allowSystemPicker,
+    systemPickerClosed,
+    onAppForeground,
   }
 })

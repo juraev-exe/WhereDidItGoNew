@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowLeft, Check, ChevronRight } from '@lucide/vue'
-import { getCurrencySymbol } from '@/lib/money'
 import { CURRENCIES } from '@/lib/currencies'
 import { useSettingsStore } from '@/stores/settings'
 import { usePremiumStore } from '@/stores/premium'
@@ -27,7 +26,7 @@ const currencyList = computed(() => {
   const list = CURRENCIES.map((c) => ({
     code: c.code,
     name: t(`currencies.${c.nameKey}`),
-    symbol: getCurrencySymbol(c.code),
+    symbol: c.symbol,
   }))
   if (!q) return list
   return list.filter(
@@ -37,7 +36,7 @@ const currencyList = computed(() => {
 
 const selectedCurrencyName = computed(() => {
   const found = CURRENCIES.find((c) => c.code === settings.currency)
-  return found ? `${t(`currencies.${found.nameKey}`)} (${found.code})` : settings.currency
+  return found ? `${found.symbol}  ${found.code} · ${t(`currencies.${found.nameKey}`)}` : settings.currency
 })
 
 const formatPreview = computed(() => {
@@ -202,11 +201,11 @@ async function onToggleFirstDayOfWeek() {
             :class="{ active: settings.currency === c.code }"
             @click="onSelectCurrency(c.code)"
           >
+            <span class="symbol" aria-hidden="true">{{ c.symbol }}</span>
             <div class="currency-info">
               <span class="code">{{ c.code }}</span>
               <span class="name">{{ c.name }}</span>
             </div>
-            <span class="symbol">{{ c.symbol }}</span>
             <Check v-if="settings.currency === c.code" :size="18" class="check-icon" />
           </button>
         </div>
@@ -466,7 +465,6 @@ h2 {
 .currency-item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   padding: 10px 12px;
   border-radius: var(--radius-md);
   background: transparent;
@@ -497,14 +495,23 @@ h2 {
 }
 
 .symbol {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--color-muted);
-  margin-left: auto;
+  flex: 0 0 auto;
+  min-width: 48px;
   margin-right: var(--space-3);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-on-surface);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.currency-info {
+  flex: 1;
+  min-width: 0;
 }
 
 .check-icon {
+  flex: 0 0 auto;
   color: var(--color-primary);
 }
 

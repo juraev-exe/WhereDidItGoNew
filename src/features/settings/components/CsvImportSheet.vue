@@ -153,6 +153,7 @@ watch(
 )
 
 function triggerPick() {
+  settings.allowSystemPicker()
   fileInput.value?.click()
 }
 
@@ -282,7 +283,8 @@ function finish() {
       type="file"
       accept=".csv,text/csv"
       class="sr-only"
-      @change="onFileSelected"
+      @change="settings.systemPickerClosed(); onFileSelected($event)"
+      @cancel="settings.systemPickerClosed()"
     />
 
     <!-- Step 1: pick a file -->

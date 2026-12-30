@@ -68,15 +68,18 @@ function onClose() {
 
 function triggerCamera() {
   void tickFeedback()
+  settings.allowSystemPicker()
   cameraInput.value?.click()
 }
 
 function triggerGallery() {
   void tickFeedback()
+  settings.allowSystemPicker()
   galleryInput.value?.click()
 }
 
 async function handleFileSelect(e: Event) {
+  settings.systemPickerClosed()
   const target = e.target as HTMLInputElement
   const file = target.files?.[0]
   if (!file) return
@@ -145,6 +148,7 @@ function applyToTransaction() {
         capture="environment"
         class="hidden-input"
         @change="handleFileSelect"
+        @cancel="settings.systemPickerClosed()"
       />
       <input
         ref="galleryInput"
@@ -152,6 +156,7 @@ function applyToTransaction() {
         accept="image/*"
         class="hidden-input"
         @change="handleFileSelect"
+        @cancel="settings.systemPickerClosed()"
       />
 
       <!-- STATE: IDLE (Choose Capture Mode) -->

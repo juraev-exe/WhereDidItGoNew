@@ -338,21 +338,21 @@ export const useSettingsStore = defineStore('settings', () => {
    * Opening the camera or a file picker sends the app to the background, which
    * used to lock it at once. The lock screen then replaced the page, so the
    * receipt scanner (or import) that asked for the photo or file was gone when
-   * it came back, and nothing happened after unlocking. While a picker the user
-   * opened from inside the unlocked app is up, the lock waits; if they stay away
-   * longer than the grace period, the app still locks when it comes back.
+   * it came back, and nothing happened after unlocking.
+   *
+   * Now the one trip to the background that starts within a few seconds of the
+   * user opening a picker from the unlocked app does not lock it. Coming back
+   * within a short grace keeps the page; staying away longer still locks on
+   * return. Every later trip to the background locks as before.
    */
-  const PICKER_LOCK_GRACE_MS = 5 * 60_000
+  const PICKER_START_WINDOW_MS = 15_000
+  const PICKER_RETURN_GRACE_MS = 2 * 60_000
   let pickerOpenedAt = 0
   let lockDeferredAt = 0
 
-  function pickerIsOpen(now: number) {
-    return pickerOpenedAt > 0 && now - pickerOpenedAt < PICKER_LOCK_GRACE_MS
-  }
-
   /** Call right before opening the camera or a file picker. */
   function allowSystemPicker() {
-    if (pinEnabled.value && isUnlocked.value) pickerOpenedAt = Date.now()
+    pickerOpenedAt = pinEnabled.value && isUnlocked.value ? Date.now() : 0
   }
 
   /** Call when the picker returns a file or is cancelled. */
@@ -363,10 +363,16 @@ export const useSettingsStore = defineStore('settings', () => {
   function lockApp() {
     if (!pinEnabled.value) return
     const now = Date.now()
-    if (pickerIsOpen(now)) {
-      if (!lockDeferredAt) lockDeferredAt = now
+    // Android reports one trip away twice (page hidden, app paused); only the
+    // echo a moment later belongs to the deferred trip. Anything else locks.
+    if (lockDeferredAt && now - lockDeferredAt < 3_000) return
+    lockDeferredAt = 0
+    if (pickerOpenedAt && now - pickerOpenedAt < PICKER_START_WINDOW_MS) {
+      pickerOpenedAt = 0
+      lockDeferredAt = now
       return
     }
+    pickerOpenedAt = 0
     isUnlocked.value = false
   }
 
@@ -375,8 +381,7 @@ export const useSettingsStore = defineStore('settings', () => {
     if (!lockDeferredAt) return
     const awayMs = Date.now() - lockDeferredAt
     lockDeferredAt = 0
-    pickerOpenedAt = 0
-    if (pinEnabled.value && awayMs >= PICKER_LOCK_GRACE_MS) isUnlocked.value = false
+    if (pinEnabled.value && awayMs >= PICKER_RETURN_GRACE_MS) isUnlocked.value = false
   }
 
   function applyTheme(mode: ThemeMode) {

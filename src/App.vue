@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Toaster, toast } from 'vue-sonner'
@@ -202,8 +202,12 @@ watch(
 // the import step after a file picker returns, is hidden too.
 watch(
   appLocked,
-  (locked) => {
+  (locked, wasLocked) => {
     document.body.toggleAttribute('data-app-locked', locked)
+    // Sheets that opened while hidden could not take focus; let them now.
+    if (wasLocked && !locked) {
+      void nextTick(() => window.dispatchEvent(new Event('app-unlocked')))
+    }
   },
   { immediate: true },
 )

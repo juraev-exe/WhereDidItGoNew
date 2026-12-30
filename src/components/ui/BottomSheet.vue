@@ -66,6 +66,31 @@ function onKey(e: KeyboardEvent) {
   }
 }
 
+function focusInitial() {
+  const focusables = getFocusableElements()
+  if (focusables.length > 0) {
+    const bodyInput = panelRef.value?.querySelector<HTMLElement>(
+      '.sheet-body input:not([type="hidden"]):not([disabled]), .sheet-body select:not([disabled]), .sheet-body textarea:not([disabled])',
+    )
+    if (bodyInput) {
+      bodyInput.focus()
+    } else {
+      const nonClose = focusables.find((el) => !el.classList.contains('sheet-close'))
+      if (nonClose) nonClose.focus()
+      else focusables[0].focus()
+    }
+  } else {
+    panelRef.value?.focus()
+  }
+}
+
+/** A sheet that opened under the PIN lock could not take focus then; take it now. */
+function onAppUnlocked() {
+  if (!props.open || !panelRef.value) return
+  if (panelRef.value.contains(document.activeElement)) return
+  focusInitial()
+}
+
 function onPointerDown(e: PointerEvent) {
   if (e.button !== 0) return
   // Interrupt ongoing spring seamlessly from live presentation coordinate
@@ -172,21 +197,7 @@ watch(
       previouslyFocusedElement = document.activeElement as HTMLElement | null
       void openFeedback()
       await nextTick()
-      const focusables = getFocusableElements()
-      if (focusables.length > 0) {
-        const bodyInput = panelRef.value?.querySelector<HTMLElement>(
-          '.sheet-body input:not([type="hidden"]):not([disabled]), .sheet-body select:not([disabled]), .sheet-body textarea:not([disabled])',
-        )
-        if (bodyInput) {
-          bodyInput.focus()
-        } else {
-          const nonClose = focusables.find((el) => !el.classList.contains('sheet-close'))
-          if (nonClose) nonClose.focus()
-          else focusables[0].focus()
-        }
-      } else {
-        panelRef.value?.focus()
-      }
+      focusInitial()
     } else {
       ui.registerModalClose()
       void closeFeedback()
@@ -198,9 +209,13 @@ watch(
   },
 )
 
-onMounted(() => window.addEventListener('keydown', onKey))
+onMounted(() => {
+  window.addEventListener('keydown', onKey)
+  window.addEventListener('app-unlocked', onAppUnlocked)
+})
 onUnmounted(() => {
   window.removeEventListener('keydown', onKey)
+  window.removeEventListener('app-unlocked', onAppUnlocked)
   if (activeSpring) {
     activeSpring.stop()
     activeSpring = null

@@ -334,54 +334,10 @@ export const useSettingsStore = defineStore('settings', () => {
     void clearPinFailures()
   }
 
-  /**
-   * Opening the camera or a file picker sends the app to the background, which
-   * used to lock it at once. The lock screen then replaced the page, so the
-   * receipt scanner (or import) that asked for the photo or file was gone when
-   * it came back, and nothing happened after unlocking.
-   *
-   * Now the one trip to the background that starts within a few seconds of the
-   * user opening a picker from the unlocked app does not lock it. Coming back
-   * within a short grace keeps the page; staying away longer still locks on
-   * return. Every later trip to the background locks as before.
-   */
-  const PICKER_START_WINDOW_MS = 15_000
-  const PICKER_RETURN_GRACE_MS = 2 * 60_000
-  let pickerOpenedAt = 0
-  let lockDeferredAt = 0
-
-  /** Call right before opening the camera or a file picker. */
-  function allowSystemPicker() {
-    pickerOpenedAt = pinEnabled.value && isUnlocked.value ? Date.now() : 0
-  }
-
-  /** Call when the picker returns a file or is cancelled. */
-  function systemPickerClosed() {
-    pickerOpenedAt = 0
-  }
-
   function lockApp() {
-    if (!pinEnabled.value) return
-    const now = Date.now()
-    // Android reports one trip away twice (page hidden, app paused); only the
-    // echo a moment later belongs to the deferred trip. Anything else locks.
-    if (lockDeferredAt && now - lockDeferredAt < 3_000) return
-    lockDeferredAt = 0
-    if (pickerOpenedAt && now - pickerOpenedAt < PICKER_START_WINDOW_MS) {
-      pickerOpenedAt = 0
-      lockDeferredAt = now
-      return
+    if (pinEnabled.value) {
+      isUnlocked.value = false
     }
-    pickerOpenedAt = 0
-    isUnlocked.value = false
-  }
-
-  /** Call when the app is back in the foreground. */
-  function onAppForeground() {
-    if (!lockDeferredAt) return
-    const awayMs = Date.now() - lockDeferredAt
-    lockDeferredAt = 0
-    if (pinEnabled.value && awayMs >= PICKER_RETURN_GRACE_MS) isUnlocked.value = false
   }
 
   function applyTheme(mode: ThemeMode) {
@@ -683,8 +639,5 @@ export const useSettingsStore = defineStore('settings', () => {
     setHideInRecents,
     unlockApp,
     lockApp,
-    allowSystemPicker,
-    systemPickerClosed,
-    onAppForeground,
   }
 })

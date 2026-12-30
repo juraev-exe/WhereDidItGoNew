@@ -187,7 +187,6 @@ async function doCsv() {
 }
 
 function triggerImport() {
-  settings.allowSystemPicker()
   fileInput.value?.click()
 }
 
@@ -385,8 +384,7 @@ async function executeReset() {
       type="file"
       accept="application/json,.json,.enc"
       class="sr-only"
-      @change="settings.systemPickerClosed(); onFileSelected($event)"
-      @cancel="settings.systemPickerClosed()"
+      @change="onFileSelected"
     />
 
     <!-- Supabase Cloud Sync & Vault -->

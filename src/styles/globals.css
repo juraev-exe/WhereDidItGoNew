@@ -333,3 +333,8 @@ ol {
   }
 }
 
+
+/* Set on everything but the lock screen while the PIN lock is up (App.vue). */
+[data-hidden-while-locked] {
+  visibility: hidden !important;
+}

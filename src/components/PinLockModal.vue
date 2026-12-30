@@ -194,7 +194,7 @@ async function handleResetLock() {
 
 <template>
   <Teleport to="body">
-    <div class="pin-modal-overlay">
+    <div class="pin-modal-overlay" :data-app-lock="mode === 'unlock' ? '' : undefined">
       <div class="pin-card" :class="{ shake: isShaking }">
         <div class="pin-header">
           <div class="pin-icon">

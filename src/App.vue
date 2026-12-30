@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Toaster, toast } from 'vue-sonner'
@@ -177,9 +177,50 @@ watch(
 
 const isObscured = ref(false)
 
+/**
+ * The lock screen covers the app instead of replacing it. Opening the camera
+ * or a file picker sends the app to the background, which locks it; when the
+ * page was torn down, the receipt scanner (and backup or CSV import) that was
+ * waiting for the photo or file was gone, and nothing happened after the PIN.
+ * Now the page stays put, hidden and unreachable while locked: everything on
+ * the page except the lock screen gets visibility: hidden, which also keeps it
+ * from touch, focus and screen readers, until the PIN is entered. (Not inert:
+ * a file picker that is already open must still be able to deliver its file.)
+ */
+const appLocked = computed(() => settings.pinEnabled && !settings.isUnlocked)
+const shellStarted = ref(false)
+watch(
+  () => settings.ready && settings.isUnlocked,
+  (open) => {
+    if (open) shellStarted.value = true
+  },
+  { immediate: true },
+)
+
+const hiddenWhileLocked: Element[] = []
+watch(
+  appLocked,
+  (locked) => {
+    if (locked) {
+      for (const el of Array.from(document.body.children)) {
+        if (el.matches('[data-app-lock], script, style, link')) continue
+        if (el.hasAttribute('data-hidden-while-locked')) continue
+        el.setAttribute('data-hidden-while-locked', '')
+        el.setAttribute('aria-hidden', 'true')
+        hiddenWhileLocked.push(el)
+      }
+    } else {
+      for (const el of hiddenWhileLocked.splice(0)) {
+        el.removeAttribute('data-hidden-while-locked')
+        el.removeAttribute('aria-hidden')
+      }
+    }
+  },
+  { flush: 'post' },
+)
+
 function onVisibility() {
   if (document.visibilityState === 'visible') {
-    settings.onAppForeground()
     isObscured.value = false
     void runForegroundJobs()
   } else if (document.visibilityState === 'hidden') {
@@ -252,7 +293,6 @@ onMounted(async () => {
       })
       appStateHandle = await App.addListener('appStateChange', ({ isActive }) => {
         if (isActive) {
-          settings.onAppForeground()
           isObscured.value = false
           void runForegroundJobs()
         } else {
@@ -360,11 +400,11 @@ watch(
         rich-colors
       />
       <PinLockModal
-        v-if="settings.pinEnabled && !settings.isUnlocked"
+        v-if="appLocked"
         mode="unlock"
         @success="settings.unlockApp()"
       />
-      <AppShell v-else />
+      <AppShell v-if="shellStarted" v-show="!appLocked" />
     </div>
   </Transition>
 </template>

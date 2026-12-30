@@ -281,6 +281,7 @@ async function handleResetLock() {
       :message="t('security.resetSecurityConfirm')"
       :confirm-label="t('security.resetSecurity')"
       destructive
+      :lock-layer="mode === 'unlock'"
       @confirm="handleResetLock"
       @close="confirmResetOpen = false"
     />

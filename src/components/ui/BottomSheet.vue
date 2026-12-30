@@ -12,10 +12,13 @@ const props = withDefaults(
     title?: string
     /** Fill a fixed height and let the slot manage scrolling (e.g. add-transaction). */
     contain?: boolean
+    /** Part of the PIN lock screen, so it stays visible while the app is locked. */
+    lockLayer?: boolean
   }>(),
   {
     title: '',
     contain: false,
+    lockLayer: false,
   },
 )
 
@@ -212,7 +215,7 @@ onUnmounted(() => {
 <template>
   <Teleport to="body">
     <Transition name="sheet">
-      <div v-if="open" class="sheet-root" role="presentation">
+      <div v-if="open" class="sheet-root" role="presentation" :data-app-lock="lockLayer ? '' : undefined">
         <button
           class="sheet-scrim"
           :class="{ 'sheet-scrim--dragging': dragging || isSpringSettling }"

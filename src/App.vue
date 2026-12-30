@@ -183,9 +183,10 @@ const isObscured = ref(false)
  * page was torn down, the receipt scanner (and backup or CSV import) that was
  * waiting for the photo or file was gone, and nothing happened after the PIN.
  * Now the page stays put, hidden and unreachable while locked: everything on
- * the page except the lock screen gets visibility: hidden, which also keeps it
- * from touch, focus and screen readers, until the PIN is entered. (Not inert:
- * a file picker that is already open must still be able to deliver its file.)
+ * the page except the lock screen (marked data-app-lock) gets visibility:
+ * hidden, which also keeps it from touch, keyboard focus and screen readers,
+ * until the PIN is entered. (Not inert: a file picker that is already open
+ * must still be able to deliver its file.)
  */
 const appLocked = computed(() => settings.pinEnabled && !settings.isUnlocked)
 const shellStarted = ref(false)
@@ -197,26 +198,14 @@ watch(
   { immediate: true },
 )
 
-const hiddenWhileLocked: Element[] = []
+// A rule on <body> (globals.css), so a sheet that opens while locked, such as
+// the import step after a file picker returns, is hidden too.
 watch(
   appLocked,
   (locked) => {
-    if (locked) {
-      for (const el of Array.from(document.body.children)) {
-        if (el.matches('[data-app-lock], script, style, link')) continue
-        if (el.hasAttribute('data-hidden-while-locked')) continue
-        el.setAttribute('data-hidden-while-locked', '')
-        el.setAttribute('aria-hidden', 'true')
-        hiddenWhileLocked.push(el)
-      }
-    } else {
-      for (const el of hiddenWhileLocked.splice(0)) {
-        el.removeAttribute('data-hidden-while-locked')
-        el.removeAttribute('aria-hidden')
-      }
-    }
+    document.body.toggleAttribute('data-app-locked', locked)
   },
-  { flush: 'post' },
+  { immediate: true },
 )
 
 function onVisibility() {

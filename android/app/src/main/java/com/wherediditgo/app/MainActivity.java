@@ -1,9 +1,11 @@
 package com.wherediditgo.app;
 
+import android.app.ActionBar;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Window;
 
 import androidx.activity.EdgeToEdge;
 
@@ -14,8 +16,26 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(PrivacyScreenPlugin.class);
+        // EdgeToEdge.enable() builds the window while the launch theme is still active. On
+        // Android 12+ that theme (Theme.SplashScreen) comes from Theme.DeviceDefault.DayNight,
+        // which has Android's own title bar. That bar showed the app name and covered the top
+        // of the page, hiding the theme, accounts and settings buttons. Ask for no title bar
+        // before the window is built, so it never appears whatever the theme says.
+        requestWindowFeature(Window.FEATURE_NO_TITLE);
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
+        hideSystemTitleBar();
+    }
+
+    /** Safety net: if a title bar was still created, hide it so it can't cover the page. */
+    private void hideSystemTitleBar() {
+        ActionBar frameworkBar = getActionBar();
+        if (frameworkBar != null) {
+            frameworkBar.hide();
+        }
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().hide();
+        }
     }
 
     @Override

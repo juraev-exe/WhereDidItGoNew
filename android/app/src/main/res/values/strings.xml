@@ -28,6 +28,16 @@
     <string name="widget_budget_at_risk">▲ At risk</string>
     <string name="widget_budget_over">✕ Over budget</string>
     <string name="widget_budget_remaining_label">Remaining</string>
+    <!-- Sample figures shown only in the widget picker previews (not real data) -->
+    <string name="widget_preview_balance" translatable="false">$2,480.00</string>
+    <string name="widget_preview_spend" translatable="false">$612.40</string>
+    <string name="widget_preview_income" translatable="false">$3,100.00</string>
+    <string name="widget_preview_budget_spent" translatable="false">$612</string>
+    <string name="widget_preview_budget_limit" translatable="false">" / $1,000"</string>
+    <string name="widget_preview_budget_percent" translatable="false" formatted="false">61%</string>
+    <string name="widget_preview_budget_remaining" translatable="false">$388</string>
+    <string name="widget_preview_budget_days_left" translatable="false">12 days left</string>
+    <string name="widget_preview_streak_count" translatable="false">7 days</string>
 
     <!-- App shortcuts (long-press the home-screen icon) -->
     <string name="shortcut_add_transaction_short">Add transaction</string>

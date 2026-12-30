@@ -8,5 +8,7 @@
     android:initialLayout="@layout/widget_streak"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
+    android:previewLayout="@layout/widget_streak_preview"
+    android:previewImage="@drawable/widget_streak_preview"
     android:description="@string/widget_streak_description">
 </appwidget-provider>

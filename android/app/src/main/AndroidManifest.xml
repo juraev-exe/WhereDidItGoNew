@@ -55,6 +55,7 @@
         <!-- Home-screen 4x2 Balance Overview widget -->
         <receiver
             android:name=".BalanceWidgetProvider"
+            android:label="@string/widget_balance_title"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -67,6 +68,7 @@
         <!-- Home-screen 1x1 Quick Add widget -->
         <receiver
             android:name=".QuickAddWidgetProvider"
+            android:label="@string/widget_quick_add_title"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -79,6 +81,7 @@
         <!-- Home-screen 2x2 Daily Streak widget -->
         <receiver
             android:name=".StreakWidgetProvider"
+            android:label="@string/widget_streak_title"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -91,6 +94,7 @@
         <!-- Home-screen 4x2 Budget Progress & Runway widget -->
         <receiver
             android:name=".BudgetWidgetProvider"
+            android:label="@string/widget_budget_title"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

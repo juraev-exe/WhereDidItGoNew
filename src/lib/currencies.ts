@@ -17,7 +17,7 @@ export const CURRENCIES: CurrencyOption[] = [
   { code: 'UZS', nameKey: 'uzs', symbol: 'soʻm' },
   { code: 'KGS', nameKey: 'kgs', symbol: 'сом' },
   { code: 'KZT', nameKey: 'kzt', symbol: '₸' },
-  { code: 'AFN', nameKey: 'afn', symbol: '؋' },
+  { code: 'AFN', nameKey: 'afn', symbol: 'Af' },
   { code: 'CNY', nameKey: 'cny', symbol: 'CN¥' },
   { code: 'TRY', nameKey: 'try', symbol: '₺' },
   { code: 'AZN', nameKey: 'azn', symbol: '₼' },

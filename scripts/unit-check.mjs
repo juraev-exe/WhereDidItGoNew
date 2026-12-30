@@ -90,6 +90,8 @@ eq('unlisted code falls back to a narrow symbol', getCurrencySymbol('ARS', 'en-U
 eq('every listed currency has a symbol, not its code',
   CURRENCIES.filter((c) => !c.symbol || c.symbol === c.code).map((c) => c.code).join(','), '')
 eq('no currency is listed twice', new Set(CURRENCIES.map((c) => c.code)).size, CURRENCIES.length)
+eq('no right-to-left symbol (it would jump behind the digits)',
+  CURRENCIES.filter((c) => /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/.test(c.symbol)).map((c) => c.code).join(','), '')
 eq('decimal point', parseMoneyToMinor('12.34'), 1234)
 eq('decimal comma', parseMoneyToMinor('12,34'), 1234)
 eq('running sum', parseMoneyToMinor('13+24+50'), 8700)

@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { format, subDays } from 'date-fns'
 import { liveQuery } from 'dexie'
 import { db } from '@/db'
+import { goalIdOf } from '@/lib/goalMove'
 import { createId } from '@/lib/id'
 import { nowISO, todayISO } from '@/lib/dates'
 import { useAccountsStore } from '@/stores/accounts'
@@ -24,6 +25,15 @@ export interface TxInput {
   /** Only for entries the app creates itself, which need the same id on every device. */
   id?: string
   updatedAt?: string
+}
+
+/** Keeps a goal's saved amount in step with the transfer that filled it. */
+async function adjustGoal(tx: Transaction, direction: 1 | -1) {
+  const goalId = goalIdOf(tx.id)
+  if (!goalId || tx.type !== 'transfer' || tx.toAccountId) return
+  const goal = await db.goals.get(goalId)
+  if (!goal) return
+  await db.goals.update(goalId, { currentAmount: Math.max(0, goal.currentAmount + tx.amount * direction) })
 }
 
 export const useTransactionsStore = defineStore('transactions', () => {
@@ -184,10 +194,12 @@ export const useTransactionsStore = defineStore('transactions', () => {
       updatedAt: nowISO(),
     }
 
-    await db.transaction('rw', db.transactions, db.accounts, async () => {
+    await db.transaction('rw', db.transactions, db.accounts, db.goals, async () => {
       await applyBalanceEffects(existing, -1)
       await db.transactions.put(next)
       await applyBalanceEffects(next, 1)
+      await adjustGoal(existing, -1)
+      await adjustGoal(next, 1)
     })
     return next
   }
@@ -195,17 +207,19 @@ export const useTransactionsStore = defineStore('transactions', () => {
   async function deleteTransaction(id: string) {
     const existing = await db.transactions.get(id)
     if (!existing) return
-    await db.transaction('rw', db.transactions, db.accounts, async () => {
+    await db.transaction('rw', db.transactions, db.accounts, db.goals, async () => {
       await applyBalanceEffects(existing, -1)
       await db.transactions.delete(id)
+      await adjustGoal(existing, -1)
     })
     return existing
   }
 
   async function restoreTransaction(tx: Transaction) {
-    await db.transaction('rw', db.transactions, db.accounts, async () => {
+    await db.transaction('rw', db.transactions, db.accounts, db.goals, async () => {
       await db.transactions.put(tx)
       await applyBalanceEffects(tx, 1)
+      await adjustGoal(tx, 1)
     })
     return tx
   }

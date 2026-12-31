@@ -923,6 +923,7 @@ export default {
     reasonZeroAmount: 'нулевая сумма',
     reasonAmbiguousDebitCredit: 'заполнены и дебет, и кредит',
     reasonNoAccount: 'не выбран счёт',
+    reasonTransfer: 'перевод между счетами',
     reasonInsertFailed: 'не удалось сохранить',
   },
   supabase: {
@@ -941,7 +942,7 @@ export default {
     syncSuccess: 'Синхронизировано: {pulled} получено, {pushed} отправлено',
     syncFailed: 'Ошибка синхронизации: проверьте подключение к сети.',
     autoSync: 'Автоматическая синхронизация',
-    autoSyncSub: 'Синхронизировать базу данных при запуске и изменениях',
+    autoSyncSub: 'Синхронизировать при открытии приложения и возврате в него',
     createSnapshot: 'Создать снимок в облаке',
     createSnapshotSub: 'Сохранить полный снимок базы данных в облако',
     snapshotCreated: 'Облачный снимок сохранён',

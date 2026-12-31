@@ -162,6 +162,9 @@ export interface AppMeta {
   privacyMode: PrivacyMode
   /** ISO timestamp of last successful JSON backup export. */
   lastBackupAt?: string
+  startOfMonth?: string
+  firstDayOfWeek?: string
+  hideCents?: string
   pinEnabled?: boolean
   pinHash?: string
   biometricEnabled?: boolean

@@ -46,6 +46,8 @@ const typeIcons: Record<AccountType, string> = {
   other: 'circle',
 }
 
+const saving = ref(false)
+
 function openNew() {
   if (!premium.canAddAccount()) {
     premium.openPaywall(t('premium.limitAccountsReached'))
@@ -56,6 +58,7 @@ function openNew() {
   type.value = 'checking'
   balanceStr.value = '0'
   color.value = '#0b6e6a'
+  saving.value = false
   sheetOpen.value = true
 }
 
@@ -65,12 +68,14 @@ function openEdit(acc: Account) {
   type.value = acc.type
   balanceStr.value = (acc.balance / 100).toFixed(2)
   color.value = acc.color
+  saving.value = false
   sheetOpen.value = true
 }
 
 async function save() {
   const balance = parseMoneyToMinor(balanceStr.value)
-  if (!name.value.trim()) return
+  if (saving.value || !name.value.trim()) return
+  saving.value = true
   if (editing.value) {
     await accounts.updateAccount(editing.value.id, {
       name: name.value.trim(),
@@ -193,7 +198,7 @@ async function archive() {
             </label>
           </div>
         </div>
-        <AppButton block size="lg" @click="save">{{ t('common.save') }}</AppButton>
+        <AppButton block size="lg" :disabled="saving" @click="save">{{ t('common.save') }}</AppButton>
         <AppButton v-if="editing" variant="danger" block @click="askArchive">
           {{ t('accounts.archive') }}
         </AppButton>

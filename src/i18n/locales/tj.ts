@@ -942,6 +942,7 @@ export default {
     reasonZeroAmount: 'маблағи сифрӣ',
     reasonAmbiguousDebitCredit: 'ҳам дебет, ҳам кредит пур шудаанд',
     reasonNoAccount: 'ҳисоб интихоб нашудааст',
+    reasonTransfer: 'интиқол байни ҳисобҳо',
     reasonInsertFailed: 'нигоҳ дошта нашуд',
   },
   supabase: {
@@ -960,7 +961,7 @@ export default {
     syncSuccess: 'Ҳамоҳанг шуд: {pulled} гирифта шуд, {pushed} фиристода шуд',
     syncFailed: 'Хатои ҳамоҳангсозӣ: пайвасти шабакаро санҷед.',
     autoSync: 'Ҳамоҳангсозии худкор',
-    autoSyncSub: 'Ҳангоми кушодани барнома ва тағйирот пойгоҳро ҳамоҳанг созед',
+    autoSyncSub: 'Ҳангоми кушодан ё бозгашт ба барнома ҳамоҳанг созед',
     createSnapshot: 'Сохтани нусхаи абрӣ',
     createSnapshotSub: 'Захираи нусхаи пурраи пойгоҳи додаҳо дар абр',
     snapshotCreated: 'Нусхаи абрӣ сабт шуд',

@@ -2,6 +2,7 @@ import { format } from 'date-fns'
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem'
 import { Share } from '@capacitor/share'
 import { db } from '@/db'
+import { adoptRemoteRows, balanceEffects } from '@/services/syncMerge'
 import { isNative } from '@/lib/platform'
 import type {
   Account,
@@ -23,6 +24,16 @@ import type {
 } from '@/types/finance'
 import { BACKUP_VERSION } from '@/types/finance'
 
+/** Settings added after the first backup format; absent in older files. */
+const EXTRA_SETTINGS = ['startOfMonth', 'firstDayOfWeek', 'hideCents'] as const
+const pickExtraSettings = (source: Record<string, unknown>) =>
+  Object.fromEntries(
+    EXTRA_SETTINGS.flatMap((key) => {
+      const value = source[key]
+      return typeof value === 'string' && value ? [[key, value]] : []
+    }),
+  )
+
 async function readMeta(): Promise<AppMeta> {
   const rows = await db.meta.toArray()
   const map = Object.fromEntries(rows.map((r) => [r.key, r.value]))
@@ -42,6 +53,7 @@ async function readMeta(): Promise<AppMeta> {
           ? 'all'
           : 'none',
     lastBackupAt: map.lastBackupAt || undefined,
+    ...pickExtraSettings(map),
   }
 }
 
@@ -294,6 +306,7 @@ function sanitizeMeta(value: unknown): AppMeta {
           ? 'all'
           : 'none',
     ...(str(r.lastBackupAt) ? { lastBackupAt: str(r.lastBackupAt) } : {}),
+    ...pickExtraSettings(r),
   }
 }
 
@@ -362,9 +375,11 @@ export function mergeMetaRowsForReplace(
   if (meta.lastBackupAt) {
     map.set('lastBackupAt', meta.lastBackupAt)
   }
-  map.delete('supabaseLastSyncAt')
-  map.delete('supabaseSyncManifest')
+  for (const [key, value] of Object.entries(pickExtraSettings({ ...meta }))) map.set(key, value)
+  // The sync record is kept: it is how the next sync learns that the rows this
+  // restore dropped were removed, instead of downloading them again.
   map.delete('supabaseSyncPending')
+  map.delete('supabaseLastSyncAt')
   map.delete('lastCelebratedStreak')
   return Array.from(map.entries()).map(([key, value]) => ({ key, value }))
 }
@@ -393,6 +408,10 @@ export async function replaceFromBackup(payload: BackupPayload): Promise<void> {
     [db.accounts, db.categories, db.budgets, db.transactions, db.goals, db.recurring, db.debts, db.meta, db.drafts],
     async () => {
       const existingMeta = await db.meta.toArray()
+      if (existingMeta.some((row) => row.key === 'supabaseSyncManifest')) {
+        const now = new Date().toISOString()
+        for (const row of [...data.transactions, ...(data.debts ?? [])]) row.updatedAt = now
+      }
       await Promise.all([
         db.accounts.clear(),
         db.categories.clear(),
@@ -432,6 +451,71 @@ async function upsertById<T extends { id: string; updatedAt?: string }>(
   if (toPut.length) await table.bulkPut(toPut)
 }
 
+async function addMissing<T extends { id: string }>(
+  table: { toArray: () => Promise<T[]>; bulkPut: (items: T[]) => Promise<unknown> },
+  rows: T[] | undefined,
+) {
+  if (!rows?.length) return
+  const known = new Set((await table.toArray()).map((row) => row.id))
+  const missing = rows.filter((row) => !known.has(row.id))
+  if (missing.length) await table.bulkPut(missing)
+}
+
+async function mergeCategories(rows: Category[]) {
+  const mine = new Map((await db.categories.toArray()).map((c) => [c.id, c]))
+  const changed = rows.flatMap((incoming) => {
+    const current = mine.get(incoming.id)
+    if (!current) return [incoming]
+    const have = new Set((current.subcategories ?? []).map((s) => s.id))
+    const added = (incoming.subcategories ?? []).filter((s) => !have.has(s.id))
+    return added.length ? [{ ...current, subcategories: [...(current.subcategories ?? []), ...added] }] : []
+  })
+  if (changed.length) await db.categories.bulkPut(changed)
+}
+
+/**
+ * Two installs each create their own "Cash" and "Food". Match them by name so a
+ * restore does not show both. On a device with nothing recorded yet the backup's
+ * rows replace the starters; otherwise the backup is moved onto the device's rows.
+ */
+async function matchStarterRows(data: BackupPayload, accounts: Account[], transactions: Transaction[]) {
+  const categories = await db.categories.toArray()
+  const [budgets, goals, recurring, debts] = await Promise.all(
+    [db.budgets, db.goals, db.recurring, db.debts].map((table) => table.toArray()),
+  )
+  const unused =
+    !transactions.length && !budgets!.length && !goals!.length && !recurring!.length && !debts!.length &&
+    accounts.every((a) => a.balance === 0)
+
+  const incoming = {
+    accounts: data.accounts,
+    categories: data.categories,
+    budgets: data.budgets,
+    transactions: data.transactions,
+    goals: data.goals ?? [],
+    recurring: data.recurring ?? [],
+    debts: data.debts ?? [],
+  }
+  const device = { accounts, categories, budgets: [], transactions: [], goals: [], recurring: [], debts: [] }
+  const zero = new Map(accounts.map((a) => [a.id, 0]))
+  const openings = (rows: Account[], txs: Transaction[]) => {
+    const effects = balanceEffects(rows, txs)
+    return new Map(rows.map((a) => [a.id, a.balance - (effects.get(a.id) ?? 0)]))
+  }
+
+  if (unused) {
+    const found = adoptRemoteRows(device, incoming, zero, openings(data.accounts, data.transactions))
+    for (const id of found.accountIds.keys()) await db.accounts.delete(id)
+    for (const id of found.categoryIds.keys()) await db.categories.delete(id)
+    return
+  }
+
+  const found = adoptRemoteRows(incoming, device, openings(data.accounts, data.transactions), openings(accounts, transactions))
+  const grown = new Map(found.changedCategories.map((c) => [c.id, c]))
+  Object.assign(data, found.rows)
+  data.categories = [...data.categories, ...grown.values()]
+}
+
 /** Merge backup rows by id. Does not clear existing data or overwrite app settings. */
 export async function mergeFromBackup(payload: BackupPayload): Promise<void> {
   const data = clonePlain(validateBackup(payload))
@@ -440,9 +524,11 @@ export async function mergeFromBackup(payload: BackupPayload): Promise<void> {
     [db.accounts, db.categories, db.budgets, db.transactions, db.goals, db.recurring, db.debts],
     async () => {
       // 1. Calculate manual base for existing local accounts
-      const existingAccs = await db.accounts.toArray()
-      const existingAccMap = new Map(existingAccs.map((a) => [a.id, a]))
+      let existingAccs = await db.accounts.toArray()
       const existingTxs = await db.transactions.toArray()
+      await matchStarterRows(data, existingAccs, existingTxs)
+      existingAccs = await db.accounts.toArray()
+      const existingAccMap = new Map(existingAccs.map((a) => [a.id, a]))
       
       const localManualBases = new Map<string, number>()
       for (const a of existingAccs) localManualBases.set(a.id, a.balance)
@@ -488,24 +574,25 @@ export async function mergeFromBackup(payload: BackupPayload): Promise<void> {
         }
       }
 
-      // 3. Upsert everything except accounts
-      await upsertById(db.categories, data.categories)
-      await upsertById(db.budgets, data.budgets)
+      // 3. Rows with no edit time cannot be compared, so the device's copy stays
+      // and only missing ones are added. Timestamped rows take the newer side.
+      await addMissing(db.budgets, data.budgets)
+      await addMissing(db.goals, data.goals)
       await upsertById(db.transactions, data.transactions)
-      await upsertById(db.goals, data.goals)
-      if (data.recurring?.length) {
-        const existingRec = await db.recurring.toArray()
-        await db.recurring.bulkPut(mergeRecurringPreservingProgress(existingRec, data.recurring))
-      }
       await upsertById(db.debts, data.debts)
-
-      // 4. Upsert accounts
-      if (data.accounts?.length) {
-        const accsToPut = data.accounts.map((a) => {
-          return { ...a, balance: 0 }
-        })
-        await db.accounts.bulkPut(accsToPut)
+      await mergeCategories(data.categories)
+      if (data.recurring?.length) {
+        const mine = new Map((await db.recurring.toArray()).map((r) => [r.id, r]))
+        const merged = mergeRecurringPreservingProgress([...mine.values()], data.recurring)
+        await db.recurring.bulkPut(
+          merged.map((r) => (mine.has(r.id) ? { ...mine.get(r.id)!, lastPostedMonth: r.lastPostedMonth } : r)),
+        )
       }
+
+      // 4. Add the accounts this device does not have
+      const known = new Set(existingAccs.map((a) => a.id))
+      const newAccounts = data.accounts.filter((a) => !known.has(a.id)).map((a) => ({ ...a, balance: 0 }))
+      if (newAccounts.length) await db.accounts.bulkPut(newAccounts)
 
       // 5. Recalculate balances using the correct manual base + merged transactions
       const allTxs = await db.transactions.toArray()

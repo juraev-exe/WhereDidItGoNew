@@ -37,6 +37,7 @@ const contributing = ref<Goal | null>(null)
 const contributeStr = ref('')
 const fromAccountId = ref('')
 const contributeError = ref('')
+const saving = ref(false)
 
 const accountOptions = computed(() =>
   accounts.active.map((a) => ({ value: a.id, label: a.name })),
@@ -63,6 +64,7 @@ function openNew() {
   deadline.value = ''
   color.value = GOAL_COLORS[0]
   icon.value = 'piggy-bank'
+  saving.value = false
   sheetOpen.value = true
 }
 
@@ -74,6 +76,7 @@ function openEdit(goal: Goal) {
   deadline.value = goal.deadline ?? ''
   color.value = goal.color
   icon.value = goal.icon
+  saving.value = false
   sheetOpen.value = true
 }
 
@@ -82,13 +85,15 @@ function openContribute(goal: Goal) {
   contributeStr.value = ''
   fromAccountId.value = accounts.active[0]?.id ?? ''
   contributeError.value = ''
+  saving.value = false
   contributeOpen.value = true
 }
 
 async function save() {
   const targetAmount = parseMoneyToMinor(targetStr.value)
   const currentAmount = parseMoneyToMinor(savedStr.value)
-  if (!name.value.trim() || targetAmount <= 0) return
+  if (saving.value || !name.value.trim() || targetAmount <= 0) return
+  saving.value = true
   const payload = {
     name: name.value.trim(),
     targetAmount,
@@ -124,9 +129,12 @@ async function confirmContribute() {
     contributeError.value = t('goals.accountRequired')
     return
   }
+  if (saving.value) return
+  saving.value = true
   const updated = await goals.addToGoal(contributing.value.id, amount, fromAccountId.value)
   if (!updated) {
     contributeError.value = t('quickAdd.saveFail')
+    saving.value = false
     return
   }
   contributeOpen.value = false
@@ -258,7 +266,7 @@ async function confirmContribute() {
             </button>
           </div>
         </div>
-        <AppButton block size="lg" @click="save">{{ t('goals.saveGoal') }}</AppButton>
+        <AppButton block size="lg" :disabled="saving" @click="save">{{ t('goals.saveGoal') }}</AppButton>
         <AppButton v-if="editing" variant="danger" block @click="confirmDeleteOpen = true">
           {{ t('common.delete') }}
         </AppButton>
@@ -291,7 +299,7 @@ async function confirmContribute() {
           />
         </label>
         <p v-if="contributeError" class="error" role="alert">{{ contributeError }}</p>
-        <AppButton block size="lg" @click="confirmContribute">{{ t('goals.confirmAdd') }}</AppButton>
+        <AppButton block size="lg" :disabled="saving" @click="confirmContribute">{{ t('goals.confirmAdd') }}</AppButton>
       </div>
     </BottomSheet>
     <ConfirmSheet

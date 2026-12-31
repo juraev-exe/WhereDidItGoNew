@@ -906,6 +906,7 @@ export default {
     reasonZeroAmount: 'zero amount',
     reasonAmbiguousDebitCredit: 'both debit and credit filled',
     reasonNoAccount: 'no account selected',
+    reasonTransfer: 'transfer between accounts',
     reasonInsertFailed: 'could not be saved',
   },
   supabase: {
@@ -924,7 +925,7 @@ export default {
     syncSuccess: 'Synced {pulled} received, {pushed} sent',
     syncFailed: 'Sync failed: check your network connection.',
     autoSync: 'Automatic Cloud Sync',
-    autoSyncSub: 'Keep databases in sync on launch and changes',
+    autoSyncSub: 'Sync when the app opens or returns to the screen',
     createSnapshot: 'Create Cloud Snapshot',
     createSnapshotSub: 'Save a complete restorable snapshot to cloud',
     snapshotCreated: 'Cloud snapshot saved',

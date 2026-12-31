@@ -8,6 +8,7 @@ import type { SelectOption } from '@/components/ui/AppSelect.vue'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
 import {
   buildTransactionsFromCsv,
+  detectDateOrder,
   guessMapping,
   parseCsv,
   type CsvAmountMode,
@@ -59,6 +60,7 @@ const mapping = computed(() => ({
   amountColumn: strToIndex(amountColumnStr.value),
   debitColumn: strToIndex(debitColumnStr.value),
   creditColumn: strToIndex(creditColumnStr.value),
+  typeColumn: guessMapping(parsed.value.headers).typeColumn,
 }))
 
 const headerOptions = computed<SelectOption[]>(() =>
@@ -100,7 +102,12 @@ const previewRows = computed<PreviewRow[]>(() => {
   if (!slice.length || !hasRequiredMapping.value) return []
   const acct = accountId.value || 'preview'
   return slice.map((row) => {
-    const { transactions, skipped } = buildTransactionsFromCsv([row], mapping.value, acct)
+    const { transactions, skipped } = buildTransactionsFromCsv(
+      [row],
+      mapping.value,
+      acct,
+      detectDateOrder(parsed.value?.rows ?? [], mapping.value.dateColumn),
+    )
     const tx = transactions[0]
     if (tx) {
       return {
@@ -248,6 +255,7 @@ const reasonKeys: Record<string, string> = {
   zeroAmount: 'csvImport.reasonZeroAmount',
   ambiguousDebitCredit: 'csvImport.reasonAmbiguousDebitCredit',
   noAccount: 'csvImport.reasonNoAccount',
+  transferRow: 'csvImport.reasonTransfer',
   insertFailed: 'csvImport.reasonInsertFailed',
 }
 

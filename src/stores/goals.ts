@@ -4,6 +4,7 @@ import { liveQuery } from 'dexie'
 import { db } from '@/db'
 import { nowISO } from '@/lib/dates'
 import { createId } from '@/lib/id'
+import { goalMoveId } from '@/lib/goalMove'
 import { useTransactionsStore } from '@/stores/transactions'
 import type { Goal } from '@/types/finance'
 
@@ -62,6 +63,9 @@ export const useGoalsStore = defineStore('goals', () => {
     const transactions = useTransactionsStore()
     await db.transaction('rw', db.transactions, db.accounts, db.goals, async () => {
       await transactions.addTransaction({
+        // The id names the goal, so editing or deleting the entry can adjust it.
+        // It needs no new column, so it survives sync and backup.
+        id: goalMoveId(id),
         type: 'transfer',
         amount,
         accountId: fromAccountId,

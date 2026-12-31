@@ -113,7 +113,7 @@ async function handleRestoreSnapshot(snapshotId: string) {
   restoringCloud.value = true
   try {
     await supabaseStore.restoreSnapshot(snapshotId, 'merge')
-    await settings.load()
+    await settings.load({ preserveUnlock: true })
     cloudRestoreSheetOpen.value = false
     void successFeedback()
     emit('notify', t('supabase.snapshotRestored', 'Data restored from cloud snapshot.'))
@@ -382,7 +382,7 @@ async function executeReset() {
     <input
       ref="fileInput"
       type="file"
-      accept="application/json,.json,.enc"
+      accept="application/json,application/octet-stream,.json,.enc"
       class="sr-only"
       @change="onFileSelected"
     />

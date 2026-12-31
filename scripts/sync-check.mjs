@@ -41,6 +41,8 @@ function fakeTable(key = 'id') {
       },
     }),
     delete: async (id) => void rows.delete(id),
+    clear: async () => rows.clear(),
+    bulkAdd: async (list) => list.forEach((row) => rows.set(row[key], clone(row))),
     bulkDelete: async (ids) => ids.forEach((id) => rows.delete(id)),
   }
 }
@@ -328,6 +330,75 @@ const cloudBalances = () => [...cloud.accounts.values()].map((a) => a.balance)
   eq('carried budget is not duplicated', thisMonth.length, 1)
   eq('recurring bill is posted once', (await a.transactions.toArray()).length, 1)
   eq('recurring bill is charged once', [await balances(a), await balances(b), cloudBalances()], [[9700], [9700], [9700]])
+}
+
+// ---- backup restore ------------------------------------------------------
+{
+  const { buildBackup, mergeFromBackup, replaceFromBackup } = await import('../src/services/backup.ts')
+  const goal = (id, currentAmount) => ({
+    id, name: 'Bike', targetAmount: 5000, currentAmount, color: '#000', icon: 'target', createdAt: stamp(),
+  })
+
+  const [a, b] = await pair()
+  await a.goals.put(goal('g1', 0))
+  use(a)
+  const old = await buildBackup()
+  await a.goals.put(goal('g1', 700))
+  await a.categories.put(category('cat', 'Food shop'))
+  use(a)
+  await mergeFromBackup(old)
+  eq('merging an old backup keeps newer goals and names', [(await a.goals.get('g1')).currentAmount, (await a.categories.get('cat')).name], [700, 'Food shop'])
+
+  await spend(a, 'later', 500, 'acc', 'cat')
+  await sync(a)
+  use(a)
+  await replaceFromBackup(old)
+  await sync(a)
+  await sync(b)
+  eq('replace is not undone by the next sync', [await ids(a, 'transactions'), await ids(b, 'transactions'), cloudBalances()], [[], [], [10000]])
+
+  reset()
+  const source = newDevice()
+  await source.accounts.put(account('old-cash', 'Cash', 0))
+  await source.categories.put(category('old-food', 'Food & Drink'))
+  await spend(source, 'tx-old', 400, 'old-cash', 'old-food')
+  use(source)
+  const carried = await buildBackup()
+  const fresh = newDevice()
+  await fresh.accounts.put(account('new-cash', 'Cash', 0))
+  await fresh.categories.put(category('new-food', 'Food & Drink'))
+  use(fresh)
+  await mergeFromBackup(carried)
+  eq('restore on a new phone does not duplicate starters', [await ids(fresh, 'accounts'), await ids(fresh, 'categories'), await balances(fresh)], [['old-cash'], ['old-food'], [-400]])
+
+  const used = newDevice()
+  await used.accounts.put(account('mine-cash', 'Cash', 0))
+  await used.categories.put(category('mine-food', 'Food & Drink'))
+  await spend(used, 'tx-mine', 100, 'mine-cash', 'mine-food')
+  use(used)
+  await mergeFromBackup(carried)
+  eq('merging two used installs folds the starters and keeps both entries', [await ids(used, 'accounts'), await ids(used, 'transactions'), await balances(used)], [['mine-cash'], ['tx-mine', 'tx-old'], [-500]])
+}
+
+// ---- goals follow their contributions ------------------------------------
+{
+  const { createPinia, setActivePinia } = await import('pinia')
+  const { useGoalsStore } = await import('../src/stores/goals.ts')
+  const { useTransactionsStore } = await import('../src/stores/transactions.ts')
+  const d = newDevice()
+  use(d)
+  setActivePinia(createPinia())
+  await d.accounts.put(account('acc', 'Wallet', 1000))
+  await d.goals.put({ id: 'goal_1', name: 'Bike', targetAmount: 5000, currentAmount: 0, color: '#000', icon: 'target', createdAt: stamp() })
+  await useGoalsStore().addToGoal('goal_1', 300, 'acc')
+  const [move] = await d.transactions.toArray()
+  const saved = async () => (await d.goals.get('goal_1')).currentAmount
+  await useTransactionsStore().updateTransaction(move.id, { type: 'transfer', amount: 200, accountId: 'acc' })
+  eq('editing a contribution updates the goal', await saved(), 200)
+  const removed = await useTransactionsStore().deleteTransaction(move.id)
+  eq('deleting a contribution updates the goal', [await saved(), await balances(d)], [0, [1000]])
+  await useTransactionsStore().restoreTransaction(removed)
+  eq('undo puts it back', await saved(), 200)
 }
 
 // ---- safety --------------------------------------------------------------

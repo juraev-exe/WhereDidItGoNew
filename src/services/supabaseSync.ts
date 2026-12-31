@@ -238,6 +238,16 @@ async function fetchAll<T>(
   }
 }
 
+/**
+ * A row's key is its owner and id, so the same id can live in two accounts. A database
+ * without that migration yet still keys rows by id alone and says so with 42P10.
+ */
+async function upsertRows(table: SyncTable, rows: unknown[]) {
+  const result = await supabase.from(table).upsert(rows as never, { onConflict: 'user_id,id' })
+  if (result.error?.code !== '42P10') return result
+  return supabase.from(table).upsert(rows as never, { onConflict: 'id' })
+}
+
 /** `null` means the database migration that adds `sync_deletions` is not applied yet. */
 async function fetchDeletions(userId: string): Promise<Deletion[] | null> {
   const { rows, error } = await fetchAll<Deletion>('sync_deletions', userId)
@@ -661,7 +671,7 @@ async function runSyncTwoWay(): Promise<SyncStats> {
   // Order matters: accounts and categories go up before the rows that point at them.
   for (const table of ['accounts', 'categories', 'transactions', 'budgets', 'goals', 'debts', 'recurring'] as const) {
     if (upload[table].length === 0) continue
-    const { error } = await supabase.from(table).upsert(upload[table] as never, { onConflict: 'id' })
+    const { error } = await upsertRows(table, upload[table])
     check(error, `${table} push`)
     pushed += upload[table].length
   }

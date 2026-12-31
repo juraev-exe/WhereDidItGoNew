@@ -57,20 +57,33 @@ const PAGE_CAP = 1000 // PostgREST's default max rows per response
 let cloud = {}
 let missingTables = new Set()
 let failOn = null // { table, action }: the network drops on this request
-const rowKey = (table, r) => (table === 'sync_deletions' ? `${r.table_name}:${r.row_id}` : r.id)
+let keyedByUser = true // false: a database still keyed by id alone, as before the migration
+const rowKey = (table, r) =>
+  table === 'sync_deletions' ? `${r.table_name}:${r.row_id}` : keyedByUser ? `${r.user_id}:${r.id}` : r.id
+
+/** What Postgres refuses: a conflict target that is no key, or another account's row. */
+function upsertError(table, stored, payload, onConflict) {
+  if (table === 'sync_deletions') return null
+  if (onConflict !== (keyedByUser ? 'user_id,id' : 'id')) {
+    return { code: '42P10', message: 'there is no unique or exclusion constraint matching the ON CONFLICT specification' }
+  }
+  const taken = payload.some((r) => (stored.get(rowKey(table, r))?.user_id ?? r.user_id) !== r.user_id)
+  return taken ? { code: '42501', message: `new row violates row-level security policy for table "${table}"` } : null
+}
 
 supabase.from = (table) => {
   const filters = []
   let range = [0, PAGE_CAP - 1]
   let action = 'select'
   let payload
+  let target
   const builder = {
     select: () => builder,
     order: () => builder,
     range: (from, to) => ((range = [from, to]), builder),
     eq: (col, val) => (filters.push((r) => r[col] === val), builder),
     in: (col, vals) => (filters.push((r) => vals.includes(r[col])), builder),
-    upsert: (rows) => ((action = 'upsert'), (payload = rows), builder),
+    upsert: (rows, options) => ((action = 'upsert'), (payload = rows), (target = options?.onConflict), builder),
     delete: () => ((action = 'delete'), builder),
     then: (resolve, reject) => {
       try {
@@ -82,6 +95,8 @@ supabase.from = (table) => {
         }
         const rows = (cloud[table] ??= new Map())
         if (action === 'upsert') {
+          const refused = upsertError(table, rows, payload, target)
+          if (refused) return resolve({ data: null, error: refused })
           for (const r of payload) rows.set(rowKey(table, r), { ...rows.get(rowKey(table, r)), ...clone(r) })
           return resolve({ data: null, error: null })
         }
@@ -108,6 +123,8 @@ function reset() {
   cloud = {}
   missingTables = new Set()
   failOn = null
+  keyedByUser = true
+  user.id = 'user-1'
 }
 async function sync(device) {
   await new Promise((r) => setTimeout(r, 5)) // keep timestamps strictly ordered
@@ -425,6 +442,28 @@ const cloudBalances = () => [...cloud.accounts.values()].map((a) => a.balance)
   await a.accounts.put(account('acc', 'Wallet', 100))
   await sync(a)
   eq('sync still works before the database update is applied', cloud.accounts.size, 1)
+}
+
+
+// ---- one device, a second cloud account ------------------------------------
+const owners = () => [...cloud.accounts.values()].map((a) => a.user_id).sort()
+{
+  const [a] = await pair() // the first account now holds these ids
+  user.id = 'user-2'
+  const failed = await sync(a).then(() => null, (e) => e.message)
+  eq('a second account can upload the same data', failed, null)
+  eq('each account keeps its own copy', owners(), ['user-1', 'user-2'])
+  user.id = 'user-1'
+}
+{
+  reset()
+  keyedByUser = false
+  const a = newDevice()
+  await a.accounts.put(account('acc', 'Wallet', 100))
+  await a.categories.put(category('cat', 'Food'))
+  await spend(a, 't1', 10, 'acc', 'cat')
+  await sync(a)
+  eq('sync still works before the key migration is applied', [owners(), cloud.transactions.size], [['user-1'], 1])
 }
 
 console.log(failures ? `\n${failures} FAILURES` : '\nAll sync checks passed.')

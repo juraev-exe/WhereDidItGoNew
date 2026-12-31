@@ -1,5 +1,5 @@
 import { format } from 'date-fns'
-import { parse } from 'papaparse'
+import Papa from 'papaparse'
 import { createId } from '@/lib/id'
 import { nowISO } from '@/lib/dates'
 import { parseMoneyToMinor } from '@/lib/money'
@@ -19,7 +19,7 @@ export function parseCsv(text: string): CsvParseResult {
   // Leading BOM (common on Windows/Excel exports) would otherwise stick to the
   // first header name.
   const stripped = text.replace(/^﻿/, '')
-  const result = parse<string[]>(stripped, {
+  const result = Papa.parse<string[]>(stripped, {
     skipEmptyLines: true,
   })
   const data = result.data.filter((row) => row.length > 0)

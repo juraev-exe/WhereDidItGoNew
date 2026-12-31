@@ -10,7 +10,7 @@ import ConfirmSheet from '@/components/ui/ConfirmSheet.vue'
 import IconByName from '@/components/ui/IconByName.vue'
 import MoneyText from '@/components/ui/MoneyText.vue'
 import { CATEGORY_COLORS } from '@/lib/categoryColors'
-import { parseMoneyToMinor } from '@/lib/money'
+import { parseMoneyToMinor, isAmountText } from '@/lib/money'
 import { useAccountsStore } from '@/stores/accounts'
 import { usePremiumStore } from '@/stores/premium'
 import { useSettingsStore } from '@/stores/settings'
@@ -47,6 +47,7 @@ const typeIcons: Record<AccountType, string> = {
 }
 
 const saving = ref(false)
+const formError = ref('')
 
 function openNew() {
   if (!premium.canAddAccount()) {
@@ -59,6 +60,7 @@ function openNew() {
   balanceStr.value = '0'
   color.value = '#0b6e6a'
   saving.value = false
+  formError.value = ''
   sheetOpen.value = true
 }
 
@@ -69,12 +71,22 @@ function openEdit(acc: Account) {
   balanceStr.value = (acc.balance / 100).toFixed(2)
   color.value = acc.color
   saving.value = false
+  formError.value = ''
   sheetOpen.value = true
 }
 
 async function save() {
   const balance = parseMoneyToMinor(balanceStr.value)
-  if (saving.value || !name.value.trim()) return
+  if (saving.value) return
+  if (!name.value.trim()) {
+    formError.value = t('common.enterName')
+    return
+  }
+  if (!isAmountText(balanceStr.value)) {
+    formError.value = t('common.enterAmount')
+    return
+  }
+  formError.value = ''
   saving.value = true
   if (editing.value) {
     await accounts.updateAccount(editing.value.id, {
@@ -198,6 +210,7 @@ async function archive() {
             </label>
           </div>
         </div>
+        <p v-if="formError" class="form-error" role="alert">{{ formError }}</p>
         <AppButton block size="lg" :disabled="saving" @click="save">{{ t('common.save') }}</AppButton>
         <AppButton v-if="editing" variant="danger" block @click="askArchive">
           {{ t('accounts.archive') }}

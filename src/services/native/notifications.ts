@@ -87,12 +87,13 @@ function billName(item: Recurring, categories: Category[]): string {
 export async function scheduleRecurringReminders(
   items: Recurring[],
   categories: Category[],
+  hideAmounts = false,
 ): Promise<void> {
   if (!isNative()) return
 
   try {
     let permission = await LocalNotifications.checkPermissions()
-    if (permission.display === 'prompt' || permission.display === 'prompt-with-rationale') {
+    if (items.length && (permission.display === 'prompt' || permission.display === 'prompt-with-rationale')) {
       permission = await LocalNotifications.requestPermissions()
     }
     if (permission.display !== 'granted') return
@@ -112,7 +113,7 @@ export async function scheduleRecurringReminders(
     for (const item of items) {
       const day = clampDayOfMonth(item.dayOfMonth)
       const name = billName(item, categories)
-      const amount = formatAmount(item.amount)
+      const amount = hideAmounts ? '••••' : formatAmount(item.amount)
 
       months.forEach((month, occurrenceIndex) => {
         const postedOn = dateInMonth(month, day)

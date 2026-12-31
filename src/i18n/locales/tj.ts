@@ -1,5 +1,7 @@
 export default {
   common: {
+    enterName: 'Номро ворид кунед',
+    enterAmount: 'Маблағро ворид кунед',
     back: 'Бозгашт',
     save: 'Сабт',
     cancel: 'Бекор',
@@ -304,6 +306,11 @@ export default {
     savedHint: 'Танҳо маблағи аввала. Барои гузаронидани пул тугмаи «Пур кардан»-ро истифода баред.',
   },
   insights: {
+    yearTotal: '{count} амалиёт дар як сол',
+    streakShort: 'Пайдарпай: {count} рӯз',
+    maxShort: 'Беҳтарин: {count} рӯз',
+    subscription: 'Обуна',
+    upcomingDay: 'Дар пеш: {names}',
     title: 'Таҳлил',
     kpi: {
       title: 'Вазъи молиявӣ ва суръат',
@@ -736,6 +743,15 @@ export default {
     creditOwedHint: 'Барои корти кредитӣ ин рақам қарзи шуморо нишон медиҳад. Харҷ онро зиёд ва пардохт кам мекунад.',
   },
   quickAdd: {
+    weekAgo: 'Як ҳафта пеш',
+    scanStepImage: 'Сурат беҳтар мешавад…',
+    scanStepReading: 'Чек хонда мешавад…',
+    scanStepParsing: 'Маблағ ва мағоза ҷустуҷӯ мешавад…',
+    scanCameraSub: 'Сурат гиред',
+    scanGallerySub: 'Аз суратҳо ё файлҳо интихоб кунед',
+    scanStorePlaceholder: 'Номи мағоза',
+    scanSelectCategory: 'Категорияро интихоб кунед',
+    scanStoreFallback: 'Мағоза',
     addTitle: 'Иловаи амалиёт',
     editTitle: 'Таҳрири амалиёт',
     typeLabel: 'Намуди амалиёт',

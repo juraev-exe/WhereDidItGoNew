@@ -43,7 +43,18 @@ public class BudgetWidgetProvider extends AppWidgetProvider {
         String budgetPercentStr = readOrDefault(prefs, KEY_BUDGET_PERCENT, "0");
         String budgetStatus = readOrDefault(prefs, KEY_BUDGET_STATUS, "on_track");
         String budgetRemaining = readOrDefault(prefs, KEY_BUDGET_REMAINING, null);
-        String daysLeft = readOrDefault(prefs, KEY_BUDGET_DAYS_LEFT, null);
+        Integer daysLeft = WidgetData.daysLeft(prefs);
+        if (daysLeft == null && prefs.getString("widget_cycle_end", null) == null) {
+            try {
+                daysLeft = Integer.valueOf(readOrDefault(prefs, KEY_BUDGET_DAYS_LEFT, ""));
+            } catch (NumberFormatException ignored) {}
+        }
+        if (WidgetData.monthIsOver(prefs)) {
+            if (budgetSpent != null && !WidgetData.MASKED.equals(budgetSpent)) budgetSpent = "0";
+            budgetRemaining = budgetLimit;
+            budgetPercentStr = "0";
+            budgetStatus = "on_track";
+        }
 
         int percent = 0;
         try {
@@ -53,10 +64,12 @@ public class BudgetWidgetProvider extends AppWidgetProvider {
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_budget);
 
-        String spentText = budgetSpent != null ? currencySymbol + budgetSpent : PLACEHOLDER;
+        String spentText = budgetSpent != null ? WidgetData.money(currencySymbol, budgetSpent) : PLACEHOLDER;
         String limitText = budgetLimit != null ? " / " + currencySymbol + budgetLimit : "";
-        String remainingText = budgetRemaining != null ? currencySymbol + budgetRemaining : PLACEHOLDER;
-        String daysText = daysLeft != null ? daysLeft + " days left" : PLACEHOLDER;
+        String remainingText = budgetRemaining != null ? WidgetData.money(currencySymbol, budgetRemaining) : PLACEHOLDER;
+        String daysText = daysLeft != null
+            ? context.getResources().getQuantityString(R.plurals.widget_days_left, daysLeft, daysLeft)
+            : PLACEHOLDER;
 
         views.setTextViewText(R.id.widget_budget_spent_amount, spentText);
         views.setTextViewText(R.id.widget_budget_limit_amount, limitText);

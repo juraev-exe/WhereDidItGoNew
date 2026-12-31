@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { todayISO } from '@/lib/dates'
+import { parseMoneyToMinor } from '@/lib/money'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
@@ -92,9 +94,9 @@ async function handleFileSelect(e: Event) {
       categories.expense,
       (p: OcrProgress) => {
         scanProgress.value = p.progress
-        if (p.status === 'preprocessing') scanStepText.value = 'Optimizing image contrast…'
-        else if (p.status === 'recognizing') scanStepText.value = 'Reading receipt characters…'
-        else if (p.status === 'parsing') scanStepText.value = 'Extracting amount & store name…'
+        if (p.status === 'preprocessing') scanStepText.value = t('quickAdd.scanStepImage')
+        else if (p.status === 'recognizing') scanStepText.value = t('quickAdd.scanStepReading')
+        else if (p.status === 'parsing') scanStepText.value = t('quickAdd.scanStepParsing')
       },
     )
 
@@ -102,7 +104,7 @@ async function handleFileSelect(e: Event) {
     rawExtractedText.value = result.rawText
 
     const p = result.parsed
-    editedMerchant.value = p.merchant || 'Store'
+    editedMerchant.value = p.merchant === 'Store / Merchant' ? '' : p.merchant
     editedAmountStr.value = p.amount > 0 ? (p.amount / 100).toFixed(2) : ''
     editedDate.value = p.date
     selectedCategoryId.value = p.suggestedCategoryId
@@ -117,15 +119,12 @@ async function handleFileSelect(e: Event) {
 }
 
 function applyToTransaction() {
-  const numericAmount = parseFloat(editedAmountStr.value.replace(',', '.'))
-  const minorAmount = Number.isFinite(numericAmount) && numericAmount > 0
-    ? Math.round(numericAmount * 100)
-    : 0
+  const minorAmount = Math.max(0, parseMoneyToMinor(editedAmountStr.value))
 
   emit('apply', {
     amount: minorAmount,
-    merchant: editedMerchant.value.trim() || 'Store',
-    date: editedDate.value || new Date().toISOString().slice(0, 10),
+    merchant: editedMerchant.value.trim() || t('quickAdd.scanStoreFallback'),
+    date: editedDate.value || todayISO(),
     categoryId: selectedCategoryId.value,
   })
 
@@ -173,7 +172,7 @@ function applyToTransaction() {
             </div>
             <div class="action-meta">
               <span class="action-label">{{ t('quickAdd.scanReceiptCamera') }}</span>
-              <span class="action-sub">Snap photo with camera</span>
+              <span class="action-sub">{{ t('quickAdd.scanCameraSub') }}</span>
             </div>
           </button>
 
@@ -183,7 +182,7 @@ function applyToTransaction() {
             </div>
             <div class="action-meta">
               <span class="action-label">{{ t('quickAdd.scanReceiptGallery') }}</span>
-              <span class="action-sub">Select from album / files</span>
+              <span class="action-sub">{{ t('quickAdd.scanGallerySub') }}</span>
             </div>
           </button>
         </div>
@@ -255,7 +254,7 @@ function applyToTransaction() {
                 v-model="editedMerchant"
                 type="text"
                 class="field-input text-val"
-                placeholder="Store Name"
+                :placeholder="t('quickAdd.scanStorePlaceholder')"
               />
             </div>
           </div>
@@ -274,7 +273,7 @@ function applyToTransaction() {
           <div class="field-row">
             <label class="field-label">{{ t('quickAdd.scanReceiptCategory') }}</label>
             <select v-model="selectedCategoryId" class="field-select">
-              <option :value="undefined">-- Select Category --</option>
+              <option :value="undefined">{{ t('quickAdd.scanSelectCategory') }}</option>
               <option
                 v-for="cat in categories.expense"
                 :key="cat.id"

@@ -3,6 +3,8 @@ import { computed, ref } from 'vue'
 import { format, subDays } from 'date-fns'
 import { liveQuery } from 'dexie'
 import { db } from '@/db'
+import { parseLocalDay } from '@/lib/dates'
+import { today } from '@/lib/today'
 import { goalIdOf } from '@/lib/goalMove'
 import { createId } from '@/lib/id'
 import { nowISO, todayISO } from '@/lib/dates'
@@ -78,8 +80,8 @@ export const useTransactionsStore = defineStore('transactions', () => {
 
   const streak = computed(() => {
     const dates = new Set(transactions.value.map((t) => t.date.slice(0, 10)))
-    const now = new Date()
-    const todayKey = format(now, 'yyyy-MM-dd')
+    const now = parseLocalDay(today.value)
+    const todayKey = today.value
     const activeToday = dates.has(todayKey)
 
     let currentStreak = 0

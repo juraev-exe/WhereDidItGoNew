@@ -160,6 +160,13 @@ const CATEGORY_KEYWORDS: Record<string, string[]> = {
   ],
 }
 
+/** Short words match whole words only, so "bar" is not found in "Barqi Tojik". */
+function hasKeyword(text: string, keyword: string): boolean {
+  if (keyword.length > 4) return text.includes(keyword)
+  const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(?<!\\p{L})${escaped}(?!\\p{L})`, 'u').test(text)
+}
+
 /**
  * Parses a raw SMS or push notification text from a banking institution into
  * structured transaction data.
@@ -196,7 +203,7 @@ export function parseBankNotification(
 
   // 2. Extract Amount
   // Strip balance from text to prevent false amount matches
-  let textForAmount = cleaned.replace(/(?:balans|баланс|balance|ostatok|остаток)\s*[:.-]?\s*(?:[$€£₽]|TJS|somoni|сомони|руб|RUB)?\s*[0-9]+(?:[\s,][0-9]{3})*(?:[.,][0-9]{1,2})?\s*(?:[$€£₽]|TJS|somoni|сомони|руб|RUB|р\.?)?/i, '')
+  let textForAmount = cleaned.replace(/(?:balans|баланс|balance|ostatok|остаток)\s*[:.-]?\s*(?:[$€£₽]|TJS|somoni|сомони|руб|RUB)?\s*[0-9]+(?:[\s,.][0-9]{3}(?![0-9]))*(?:[.,][0-9]{1,2})?\s*(?:[$€£₽]|TJS|somoni|сомони|руб|RUB|р\.?)?/i, '')
   // Strip dates (DD.MM.YYYY) and card masks (*1234)
   textForAmount = textForAmount.replace(/\b\d{2}[./-]\d{2}[./-]\d{2,4}\b/g, '').replace(/\*+\d{4}\b/g, '')
 
@@ -204,11 +211,11 @@ export function parseBankNotification(
   // - "$45.50", "45.50$", "45,50 TJS", "45 TJS", "1 250.00 RUB", "450р", "450 руб"
   const amountRegexes = [
     // Key words followed by amount (highest priority): "spisanie 50.00", "amount: 15.00", "summa: 100"
-    /(?:amount|summa|сумма|маблағ|spisanie|oplata|postuplenie|pokupka|покупка)[:\s]+(?:[$€£₽]|TJS|somoni|сомони|руб|RUB)?\s*([0-9]+(?:[\s,][0-9]{3})*(?:[.,][0-9]{1,2})?)/i,
+    /(?:amount|summa|сумма|маблағ|spisanie|oplata|postuplenie|pokupka|покупка)[:\s]+(?:[$€£₽]|TJS|somoni|сомони|руб|RUB)?\s*([0-9]+(?:[\s,.][0-9]{3}(?![0-9]))*(?:[.,][0-9]{1,2})?)/i,
     // Symbol before number: $12.34, € 50, ₽1000
-    /(?:[$€£₽]|TJS|somoni|сомони|руб|RUB)\s*([0-9]+(?:[\s,][0-9]{3})*(?:[.,][0-9]{1,2})?)/i,
+    /(?:[$€£₽]|TJS|somoni|сомони|руб|RUB)\s*([0-9]+(?:[\s,.][0-9]{3}(?![0-9]))*(?:[.,][0-9]{1,2})?)/i,
     // Number before symbol or unit: 12.34 $, 50 TJS, 120.00 сомони, 450р
-    /([0-9]+(?:[\s,][0-9]{3})*(?:[.,][0-9]{1,2})?)\s*(?:[$€£₽]|TJS|somoni|сомони|руб|RUB|р\.?)/i,
+    /([0-9]+(?:[\s,.][0-9]{3}(?![0-9]))*(?:[.,][0-9]{1,2})?)\s*(?:[$€£₽]|TJS|somoni|сомони|руб|RUB|р\.?)/i,
   ]
 
   let rawAmountStr: string | null = null
@@ -235,7 +242,13 @@ export function parseBankNotification(
   // Normalize amount string to numeric cents/minor units
   let sanitizedNum = rawAmountStr.replace(/\s/g, '')
   if (sanitizedNum.includes('.') && sanitizedNum.includes(',')) {
-    sanitizedNum = sanitizedNum.replace(/,/g, '')
+    // Whichever separator comes last is the decimal one: "1.250,50" or "1,250.50".
+    sanitizedNum =
+      sanitizedNum.lastIndexOf(',') > sanitizedNum.lastIndexOf('.')
+        ? sanitizedNum.replace(/\./g, '').replace(',', '.')
+        : sanitizedNum.replace(/,/g, '')
+  } else if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(sanitizedNum)) {
+    sanitizedNum = sanitizedNum.replace(/\./g, '')
   } else if (sanitizedNum.includes(',')) {
     const lastComma = sanitizedNum.lastIndexOf(',')
     if (sanitizedNum.length - lastComma <= 3) {
@@ -263,7 +276,7 @@ export function parseBankNotification(
   const lowerText = cleaned.toLowerCase()
   let matchedKeyword: string | undefined
   for (const [catKey, keywords] of Object.entries(CATEGORY_KEYWORDS)) {
-    if (keywords.some((kw) => lowerText.includes(kw))) {
+    if (keywords.some((kw) => hasKeyword(lowerText, kw))) {
       matchedKeyword = catKey
       break
     }
@@ -383,7 +396,7 @@ export function matchCategory(
   if (!kw) {
     const textToScan = `${parsed.note} ${parsed.rawText || ''}`.toLowerCase()
     for (const [catKey, keywords] of Object.entries(CATEGORY_KEYWORDS)) {
-      if (keywords.some((w) => textToScan.includes(w))) {
+      if (keywords.some((w) => hasKeyword(textToScan, w))) {
         kw = catKey
         break
       }

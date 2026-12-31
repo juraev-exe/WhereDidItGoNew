@@ -38,9 +38,14 @@ public class BalanceWidgetProvider extends AppWidgetProvider {
         String monthSpend = readOrDefault(prefs, KEY_MONTH_SPEND, null);
         String monthIncome = readOrDefault(prefs, KEY_MONTH_INCOME, null);
 
-        String balanceText = totalBalance != null ? currencySymbol + totalBalance : PLACEHOLDER;
-        String spendText = monthSpend != null ? currencySymbol + monthSpend : PLACEHOLDER;
-        String incomeText = monthIncome != null ? currencySymbol + monthIncome : PLACEHOLDER;
+        if (WidgetData.monthIsOver(prefs)) {
+            if (monthSpend != null && !WidgetData.MASKED.equals(monthSpend)) monthSpend = "0";
+            if (monthIncome != null && !WidgetData.MASKED.equals(monthIncome)) monthIncome = "0";
+        }
+
+        String balanceText = totalBalance != null ? WidgetData.money(currencySymbol, totalBalance) : PLACEHOLDER;
+        String spendText = monthSpend != null ? WidgetData.money(currencySymbol, monthSpend) : PLACEHOLDER;
+        String incomeText = monthIncome != null ? WidgetData.money(currencySymbol, monthIncome) : PLACEHOLDER;
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_balance);
         views.setTextViewText(R.id.widget_balance_amount, balanceText);

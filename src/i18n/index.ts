@@ -29,10 +29,19 @@ export function detectDefaultLocale(): AppLocale {
   return 'en'
 }
 
+/** Russian has three forms: 1 операция, 2 операции, 5 операций. */
+export function russianPlural(n: number): number {
+  const ten = n % 10
+  const hundred = n % 100
+  if (ten === 1 && hundred !== 11) return 0
+  return ten >= 2 && ten <= 4 && (hundred < 12 || hundred > 14) ? 1 : 2
+}
+
 const i18n = createI18n({
   legacy: false,
   locale: DEFAULT_LOCALE,
   fallbackLocale: 'en',
+  pluralRules: { ru: russianPlural },
   messages: { en, tj, ru },
 })
 

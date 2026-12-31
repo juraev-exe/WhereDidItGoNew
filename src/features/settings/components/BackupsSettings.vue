@@ -277,7 +277,7 @@ function openP2PSync() {
 
 async function onP2PSynced(count: number) {
   await settings.load({ preserveUnlock: true })
-  emit('notify', t('settings.p2pSyncedNotify', { count: count.toString() }))
+  emit('notify', t('settings.p2pSyncedNotify', { count }))
 }
 
 async function applyReplace() {

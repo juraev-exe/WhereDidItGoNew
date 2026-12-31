@@ -160,9 +160,16 @@ onMounted(async () => {
       isFace.value = bio.isFace
       if (bio.isAvailable) {
         // Small delay to allow transition/dom mount to settle before system dialog opens
-        setTimeout(() => {
-          void handleBiometrics()
-        }, 150)
+        // The lock screen mounts as the app goes to the background; asking then would
+        // put the system dialog over whatever the user switched to.
+        const prompt = () => {
+          if (unmounted || document.visibilityState !== 'visible') return
+          document.removeEventListener('visibilitychange', prompt)
+          setTimeout(() => void handleBiometrics(), 150)
+        }
+        document.addEventListener('visibilitychange', prompt)
+        stopPrompt = () => document.removeEventListener('visibilitychange', prompt)
+        prompt()
       }
     } catch {
       // Fallback silently to PIN entry
@@ -170,7 +177,12 @@ onMounted(async () => {
   }
 })
 
+let stopPrompt: (() => void) | undefined
+let unmounted = false
+
 onUnmounted(() => {
+  unmounted = true
+  stopPrompt?.()
   if (lockoutTimer) {
     clearInterval(lockoutTimer)
     lockoutTimer = null

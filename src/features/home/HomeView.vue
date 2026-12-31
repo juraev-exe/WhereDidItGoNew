@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from 'vue'
+import { today } from '@/lib/today'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { differenceInCalendarDays, parseISO } from 'date-fns'
@@ -36,7 +37,10 @@ const privacyOn = computed(() => settings.privacyMode !== 'none')
 const onBalance = computed(() => settings.heroMetric === 'balance')
 
 const month = ref(monthKey())
-const thisMonth = computed(() => monthKey())
+const thisMonth = computed(() => monthKey(today.value))
+watch(thisMonth, (next, previous) => {
+  if (month.value === previous) month.value = next
+})
 const summary = computed(() =>
   summarizeMonth(transactions.transactions, budgets.budgets, month.value),
 )

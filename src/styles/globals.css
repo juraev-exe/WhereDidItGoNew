@@ -341,3 +341,9 @@ body.app-locked > .modal-backdrop,
 body.app-locked > .snack {
   display: none !important;
 }
+
+.form-error {
+  margin: 0 0 8px;
+  color: var(--color-danger, #d64545);
+  font-size: 0.875rem;
+}

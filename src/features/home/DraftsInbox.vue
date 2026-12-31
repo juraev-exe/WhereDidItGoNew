@@ -15,6 +15,7 @@ import MoneyText from '@/components/ui/MoneyText.vue'
 import { useDraftsStore } from '@/stores/drafts'
 import { useCategoriesStore } from '@/stores/categories'
 import { useUiStore } from '@/stores/ui'
+import { useBackToClose } from '@/lib/backStack'
 import { parseBankNotification } from '@/services/smsParser'
 import { tickFeedback, successFeedback, warningFeedback } from '@/services/native/haptics'
 import type { DraftTransaction } from '@/types/finance'
@@ -40,6 +41,11 @@ onUnmounted(() => {
     ui.registerModalClose()
   }
 })
+
+useBackToClose(
+  () => pasteModalOpen.value,
+  () => closePasteModal(),
+)
 
 onMounted(async () => {
   if (!draftsStore.loaded) {
@@ -152,7 +158,7 @@ function loadSample(sampleType: 'alif' | 'chase' | 'tinkoff') {
           <button
             type="button"
             class="icon-btn-ghost"
-            :aria-label="isExpanded ? 'Collapse' : 'Expand'"
+            :aria-label="isExpanded ? t('common.collapse') : t('common.expand')"
             @click="isExpanded = !isExpanded; tickFeedback()"
           >
             <ChevronUp v-if="isExpanded" :size="18" />
@@ -234,7 +240,7 @@ function loadSample(sampleType: 'alif' | 'chase' | 'tinkoff') {
             <MessageSquarePlus :size="18" class="ingest-icon" />
             <h4>{{ t('home.pasteBankSms') || 'Ingest Bank SMS / Notification' }}</h4>
           </div>
-          <button type="button" class="close-btn" @click="closePasteModal">
+          <button type="button" class="close-btn" :aria-label="t('common.close')" @click="closePasteModal">
             <X :size="18" />
           </button>
         </div>

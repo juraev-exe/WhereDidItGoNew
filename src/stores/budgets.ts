@@ -63,7 +63,10 @@ export const useBudgetsStore = defineStore('budgets', () => {
   }
 
   async function removeBudget(id: string) {
+    const removed = await db.budgets.get(id)
     await db.budgets.delete(id)
+    // Without this, removing a month's last budget copies last month straight back.
+    if (removed) await skipCarry(removed.month)
   }
 
   async function copyMonth(fromMonth: string, toMonth: string) {

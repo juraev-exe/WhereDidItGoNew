@@ -44,6 +44,13 @@ public class MainActivity extends BridgeActivity {
         refreshAllWidgets();
     }
 
+    // The figures change while the app is in use, so redraw on the way out as well.
+    @Override
+    public void onPause() {
+        super.onPause();
+        refreshAllWidgets();
+    }
+
     /**
      * Nudges any placed widgets to redraw immediately, reflecting fresh balances
      * and streaks as soon as the user interacts with the app.

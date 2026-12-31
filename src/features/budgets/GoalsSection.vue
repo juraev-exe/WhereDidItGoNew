@@ -38,6 +38,7 @@ const contributeStr = ref('')
 const fromAccountId = ref('')
 const contributeError = ref('')
 const saving = ref(false)
+const formError = ref('')
 
 const accountOptions = computed(() =>
   accounts.active.map((a) => ({ value: a.id, label: a.name })),
@@ -65,6 +66,7 @@ function openNew() {
   color.value = GOAL_COLORS[0]
   icon.value = 'piggy-bank'
   saving.value = false
+  formError.value = ''
   sheetOpen.value = true
 }
 
@@ -77,6 +79,7 @@ function openEdit(goal: Goal) {
   color.value = goal.color
   icon.value = goal.icon
   saving.value = false
+  formError.value = ''
   sheetOpen.value = true
 }
 
@@ -92,7 +95,16 @@ function openContribute(goal: Goal) {
 async function save() {
   const targetAmount = parseMoneyToMinor(targetStr.value)
   const currentAmount = parseMoneyToMinor(savedStr.value)
-  if (saving.value || !name.value.trim() || targetAmount <= 0) return
+  if (saving.value) return
+  if (!name.value.trim()) {
+    formError.value = t('common.enterName')
+    return
+  }
+  if (targetAmount <= 0) {
+    formError.value = t('common.enterAmount')
+    return
+  }
+  formError.value = ''
   saving.value = true
   const payload = {
     name: name.value.trim(),
@@ -266,6 +278,7 @@ async function confirmContribute() {
             </button>
           </div>
         </div>
+        <p v-if="formError" class="form-error" role="alert">{{ formError }}</p>
         <AppButton block size="lg" :disabled="saving" @click="save">{{ t('goals.saveGoal') }}</AppButton>
         <AppButton v-if="editing" variant="danger" block @click="confirmDeleteOpen = true">
           {{ t('common.delete') }}

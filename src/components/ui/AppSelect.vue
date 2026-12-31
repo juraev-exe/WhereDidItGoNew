@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useBackToClose } from '@/lib/backStack'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { Check, ChevronDown } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
@@ -35,6 +36,11 @@ const listEl = ref<HTMLElement | null>(null)
 const triggerEl = ref<HTMLButtonElement | null>(null)
 const activeIndex = ref(-1)
 const menuStyle = ref<Record<string, string>>({})
+
+useBackToClose(
+  () => open.value,
+  () => closeMenu(),
+)
 
 const selected = computed(() => props.options.find((o) => o.value === props.modelValue))
 

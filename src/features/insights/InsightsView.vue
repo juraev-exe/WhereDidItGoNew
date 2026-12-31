@@ -173,7 +173,7 @@ async function handleExportReport() {
 function openCategory(categoryId: string) {
   void router.push({
     name: 'activity',
-    query: { month: range.value.end.slice(0, 7), category: categoryId },
+    query: { month: monthKey(range.value.end), category: categoryId },
   })
 }
 

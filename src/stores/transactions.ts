@@ -5,7 +5,7 @@ import { liveQuery } from 'dexie'
 import { db } from '@/db'
 import { parseLocalDay } from '@/lib/dates'
 import { today } from '@/lib/today'
-import { goalIdOf } from '@/lib/goalMove'
+import { adjustGoal } from '@/lib/goalMove'
 import { createId } from '@/lib/id'
 import { nowISO, todayISO } from '@/lib/dates'
 import { useAccountsStore } from '@/stores/accounts'
@@ -27,15 +27,6 @@ export interface TxInput {
   /** Only for entries the app creates itself, which need the same id on every device. */
   id?: string
   updatedAt?: string
-}
-
-/** Keeps a goal's saved amount in step with the transfer that filled it. */
-async function adjustGoal(tx: Transaction, direction: 1 | -1) {
-  const goalId = goalIdOf(tx.id)
-  if (!goalId || tx.type !== 'transfer' || tx.toAccountId) return
-  const goal = await db.goals.get(goalId)
-  if (!goal) return
-  await db.goals.update(goalId, { currentAmount: Math.max(0, goal.currentAmount + tx.amount * direction) })
 }
 
 export const useTransactionsStore = defineStore('transactions', () => {

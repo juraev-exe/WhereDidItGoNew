@@ -109,6 +109,8 @@ export interface MonthSummary {
   income: number
   expense: number
   net: number
+  /** True even when earlier overspending has used up the whole total. */
+  hasBudgets: boolean
   budgetTotal: number
   budgetSpent: number
   leftToSpend: number
@@ -142,18 +144,31 @@ export function summarizeMonth(
     }
   }
 
+  const hasBudgets = monthBudgets.length > 0
   // Remaining can go negative (overspend). Do not clamp to 0.
-  const leftToSpend = budgetTotal > 0 ? budgetTotal - budgetSpent : income - expense
+  const leftToSpend = hasBudgets ? budgetTotal - budgetSpent : income - expense
 
   return {
     month,
     income,
     expense,
     net: income - expense,
+    hasBudgets,
     budgetTotal,
     budgetSpent,
     leftToSpend,
   }
+}
+
+/**
+ * What the month after `month` will have budgeted, or null if that cannot be known
+ * yet: with rollover it depends on spending that has not happened.
+ */
+export function carriedLimit(budgets: Budget[], month: string): number | null {
+  const next = budgets.filter((b) => previousMonthKey(b.month) === month)
+  const rows = next.length ? next : budgets.filter((b) => b.month === month)
+  if (!rows.length || rows.some((b) => b.rollover)) return null
+  return rows.reduce((s, b) => s + b.limitAmount, 0)
 }
 
 export interface CategorySpend {

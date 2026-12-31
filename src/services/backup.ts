@@ -1,3 +1,4 @@
+import { adjustGoal, goalIdOf } from '@/lib/goalMove'
 import { format } from 'date-fns'
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem'
 import { Share } from '@capacitor/share'
@@ -449,6 +450,7 @@ async function upsertById<T extends { id: string; updatedAt?: string }>(
     return true
   })
   if (toPut.length) await table.bulkPut(toPut)
+  return toPut
 }
 
 async function addMissing<T extends { id: string }>(
@@ -577,8 +579,17 @@ export async function mergeFromBackup(payload: BackupPayload): Promise<void> {
       // 3. Rows with no edit time cannot be compared, so the device's copy stays
       // and only missing ones are added. Timestamped rows take the newer side.
       await addMissing(db.budgets, data.budgets)
+      // A goal that arrives with the backup already counts its contributions.
+      const goalsHere = new Set((await db.goals.toArray()).map((g) => g.id))
       await addMissing(db.goals, data.goals)
-      await upsertById(db.transactions, data.transactions)
+      const changed = await upsertById(db.transactions, data.transactions)
+      const before = new Map(existingTxs.map((t) => [t.id, t]))
+      for (const tx of changed ?? []) {
+        if (!goalsHere.has(goalIdOf(tx.id) ?? '')) continue
+        const old = before.get(tx.id)
+        if (old) await adjustGoal(old, -1)
+        await adjustGoal(tx, 1)
+      }
       await upsertById(db.debts, data.debts)
       await mergeCategories(data.categories)
       if (data.recurring?.length) {

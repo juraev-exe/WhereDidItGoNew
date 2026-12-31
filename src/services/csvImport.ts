@@ -159,7 +159,7 @@ export function parseCsvDateToIso(raw: string, formatHint: CsvDateFormatHint = '
     return toIsoIfValid(fullYear(slash[3]!), month, day)
   }
 
-  const dash = trimmed.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/)
+  const dash = trimmed.match(/^(\d{1,2})-(\d{1,2})-(\d{4}|\d{2})$/)
   if (dash) {
     const a = Number(dash[1])
     const b = Number(dash[2])
@@ -179,7 +179,7 @@ export function parseCsvDateToIso(raw: string, formatHint: CsvDateFormatHint = '
       month = a
       day = b
     }
-    return toIsoIfValid(Number(dash[3]), month, day)
+    return toIsoIfValid(fullYear(dash[3]!), month, day)
   }
 
   // Last resort for things like "Jan 15, 2024".

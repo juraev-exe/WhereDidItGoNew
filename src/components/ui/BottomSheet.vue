@@ -29,6 +29,7 @@ const ui = useUiStore()
 useBackToClose(
   () => props.open,
   () => emit('close'),
+  () => props.lockLayer,
 )
 
 const panelRef = ref<HTMLElement | null>(null)

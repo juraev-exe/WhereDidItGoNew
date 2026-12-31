@@ -127,9 +127,9 @@ function normalizeNumberToken(tok: string): string {
   return tok
 }
 
-/** True when the text holds only what an amount may: digits, separators, +, − and currency signs. */
+/** True when the text is not blank and holds only what an amount may: digits, separators, +, − and currency signs. */
 export function isAmountText(input: string): boolean {
-  return /^[\d.,+\-−–—$€£₽¥\s]*$/.test(input)
+  return /^[\d.,+\-−–—$€£₽¥\s]*$/.test(input) && input.trim() !== ''
 }
 
 export function evaluateAmountExpression(input: string): number {

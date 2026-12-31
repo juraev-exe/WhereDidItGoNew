@@ -19,7 +19,7 @@ import { initDeepLinks } from '@/services/native/deepLinks'
 import { scheduleRecurringReminders } from '@/services/native/notifications'
 import { updateAppWidgets } from '@/services/native/widget'
 import { initializeAds } from '@/services/native/ads'
-import { summarizeMonth } from '@/services/stats'
+import { summarizeMonth, carriedLimit } from '@/services/stats'
 import { useAccountsStore } from '@/stores/accounts'
 import { useBudgetsStore } from '@/stores/budgets'
 import { useGoalsStore } from '@/stores/goals'
@@ -70,14 +70,16 @@ function computeWidgetData() {
   const daysLeft = Math.max(0, totalDays - currentDay)
 
   let budgetLimit = summary.budgetTotal
+  const budgetNextLimit = carriedLimit(budgets.budgets, monthKey())
   let budgetSpent = summary.budgetSpent
   let budgetRemaining = Math.max(0, budgetLimit - budgetSpent)
   let budgetPercent = budgetLimit > 0 ? (budgetSpent / budgetLimit) * 100 : 0
   let budgetStatus: 'on_track' | 'at_risk' | 'over' = 'on_track'
 
-  if (budgetLimit > 0) {
+  if (summary.hasBudgets) {
     if (budgetSpent > budgetLimit) {
       budgetStatus = 'over'
+      if (budgetLimit <= 0) budgetPercent = 100
     } else {
       const paceFraction = currentDay / totalDays
       const spentFraction = budgetSpent / budgetLimit
@@ -114,6 +116,7 @@ function computeWidgetData() {
     budgetPercent,
     budgetStatus,
     budgetDaysLeft: daysLeft,
+    budgetNextLimit,
     today: today.value,
     cycleEnd: cycle.end,
     masked: settings.pinEnabled || settings.privacyMode !== 'none',
@@ -175,6 +178,7 @@ watch(
     () => settings.pinEnabled,
     () => settings.privacyMode,
     () => settings.locale,
+    () => settings.startOfMonth,
     () => today.value,
   ],
   () => {
@@ -313,9 +317,9 @@ onMounted(async () => {
         }
       })
       backHandle = await App.addListener('backButton', () => {
-        // Nothing behind the lock screen may react to Back.
+        // Nothing behind the lock screen may react to Back, only its own dialog.
         if (appLocked.value) {
-          void App.exitApp()
+          if (!closeTopOverlay(true)) void App.exitApp()
           return
         }
         // The topmost open sheet or dialog goes first.

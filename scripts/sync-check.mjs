@@ -397,6 +397,48 @@ const cloudBalances = () => [...cloud.accounts.values()].map((a) => a.balance)
   eq('merging two used installs folds the starters and keeps both entries', [await ids(used, 'accounts'), await ids(used, 'transactions'), await balances(used)], [['mine-cash'], ['tx-mine', 'tx-old'], [-500]])
 }
 
+// ---- a merged backup brings contributions this device has not counted ------
+{
+  const { buildBackup, mergeFromBackup } = await import('../src/services/backup.ts')
+  const goal = (id, currentAmount) => ({
+    id, name: 'Bike', targetAmount: 5000, currentAmount, color: '#000', icon: 'target', createdAt: stamp(),
+  })
+  const backupWith = async (amount, updatedAt = stamp()) => {
+    const source = newDevice()
+    await source.accounts.put(account('acc', 'Wallet', 1000 - amount))
+    await source.categories.put(category('cat', 'Food'))
+    await source.goals.put(goal('g1', amount))
+    await source.transactions.put({ id: 'goalmove~g1~x', type: 'transfer', amount, accountId: 'acc', note: 'Bike', date: '2026-12-01', createdAt: stamp(), updatedAt })
+    use(source)
+    return buildBackup()
+  }
+  const saved = async (device) => [(await device.goals.get('g1')).currentAmount, await balances(device)]
+  reset()
+
+  const phone = newDevice()
+  await phone.accounts.put(account('acc', 'Wallet', 1000))
+  await phone.categories.put(category('cat', 'Food'))
+  await phone.goals.put(goal('g1', 0))
+  const backup = await backupWith(300)
+  use(phone)
+  await mergeFromBackup(backup)
+  eq('a merged contribution reaches the goal', await saved(phone), [300, [700]])
+  await mergeFromBackup(backup)
+  eq('merging it again does not count it twice', await saved(phone), [300, [700]])
+
+  const edited = await backupWith(200, new Date(Date.now() + 60_000).toISOString())
+  use(phone)
+  await mergeFromBackup(edited)
+  eq('a newer edit of it moves the goal by the difference', await saved(phone), [200, [800]])
+
+  const empty = newDevice()
+  await empty.accounts.put(account('acc', 'Wallet', 1000))
+  await empty.categories.put(category('cat', 'Food'))
+  use(empty)
+  await mergeFromBackup(backup)
+  eq('a goal that arrives with the backup is not counted twice', await saved(empty), [300, [700]])
+}
+
 // ---- goals follow their contributions ------------------------------------
 {
   const { createPinia, setActivePinia } = await import('pinia')

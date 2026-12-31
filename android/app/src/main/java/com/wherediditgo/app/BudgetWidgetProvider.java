@@ -24,6 +24,7 @@ public class BudgetWidgetProvider extends AppWidgetProvider {
     static final String KEY_BUDGET_STATUS = "widget_budget_status";
     static final String KEY_BUDGET_REMAINING = "widget_budget_remaining";
     static final String KEY_BUDGET_DAYS_LEFT = "widget_budget_days_left";
+    static final String KEY_BUDGET_NEXT_LIMIT = "widget_budget_next_limit";
 
     private static final String PLACEHOLDER = "—";
 
@@ -51,6 +52,8 @@ public class BudgetWidgetProvider extends AppWidgetProvider {
         }
         if (WidgetData.monthIsOver(prefs)) {
             if (budgetSpent != null && !WidgetData.MASKED.equals(budgetSpent)) budgetSpent = "0";
+            // The stored limit belongs to the finished month.
+            budgetLimit = readOrDefault(prefs, KEY_BUDGET_NEXT_LIMIT, null);
             budgetRemaining = budgetLimit;
             budgetPercentStr = "0";
             budgetStatus = "on_track";

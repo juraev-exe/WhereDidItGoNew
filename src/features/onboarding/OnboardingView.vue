@@ -49,7 +49,7 @@ const localeOptions = computed(() =>
 )
 
 const currencyOptions = computed(() =>
-  CURRENCIES.map((c) => ({ value: c.code, label: `${c.code} — ${t(`currencies.${c.nameKey}`)}` })),
+  CURRENCIES.map((c) => ({ value: c.code, label: `${c.symbol}  ${c.code} — ${t(`currencies.${c.nameKey}`)}` })),
 )
 
 const selected = ref(settings.currency || defaultCurrencyForLocale(settings.locale))

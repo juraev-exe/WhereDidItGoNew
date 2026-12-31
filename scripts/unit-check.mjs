@@ -7,7 +7,9 @@ import {
   parseMoneyToMinor,
   evaluateAmountExpression,
   amountHasExpression,
+  getCurrencySymbol,
 } from '../src/lib/money.ts'
+import { CURRENCIES } from '../src/lib/currencies.ts'
 import {
   setCycleStartDay,
   monthKey,
@@ -81,6 +83,15 @@ eq('USD negative', formatMoney(-123456, 'USD', 'en-US', 'before', false), '−$1
 eq('USD after', formatMoney(123456, 'USD', 'en-US', 'after', false), '1,234.56 $')
 eq('TJS custom symbol', formatMoney(123456, 'TJS', 'en-US', 'before', false), 'с. 1,234.56')
 eq('hide cents rounds', formatMoney(123456, 'USD', 'en-US', 'before', true), '$1,235')
+eq('RUB shows the ruble sign, not the code', formatMoney(123456, 'RUB', 'en-US', 'before', false), '₽1,234.56')
+eq('KZT symbol in English', getCurrencySymbol('KZT', 'en-US'), '₸')
+eq('UAH symbol in Russian', getCurrencySymbol('UAH', 'ru-RU'), '₴')
+eq('unlisted code falls back to a narrow symbol', getCurrencySymbol('ARS', 'en-US'), '$')
+eq('every listed currency has a symbol, not its code',
+  CURRENCIES.filter((c) => !c.symbol || c.symbol === c.code).map((c) => c.code).join(','), '')
+eq('no currency is listed twice', new Set(CURRENCIES.map((c) => c.code)).size, CURRENCIES.length)
+eq('no right-to-left symbol (it would jump behind the digits)',
+  CURRENCIES.filter((c) => /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/.test(c.symbol)).map((c) => c.code).join(','), '')
 eq('decimal point', parseMoneyToMinor('12.34'), 1234)
 eq('decimal comma', parseMoneyToMinor('12,34'), 1234)
 eq('running sum', parseMoneyToMinor('13+24+50'), 8700)

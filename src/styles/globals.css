@@ -333,3 +333,8 @@ ol {
   }
 }
 
+
+/* While the PIN lock is up (App.vue), only the lock screen can be seen or reached. */
+body[data-app-locked] > :not([data-app-lock]) {
+  visibility: hidden !important;
+}

@@ -2,7 +2,7 @@
 import { differenceInCalendarDays } from 'date-fns'
 import { closeTopOverlay } from '@/lib/backStack'
 import { today } from '@/lib/today'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Toaster, toast } from 'vue-sonner'
@@ -120,20 +120,6 @@ function computeWidgetData() {
   }
 }
 
-// Locking must not unmount the app: opening the camera or a file picker backgrounds it,
-// and the screen waiting for the file has to still be there after the PIN.
-const hasBeenUnlocked = ref(false)
-const isLocked = computed(() => settings.pinEnabled && !settings.isUnlocked)
-watch(
-  () => settings.ready && !isLocked.value,
-  (open) => {
-    if (open) hasBeenUnlocked.value = true
-  },
-  { immediate: true },
-)
-// Sheets are teleported to <body>, outside the app root, so they are hidden from there.
-watch(isLocked, (locked) => document.body.classList.toggle('app-locked', locked), { immediate: true })
-
 let storesStarted = false
 let foregroundPromise: Promise<void> | null = null
 const bootError = ref<string | null>(null)
@@ -199,6 +185,41 @@ watch(
 )
 
 const isObscured = ref(false)
+
+/**
+ * The lock screen covers the app instead of replacing it. Opening the camera
+ * or a file picker sends the app to the background, which locks it; when the
+ * page was torn down, the receipt scanner (and backup or CSV import) that was
+ * waiting for the photo or file was gone, and nothing happened after the PIN.
+ * Now the page stays put, hidden and unreachable while locked: everything on
+ * the page except the lock screen (marked data-app-lock) gets visibility:
+ * hidden, which also keeps it from touch, keyboard focus and screen readers,
+ * until the PIN is entered. (Not inert: a file picker that is already open
+ * must still be able to deliver its file.)
+ */
+const appLocked = computed(() => settings.pinEnabled && !settings.isUnlocked)
+const shellStarted = ref(false)
+watch(
+  () => settings.ready && settings.isUnlocked,
+  (open) => {
+    if (open) shellStarted.value = true
+  },
+  { immediate: true },
+)
+
+// A rule on <body> (globals.css), so a sheet that opens while locked, such as
+// the import step after a file picker returns, is hidden too.
+watch(
+  appLocked,
+  (locked, wasLocked) => {
+    document.body.toggleAttribute('data-app-locked', locked)
+    // Sheets that opened while hidden could not take focus; let them now.
+    if (wasLocked && !locked) {
+      void nextTick(() => window.dispatchEvent(new Event('app-unlocked')))
+    }
+  },
+  { immediate: true },
+)
 
 function onVisibility() {
   if (document.visibilityState === 'visible') {
@@ -293,7 +314,7 @@ onMounted(async () => {
       })
       backHandle = await App.addListener('backButton', () => {
         // Nothing behind the lock screen may react to Back.
-        if (isLocked.value) {
+        if (appLocked.value) {
           void App.exitApp()
           return
         }
@@ -413,8 +434,12 @@ watch(
         position="top-center"
         rich-colors
       />
-      <PinLockModal v-if="isLocked" mode="unlock" @success="settings.unlockApp()" />
-      <AppShell v-if="hasBeenUnlocked" v-show="!isLocked" />
+      <PinLockModal
+        v-if="appLocked"
+        mode="unlock"
+        @success="settings.unlockApp()"
+      />
+      <AppShell v-if="shellStarted" v-show="!appLocked" />
     </div>
   </Transition>
 </template>

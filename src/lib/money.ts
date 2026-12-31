@@ -1,12 +1,24 @@
+import { listedCurrencySymbol } from './currencies'
+
 export type CurrencyPosition = 'before' | 'after'
 
-/** Locale-independent symbols when Intl’s default is a 3-letter code. */
-const CUSTOM_CURRENCY_SYMBOLS: Record<string, string> = {
-  TJS: 'с.',
+/**
+ * The app's own symbol for every listed currency (₽, ₸, ₴, с. …), because Intl
+ * often gives a bare code like "RUB" in English. Other codes use Intl's
+ * narrow symbol, and the code only when Intl has no symbol at all.
+ */
+function resolveSymbol(currency: string, intlSymbol: string): string {
+  return listedCurrencySymbol(currency) ?? narrowSymbol(currency) ?? intlSymbol
 }
 
-function resolveSymbol(currency: string, intlSymbol: string): string {
-  return CUSTOM_CURRENCY_SYMBOLS[currency] ?? intlSymbol
+function narrowSymbol(currency: string): string | undefined {
+  try {
+    return new Intl.NumberFormat('en', { style: 'currency', currency, currencyDisplay: 'narrowSymbol' })
+      .formatToParts(0)
+      .find((p) => p.type === 'currency')?.value
+  } catch {
+    return undefined
+  }
 }
 
 /** Format minor units (cents) as currency string */
@@ -61,16 +73,17 @@ export function getCurrencySymbol(
   currency = 'USD',
   locale = typeof navigator !== 'undefined' ? navigator.language : 'en',
 ): string {
-  if (CUSTOM_CURRENCY_SYMBOLS[currency]) return CUSTOM_CURRENCY_SYMBOLS[currency]
+  const listed = listedCurrencySymbol(currency)
+  if (listed) return listed
   try {
-    return (
+    const intl =
       new Intl.NumberFormat(locale, {
         style: 'currency',
         currency,
       })
         .formatToParts(0)
         .find((p) => p.type === 'currency')?.value ?? currency
-    )
+    return resolveSymbol(currency, intl)
   } catch {
     return currency
   }

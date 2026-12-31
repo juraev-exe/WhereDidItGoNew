@@ -13,10 +13,13 @@ const props = withDefaults(
     title?: string
     /** Fill a fixed height and let the slot manage scrolling (e.g. add-transaction). */
     contain?: boolean
+    /** Part of the PIN lock screen, so it stays visible while the app is locked. */
+    lockLayer?: boolean
   }>(),
   {
     title: '',
     contain: false,
+    lockLayer: false,
   },
 )
 
@@ -66,6 +69,31 @@ function onKey(e: KeyboardEvent) {
       first.focus()
     }
   }
+}
+
+function focusInitial() {
+  const focusables = getFocusableElements()
+  if (focusables.length > 0) {
+    const bodyInput = panelRef.value?.querySelector<HTMLElement>(
+      '.sheet-body input:not([type="hidden"]):not([disabled]), .sheet-body select:not([disabled]), .sheet-body textarea:not([disabled])',
+    )
+    if (bodyInput) {
+      bodyInput.focus()
+    } else {
+      const nonClose = focusables.find((el) => !el.classList.contains('sheet-close'))
+      if (nonClose) nonClose.focus()
+      else focusables[0].focus()
+    }
+  } else {
+    panelRef.value?.focus()
+  }
+}
+
+/** A sheet that opened under the PIN lock could not take focus then; take it now. */
+function onAppUnlocked() {
+  if (!props.open || !panelRef.value) return
+  if (panelRef.value.contains(document.activeElement)) return
+  focusInitial()
 }
 
 function onPointerDown(e: PointerEvent) {
@@ -174,21 +202,7 @@ watch(
       previouslyFocusedElement = document.activeElement as HTMLElement | null
       void openFeedback()
       await nextTick()
-      const focusables = getFocusableElements()
-      if (focusables.length > 0) {
-        const bodyInput = panelRef.value?.querySelector<HTMLElement>(
-          '.sheet-body input:not([type="hidden"]):not([disabled]), .sheet-body select:not([disabled]), .sheet-body textarea:not([disabled])',
-        )
-        if (bodyInput) {
-          bodyInput.focus()
-        } else {
-          const nonClose = focusables.find((el) => !el.classList.contains('sheet-close'))
-          if (nonClose) nonClose.focus()
-          else focusables[0].focus()
-        }
-      } else {
-        panelRef.value?.focus()
-      }
+      focusInitial()
     } else {
       ui.registerModalClose()
       void closeFeedback()
@@ -200,9 +214,13 @@ watch(
   },
 )
 
-onMounted(() => window.addEventListener('keydown', onKey))
+onMounted(() => {
+  window.addEventListener('keydown', onKey)
+  window.addEventListener('app-unlocked', onAppUnlocked)
+})
 onUnmounted(() => {
   window.removeEventListener('keydown', onKey)
+  window.removeEventListener('app-unlocked', onAppUnlocked)
   if (activeSpring) {
     activeSpring.stop()
     activeSpring = null
@@ -217,7 +235,7 @@ onUnmounted(() => {
 <template>
   <Teleport to="body">
     <Transition name="sheet">
-      <div v-if="open" class="sheet-root" role="presentation">
+      <div v-if="open" class="sheet-root" role="presentation" :data-app-lock="lockLayer ? '' : undefined">
         <button
           class="sheet-scrim"
           :class="{ 'sheet-scrim--dragging': dragging || isSpringSettling }"

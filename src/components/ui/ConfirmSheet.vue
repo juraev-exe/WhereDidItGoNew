@@ -18,8 +18,8 @@ withDefaults(
     destructive?: boolean
     /** Hides the cancel action — use for acknowledge-only messages. */
     acknowledgeOnly?: boolean
-    /** Stays visible while the app is locked (the PIN reset confirmation). */
-    aboveLock?: boolean
+    /** Part of the PIN lock screen, so it stays visible while the app is locked. */
+    lockLayer?: boolean
   }>(),
   {
     message: '',
@@ -27,7 +27,7 @@ withDefaults(
     cancelLabel: '',
     destructive: false,
     acknowledgeOnly: false,
-    aboveLock: false,
+    lockLayer: false,
   },
 )
 
@@ -41,8 +41,8 @@ function confirm() {
 </script>
 
 <template>
-  <BottomSheet :open="open" :title="title" @close="emit('close')">
-    <div class="confirm" :class="{ 'confirm--above-lock': aboveLock }">
+  <BottomSheet :open="open" :title="title" :lock-layer="lockLayer" @close="emit('close')">
+    <div class="confirm">
       <p v-if="message" class="message">{{ message }}</p>
       <AppButton
         block

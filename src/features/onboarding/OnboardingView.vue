@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useBackToClose } from '@/lib/backStack'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -36,6 +37,11 @@ function goNext() {
   void tickFeedback()
 }
 
+useBackToClose(
+  () => stepIndex.value > 0,
+  () => goBack(),
+)
+
 function goBack() {
   const i = stepIndex.value
   if (i > 0) step.value = STEPS[i - 1]!
@@ -61,6 +67,7 @@ async function onLocale(code: string) {
   await settings.setLocale(locale)
   // The starter categories and accounts were seeded in the previous language.
   await relocalizeSeedNames(locale)
+  await reloadStarterNames()
   if (!currencyTouched) selected.value = defaultCurrencyForLocale(locale)
   void tickFeedback()
 }
@@ -86,17 +93,13 @@ onMounted(async () => {
     }))
 })
 
-// Keep the editable names in step with a language switch.
-watch(
-  () => settings.locale,
-  async () => {
-    const rows = await db.accounts.toArray()
-    starters.value = starters.value.map((row) => ({
-      ...row,
-      name: rows.find((a) => a.id === row.id)?.name ?? row.name,
-    }))
-  },
-)
+async function reloadStarterNames() {
+  const rows = await db.accounts.toArray()
+  starters.value = starters.value.map((row) => ({
+    ...row,
+    name: rows.find((a) => a.id === row.id)?.name ?? row.name,
+  }))
+}
 
 /* ── Step 3: which categories to keep ────────────────────────────────────── */
 

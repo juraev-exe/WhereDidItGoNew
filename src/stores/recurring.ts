@@ -108,8 +108,17 @@ export const useRecurringStore = defineStore('recurring', () => {
           if (createdDay > scheduled) continue
           if (month === current && today < scheduled) continue
 
+          // Same id on every device, so a bill posted twice before syncing stays one entry.
+          const id = `tx_${row.id}_${month}`
           try {
+            if (await db.transactions.get(id)) {
+              await db.recurring.update(row.id, { lastPostedMonth: month })
+              continue
+            }
             await transactions.addTransaction({
+              id,
+              // Dated to the due day, so an edit made on another device is always newer.
+              updatedAt: `${scheduled}T00:00:00.000Z`,
               type: row.type,
               amount: row.amount,
               accountId: row.accountId,

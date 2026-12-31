@@ -127,7 +127,14 @@ function normalizeNumberToken(tok: string): string {
   return tok
 }
 
+/** True when the text holds only what an amount may: digits, separators, +, − and currency signs. */
+export function isAmountText(input: string): boolean {
+  return /^[\d.,+\-−–—$€£₽¥\s]*$/.test(input)
+}
+
 export function evaluateAmountExpression(input: string): number {
+  // "3x15" is not 3 + 15: refuse rather than guess.
+  if (!isAmountText(input)) return 0
   const expr = input
     .trim()
     .replace(/[−–—]/g, '-')

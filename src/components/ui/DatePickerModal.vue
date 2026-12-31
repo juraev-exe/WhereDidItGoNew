@@ -16,7 +16,7 @@ import {
 import { ChevronLeft, ChevronRight, Check } from '@lucide/vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
-import { dayKey, parseLocalDay, todayISO, yesterdayISO, weekdayLabels } from '@/lib/dates'
+import { dayKey, parseLocalDay, todayISO, yesterdayISO, weekdayLabels, monthLabel } from '@/lib/dates'
 import { confirmFeedback, tickFeedback } from '@/services/native/haptics'
 import { useSettingsStore } from '@/stores/settings'
 
@@ -53,15 +53,9 @@ watch(
   { immediate: true },
 )
 
-const monthTitle = computed(() => {
-  try {
-    return new Intl.DateTimeFormat(settings.intlLocale, { month: 'long', year: 'numeric' }).format(
-      currentViewDate.value,
-    )
-  } catch {
-    return format(currentViewDate.value, 'MMMM yyyy')
-  }
-})
+const monthTitle = computed(() =>
+  monthLabel(format(currentViewDate.value, 'yyyy-MM'), settings.intlLocale),
+)
 
 const daysOfWeek = computed(() => {
   const allLabels = weekdayLabels(settings.intlLocale, 'short') // Sunday (0) to Saturday (6)
@@ -149,7 +143,7 @@ const isYesterdaySelected = computed(() => selectedDateStr.value === yesterdayIS
           class="preset-chip"
           @click="pickPreset(dayKey(subDays(new Date(), 7)))"
         >
-          1 Week Ago
+          {{ t('quickAdd.weekAgo') }}
         </button>
       </div>
 

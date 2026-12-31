@@ -272,7 +272,7 @@ function togglePinnedLevel(level: number) {
                       'is-dimmed': activeHighlight !== null && activeHighlight !== model.levels[(col - 1) * 7 + (row - 1) - model.lead],
                     }
                   ]"
-                  :aria-label="`${toIso(model.start + ((col - 1) * 7 + (row - 1) - model.lead) * DAY_MS)}: ${model.counts[(col - 1) * 7 + (row - 1) - model.lead]} transactions`"
+                  :aria-label="`${toIso(model.start + ((col - 1) * 7 + (row - 1) - model.lead) * DAY_MS)}: ${t('activity.transactionsCount', { count: model.counts[(col - 1) * 7 + (row - 1) - model.lead] })}`"
                   @mouseenter="onCellEnter($event, (col - 1) * 7 + (row - 1) - model.lead)"
                   @mouseleave="onCellLeave"
                   @click="onCellClick((col - 1) * 7 + (row - 1) - model.lead)"

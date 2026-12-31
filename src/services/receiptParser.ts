@@ -18,13 +18,22 @@ export interface ParsedReceipt {
  */
 const TOTAL_TRIGGERS = [
   /(?:^|\s)(?:grand\s+total|total\s+amount|balance\s+due|amount\s+due|net\s+total|total)(?:\s*[:=]?\s*)/i,
-  /(?:^|\s)(?:итого\s+к\s+оплате|сумма\s+к\s+оплате|всего\s+к\s+оплате|итого|всего|сумма)(?:\s*[:=]?\s*)/i,
+  /(?:^|\s)(?:итого\s+к\s+оплате|сумма\s+к\s+оплате|всего\s+к\s+оплате|итого|итог|всего|сумма)(?:\s*[:=]?\s*)/i,
   /(?:^|\s)(?:ҳамагӣ|маблағи\s+умумӣ|ба\s+пардохт|ҷамъ)(?:\s*[:=]?\s*)/i,
 ]
 
 const SUB_TOTAL_TRIGGERS = [
   /(?:^|\s)(?:sub\s*total|subtotal|промежуточный\s+итог)(?:\s*[:=]?\s*)/i,
 ]
+
+/** A line stating the tax inside a total, not the total itself. */
+function isTaxLine(line: string): boolean {
+  if (!/(?<!\p{L})(?:ндс|vat|ааи|tax)(?!\p{L})/iu.test(line)) return false
+  if (/total\s+(?:tax|vat)|(?:итог\p{L}*|сумма)\s+ндс/iu.test(line)) return true
+  return !/total|итог|к\s+оплате|ҳамагӣ|пардохт/iu.test(line)
+}
+
+const withoutPercentages = (line: string) => line.replace(/\d+(?:[.,]\d+)?\s*%/g, ' ')
 
 const EXCLUDED_HEADER_WORDS = [
   'welcome',
@@ -126,7 +135,16 @@ export function extractReceiptDate(text: string): string {
     }
   }
 
-  return todayISO()
+  // Pattern 3: two-digit year (DD.MM.YY). Only a recent, past date is believed,
+  // so codes and phone numbers are not read as dates.
+  const today = todayISO()
+  const oldest = `${Number(today.slice(0, 4)) - 5}-01-01`
+  for (const [, d, , m, y] of text.matchAll(/(?<![\d./-])(\d{2})([./-])(\d{2})\2(\d{2})(?![\d./-])/g)) {
+    const candidate = `20${y}-${m}-${d}`
+    if (isValidISODate(candidate) && candidate >= oldest && candidate <= today) return candidate
+  }
+
+  return today
 }
 
 /**
@@ -177,7 +195,8 @@ export function parseReceiptText(rawText: string, categories: Category[] = []): 
 
   // 1. First search for explicit TOTAL line triggers
   for (let i = lines.length - 1; i >= 0; i--) {
-    const line = lines[i]!
+    const line = withoutPercentages(lines[i]!)
+    if (isTaxLine(line) || SUB_TOTAL_TRIGGERS.some((trig) => trig.test(line))) continue
     const isTotal = TOTAL_TRIGGERS.some((trig) => trig.test(line))
     if (isTotal) {
       // Find amounts on this line or adjacent next line
@@ -218,7 +237,8 @@ export function parseReceiptText(rawText: string, categories: Category[] = []): 
     let maxAmount = 0
     const startIdx = Math.floor(lines.length * 0.3)
     for (let i = startIdx; i < lines.length; i++) {
-      const amt = parseRawAmountToMinor(lines[i]!)
+      if (isTaxLine(lines[i]!)) continue
+      const amt = parseRawAmountToMinor(withoutPercentages(lines[i]!))
       if (amt && amt > maxAmount && amt < 50000000) { // sanity check < $500,000
         maxAmount = amt
       }

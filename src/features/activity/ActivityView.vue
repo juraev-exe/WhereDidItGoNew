@@ -94,6 +94,8 @@ function onHeatmapSelectDate(date: string) {
     selectedHeatmapDate.value = null
   } else {
     selectedHeatmapDate.value = date
+    // The month filter also applies, so it has to follow the day.
+    month.value = monthKey(date)
   }
   void tickFeedback()
 }

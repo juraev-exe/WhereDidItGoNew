@@ -1,5 +1,5 @@
 import { format } from 'date-fns'
-import { parse } from 'papaparse'
+import Papa from 'papaparse'
 import { createId } from '@/lib/id'
 import { nowISO } from '@/lib/dates'
 import { parseMoneyToMinor } from '@/lib/money'
@@ -19,7 +19,7 @@ export function parseCsv(text: string): CsvParseResult {
   // Leading BOM (common on Windows/Excel exports) would otherwise stick to the
   // first header name.
   const stripped = text.replace(/^﻿/, '')
-  const result = parse<string[]>(stripped, {
+  const result = Papa.parse<string[]>(stripped, {
     skipEmptyLines: true,
   })
   const data = result.data.filter((row) => row.length > 0)
@@ -39,6 +39,8 @@ export interface CsvColumnMapping {
   /** Used when amountMode === 'splitDebitCredit'. */
   debitColumn: number | null
   creditColumn: number | null
+  /** A column saying expense / income / transfer, as in this app's own export. */
+  typeColumn?: number | null
 }
 
 export function emptyMapping(): CsvColumnMapping {
@@ -53,26 +55,32 @@ export function emptyMapping(): CsvColumnMapping {
 }
 
 const HEADER_HINTS = {
-  date: /date|posted|transaction date/i,
+  date: /date|posted/i,
   description: /desc|narrat|memo|payee|merchant|details/i,
   amount: /amount|amt|value/i,
-  debit: /debit|withdrawal|out(going)?|money out/i,
-  credit: /credit|deposit|in(coming)?|money in/i,
+  // Whole words: "Posting Date" must not count as "in".
+  debit: /debit|withdrawal|\bout(going)?\b|money out/i,
+  credit: /credit|deposit|\bin(coming)?\b|money in/i,
+  type: /^type$/i,
 }
 
 /** Best-effort guess at which CSV column is which, from header names alone. */
 export function guessMapping(headers: string[]): CsvColumnMapping {
-  const find = (re: RegExp) => headers.findIndex((h) => re.test(h))
+  const dateColumn = headers.findIndex((h) => HEADER_HINTS.date.test(h))
+  // The date column is taken, so no amount hint may claim it as well.
+  const find = (re: RegExp) => headers.findIndex((h, i) => i !== dateColumn && re.test(h))
+  const typeColumn = find(HEADER_HINTS.type)
   const debitColumn = find(HEADER_HINTS.debit)
   const creditColumn = find(HEADER_HINTS.credit)
   const hasSplit = debitColumn !== -1 && creditColumn !== -1
   return {
-    dateColumn: valueOrNull(find(HEADER_HINTS.date)),
+    dateColumn: valueOrNull(dateColumn),
     descriptionColumn: valueOrNull(find(HEADER_HINTS.description)),
     amountMode: hasSplit ? 'splitDebitCredit' : 'single',
     amountColumn: hasSplit ? null : valueOrNull(find(HEADER_HINTS.amount)),
     debitColumn: hasSplit ? debitColumn : null,
     creditColumn: hasSplit ? creditColumn : null,
+    ...(typeColumn === -1 ? {} : { typeColumn }),
   }
 }
 
@@ -102,6 +110,19 @@ function toIsoIfValid(year: number, month: number, day: number): string | null {
  */
 export type CsvDateFormatHint = 'auto' | 'dmy' | 'mdy'
 
+const fullYear = (y: string) => (y.length === 2 ? 2000 + Number(y) : Number(y))
+
+/** Day-first or month-first, judged from the whole column: one value above 12 settles it. */
+export function detectDateOrder(rows: string[][], dateColumn: number | null): CsvDateFormatHint {
+  for (const row of rows) {
+    const m = cell(row, dateColumn).match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4}|\d{2})$/)
+    if (!m) continue
+    if (Number(m[1]) > 12) return 'dmy'
+    if (Number(m[2]) > 12) return 'mdy'
+  }
+  return 'auto'
+}
+
 export function parseCsvDateToIso(raw: string, formatHint: CsvDateFormatHint = 'auto'): string | null {
   const trimmed = raw.trim()
   if (!trimmed) return null
@@ -112,10 +133,10 @@ export function parseCsvDateToIso(raw: string, formatHint: CsvDateFormatHint = '
   const isoSlash = trimmed.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/)
   if (isoSlash) return toIsoIfValid(Number(isoSlash[1]), Number(isoSlash[2]), Number(isoSlash[3]))
 
-  const dot = trimmed.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/)
-  if (dot) return toIsoIfValid(Number(dot[3]), Number(dot[2]), Number(dot[1]))
+  const dot = trimmed.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})$/)
+  if (dot) return toIsoIfValid(fullYear(dot[3]!), Number(dot[2]), Number(dot[1]))
 
-  const slash = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
+  const slash = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})$/)
   if (slash) {
     const a = Number(slash[1])
     const b = Number(slash[2])
@@ -135,7 +156,7 @@ export function parseCsvDateToIso(raw: string, formatHint: CsvDateFormatHint = '
       month = a
       day = b
     }
-    return toIsoIfValid(Number(slash[3]), month, day)
+    return toIsoIfValid(fullYear(slash[3]!), month, day)
   }
 
   const dash = trimmed.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/)
@@ -181,8 +202,9 @@ function normalizeAmountString(raw: string): string {
   const negative = Boolean(paren)
   if (paren) s = paren[1]!
 
-  // Strip everything but digits, separators and sign.
-  s = s.replace(/[^0-9,.\-+]/g, '')
+  // Currency words go first, with their dots ("руб.", "Rs."), then everything else
+  // that is not a digit, separator or sign.
+  s = s.replace(/\p{L}+\.?/gu, '').replace(/[^0-9,.\-+]/g, '')
   if (!s) return ''
 
   const lastComma = s.lastIndexOf(',')
@@ -194,6 +216,9 @@ function normalizeAmountString(raw: string): string {
     const parts = s.split(',')
     const looksLikeThousands = parts.length > 2 || (parts.length === 2 && parts[1]!.length === 3)
     s = looksLikeThousands ? parts.join('') : s.replace(',', '.')
+  } else if (lastDot !== -1) {
+    // Same rule for dots: "1.234" and "1.234.567" are grouped thousands.
+    if (/^[-+]?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '')
   }
 
   return negative && !s.startsWith('-') ? `-${s}` : s
@@ -214,6 +239,7 @@ export type CsvSkipReason =
   | 'zeroAmount'
   | 'ambiguousDebitCredit'
   | 'noAccount'
+  | 'transferRow'
 
 export interface CsvSkippedRow {
   /** 1-based row number as the user would count it in a spreadsheet (data rows only). */
@@ -236,6 +262,7 @@ export function buildTransactionsFromCsv(
   rows: string[][],
   mapping: CsvColumnMapping,
   accountId: string,
+  dateOrder: CsvDateFormatHint = detectDateOrder(rows, mapping.dateColumn),
 ): CsvImportBuildResult {
   const transactions: Transaction[] = []
   const skipped: CsvSkippedRow[] = []
@@ -249,7 +276,7 @@ export function buildTransactionsFromCsv(
       return
     }
 
-    const isoDate = parseCsvDateToIso(cell(row, mapping.dateColumn))
+    const isoDate = parseCsvDateToIso(cell(row, mapping.dateColumn), dateOrder)
     if (!isoDate) {
       skipped.push({ rowNumber, reason: 'invalidDate' })
       return
@@ -295,6 +322,14 @@ export function buildTransactionsFromCsv(
       type = amount < 0 ? 'expense' : 'income'
       amountMinor = Math.abs(amount)
     }
+
+    const stated = cell(row, mapping.typeColumn ?? null).toLowerCase()
+    if (stated === 'transfer') {
+      // The other account is not known here, so a transfer cannot be rebuilt.
+      skipped.push({ rowNumber, reason: 'transferRow' })
+      return
+    }
+    if (stated === 'expense' || stated === 'income') type = stated
 
     const now = nowISO()
     transactions.push({

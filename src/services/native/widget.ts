@@ -21,6 +21,8 @@ const KEY_BUDGET_PERCENT = 'widget_budget_percent'
 const KEY_BUDGET_STATUS = 'widget_budget_status'
 const KEY_BUDGET_REMAINING = 'widget_budget_remaining'
 const KEY_BUDGET_DAYS_LEFT = 'widget_budget_days_left'
+const KEY_COMPUTED_DATE = 'widget_computed_date'
+const KEY_CYCLE_END = 'widget_cycle_end'
 
 export interface WidgetSyncData {
   /** Overall balance across all active accounts, in minor units (cents). */
@@ -47,6 +49,10 @@ export interface WidgetSyncData {
   budgetStatus?: 'on_track' | 'at_risk' | 'over'
   /** Days left in current billing cycle / month. Optional. */
   budgetDaysLeft?: number
+  /** The day these figures were worked out, so a widget can tell they are old. */
+  today?: string
+  /** Last day of the budgeting month the month figures belong to. */
+  cycleEnd?: string
   /** When true (PIN lock or privacy mode active), monetary figures are masked. */
   masked?: boolean
 }
@@ -80,6 +86,8 @@ export function buildWidgetStorageEntries(data: WidgetSyncData): Record<string, 
     [KEY_STREAK_ACTIVE_TODAY]: String(Boolean(data.streakActiveToday)),
   }
 
+  if (data.today) entries[KEY_COMPUTED_DATE] = data.today
+  if (data.cycleEnd) entries[KEY_CYCLE_END] = data.cycleEnd
   if (data.budgetSpent !== undefined) {
     entries[KEY_BUDGET_SPENT] = masked ? MASKED_AMOUNT : formatAmount(data.budgetSpent)
   }

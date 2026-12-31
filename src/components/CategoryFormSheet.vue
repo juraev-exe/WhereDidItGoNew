@@ -178,6 +178,8 @@ async function save() {
     return
   }
 
+  // A subcategory typed but not yet added with the button is kept too.
+  addSubcategory()
   saving.value = true
   errorMessage.value = ''
   try {

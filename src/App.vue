@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { differenceInCalendarDays } from 'date-fns'
+import { closeTopOverlay } from '@/lib/backStack'
+import { today } from '@/lib/today'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -10,7 +13,7 @@ import AppShell from '@/app/layouts/AppShell.vue'
 import PinLockModal from '@/components/PinLockModal.vue'
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 import { db } from '@/db'
-import { daysInMonthKey, monthKey } from '@/lib/dates'
+import { monthKey, monthRange, parseLocalDay } from '@/lib/dates'
 import { hideSplash } from '@/services/native/chrome'
 import { initDeepLinks } from '@/services/native/deepLinks'
 import { scheduleRecurringReminders } from '@/services/native/notifications'
@@ -60,9 +63,10 @@ async function checkStreakMilestone(current: number) {
 
 function computeWidgetData() {
   const summary = summarizeMonth(transactions.transactions, budgets.budgets)
-  const now = new Date()
-  const totalDays = daysInMonthKey(monthKey(now))
-  const currentDay = now.getDate()
+  // Count from the budgeting month, which need not start on the 1st.
+  const cycle = monthRange(monthKey())
+  const totalDays = differenceInCalendarDays(parseLocalDay(cycle.end), parseLocalDay(cycle.start)) + 1
+  const currentDay = differenceInCalendarDays(parseLocalDay(today.value), parseLocalDay(cycle.start)) + 1
   const daysLeft = Math.max(0, totalDays - currentDay)
 
   let budgetLimit = summary.budgetTotal
@@ -110,6 +114,8 @@ function computeWidgetData() {
     budgetPercent,
     budgetStatus,
     budgetDaysLeft: daysLeft,
+    today: today.value,
+    cycleEnd: cycle.end,
     masked: settings.pinEnabled || settings.privacyMode !== 'none',
   }
 }
@@ -146,7 +152,7 @@ async function runForegroundJobs() {
         recurring.items.length ? Promise.resolve(recurring.items) : db.recurring.toArray(),
         categories.categories.length ? Promise.resolve(categories.categories) : db.categories.toArray(),
       ])
-      void scheduleRecurringReminders(recItems, catItems)
+      void scheduleRecurringReminders(recItems, catItems, hideReminderAmounts())
       if (supabaseStore.autoSyncEnabled && supabaseStore.isAuthenticated) {
         void supabaseStore.syncNow().catch(() => {})
       }
@@ -168,9 +174,12 @@ watch(
     () => budgets.budgets.length,
     () => settings.pinEnabled,
     () => settings.privacyMode,
+    () => settings.locale,
+    () => today.value,
   ],
   () => {
-    if (!settings.ready) return
+    // Before the first unlock the stores are empty and would zero the widgets.
+    if (!settings.ready || !storesStarted) return
     void updateAppWidgets(computeWidgetData())
   },
 )
@@ -268,21 +277,29 @@ async function initializeApp() {
   }
 }
 
+const hideReminderAmounts = () => settings.pinEnabled || settings.privacyMode !== 'none'
+
+// A widget or shortcut tapped while locked runs once the PIN is in.
+let pendingLink: (() => void) | null = null
+function whenUnlocked(action: () => void) {
+  if (settings.ready && settings.isUnlocked) action()
+  else pendingLink = action
+}
+function runPendingLink() {
+  const action = pendingLink
+  pendingLink = null
+  action?.()
+}
+
 onMounted(async () => {
   await initializeApp()
 
   if (isNative()) {
     try {
       removeDeepLinks = await initDeepLinks({
-        onAddTransaction: () => {
-          if (settings.ready && settings.isUnlocked) ui.openAdd()
-        },
-        onScanReceipt: () => {
-          if (settings.ready && settings.isUnlocked) ui.openScan()
-        },
-        onOpenBudgets: () => {
-          if (settings.ready && settings.isUnlocked) void router.push('/budgets')
-        },
+        onAddTransaction: () => whenUnlocked(() => ui.openAdd()),
+        onScanReceipt: () => whenUnlocked(() => ui.openScan()),
+        onOpenBudgets: () => whenUnlocked(() => void router.push('/budgets')),
       })
       appStateHandle = await App.addListener('appStateChange', ({ isActive }) => {
         if (isActive) {
@@ -296,6 +313,13 @@ onMounted(async () => {
         }
       })
       backHandle = await App.addListener('backButton', () => {
+        // Nothing behind the lock screen may react to Back.
+        if (appLocked.value) {
+          void App.exitApp()
+          return
+        }
+        // The topmost open sheet or dialog goes first.
+        if (closeTopOverlay()) return
         if (ui.addSheetOpen) {
           ui.closeAdd()
           return
@@ -341,11 +365,29 @@ onUnmounted(() => {
   recurring.stop()
 })
 
+// Reminders name the bill and its amount, so any change to either reschedules them.
+watch(
+  [
+    () => recurring.items.map((r) => `${r.id}|${r.dayOfMonth}|${r.amount}|${r.note}|${r.categoryId}`).join(),
+    () => categories.categories.length,
+    () => settings.pinEnabled,
+    () => settings.privacyMode,
+    () => settings.locale,
+  ],
+  () => {
+    if (!settings.ready || !storesStarted) return
+    void scheduleRecurringReminders(recurring.items, categories.categories, hideReminderAmounts())
+  },
+)
+
 watch(
   () => settings.isUnlocked,
   (unlocked) => {
     if (unlocked && settings.ready) {
-      void startUnlockedSession().catch((err) => {
+      runPendingLink()
+      // Already started: the return to the screen still has bills to post and data to sync.
+      const job = storesStarted ? runForegroundJobs() : startUnlockedSession()
+      void job?.catch((err) => {
         console.error('[unlock] failed to start session', err)
       })
     }

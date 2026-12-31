@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="widget_overall_balance">Тавозуни умумӣ</string>
+    <string name="widget_expenses_label">↓ Хароҷот</string>
+    <string name="widget_incomes_label">↑ Даромад</string>
+    <string name="widget_balance_title">Тавозун</string>
+    <string name="widget_balance_description">Тавозун, хароҷот ва даромад бо тугмаи зуд илова кардан</string>
+    <string name="widget_quick_add_title">Зуд илова кардан</string>
+    <string name="widget_quick_add_description">Барои зуд илова кардани амалиёт пахш кунед</string>
+    <string name="widget_streak_title">Пайдарпайии ҳаррӯза</string>
+    <string name="widget_streak_description">Пайдарпайии сабти ҳаррӯзаро пайгирӣ кунед</string>
+    <string name="widget_streak_status_active">✓ Имрӯз сабт шуд!</string>
+    <string name="widget_streak_status_pending">⚡ Имрӯз сабт кунед, то пайдарпайӣ наканад!</string>
+    <string name="widget_scan_receipt_title">Скани чек</string>
+    <string name="widget_budget_title">Буҷет</string>
+    <string name="widget_budget_description">Хароҷоти буҷет ва боқимондаи моҳ</string>
+    <string name="widget_budget_label">Буҷети моҳона</string>
+    <string name="widget_budget_spent">Сарф шуд</string>
+    <string name="widget_budget_limit">Ҳад</string>
+    <string name="widget_budget_on_track">● Дар меъёр</string>
+    <string name="widget_budget_at_risk">▲ Зери хатар</string>
+    <string name="widget_budget_over">✕ Аз ҳад гузашт</string>
+    <string name="widget_budget_remaining_label">Боқимонда</string>
+    <string name="shortcut_add_transaction_short">Илова</string>
+    <string name="shortcut_add_transaction_long">Иловаи амалиёт</string>
+    <plurals name="widget_streak_days">
+        <item quantity="one">%d рӯз</item>
+        <item quantity="other">%d рӯз</item>
+    </plurals>
+    <plurals name="widget_days_left">
+        <item quantity="one">%d рӯз монд</item>
+        <item quantity="other">%d рӯз монд</item>
+    </plurals>
+</resources>

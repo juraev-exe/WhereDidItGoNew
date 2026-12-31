@@ -113,7 +113,7 @@ async function handleRestoreSnapshot(snapshotId: string) {
   restoringCloud.value = true
   try {
     await supabaseStore.restoreSnapshot(snapshotId, 'merge')
-    await settings.load()
+    await settings.load({ preserveUnlock: true })
     cloudRestoreSheetOpen.value = false
     void successFeedback()
     emit('notify', t('supabase.snapshotRestored', 'Data restored from cloud snapshot.'))
@@ -277,7 +277,7 @@ function openP2PSync() {
 
 async function onP2PSynced(count: number) {
   await settings.load({ preserveUnlock: true })
-  emit('notify', t('settings.p2pSyncedNotify', { count: count.toString() }))
+  emit('notify', t('settings.p2pSyncedNotify', { count }))
 }
 
 async function applyReplace() {
@@ -382,7 +382,7 @@ async function executeReset() {
     <input
       ref="fileInput"
       type="file"
-      accept="application/json,.json,.enc"
+      accept="application/json,application/octet-stream,.json,.enc"
       class="sr-only"
       @change="onFileSelected"
     />

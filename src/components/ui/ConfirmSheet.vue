@@ -27,6 +27,7 @@ withDefaults(
     cancelLabel: '',
     destructive: false,
     acknowledgeOnly: false,
+    lockLayer: false,
   },
 )
 

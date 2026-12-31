@@ -39,7 +39,17 @@ public class StreakWidgetProvider extends AppWidgetProvider {
             streakNum = Integer.parseInt(currentStreakStr);
         } catch (NumberFormatException ignored) {}
 
-        String streakDisplay = streakNum + (streakNum == 1 ? " day" : " days");
+        // Figures from an earlier day: today is not logged yet, and a skipped day ends the streak.
+        String computed = prefs.getString("widget_computed_date", null);
+        if (computed != null && !computed.equals(WidgetData.day(0))) {
+            if (!(activeToday && computed.equals(WidgetData.day(-1)))) {
+                streakNum = 0;
+            }
+            activeToday = false;
+        }
+
+        String streakDisplay = context.getResources()
+            .getQuantityString(R.plurals.widget_streak_days, streakNum, streakNum);
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_streak);
         views.setTextViewText(R.id.widget_streak_count, streakDisplay);

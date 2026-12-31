@@ -1,4 +1,5 @@
 import {
+  addDays,
   differenceInCalendarDays,
   eachDayOfInterval,
   eachMonthOfInterval,
@@ -64,8 +65,20 @@ export function rangeForPeriod(period: InsightsPeriod, now = new Date()): StatsR
   return { start: dayKey(subDays(now, span)), end }
 }
 
-export function previousEquivalentRange(range: StatsRange): StatsRange | null {
+export function previousEquivalentRange(range: StatsRange, now = new Date()): StatsRange | null {
   if (!range.start) return null
+  const key = monthKey(range.start)
+  const own = monthRange(key)
+  if (own.start === range.start && own.end === range.end) {
+    // A budgeting month compares with the month before it, over the same number of days
+    // while it is still running.
+    const before = monthRange(previousMonthKey(key))
+    const todayKey = dayKey(now)
+    if (todayKey < own.start || todayKey >= own.end) return before
+    const elapsed = differenceInCalendarDays(parseLocalDay(todayKey), parseLocalDay(own.start))
+    const sameDay = dayKey(addDays(parseLocalDay(before.start), elapsed))
+    return { start: before.start, end: sameDay < before.end ? sameDay : before.end }
+  }
   const start = parseLocalDay(range.start)
   const end = parseLocalDay(range.end)
   const days = differenceInCalendarDays(end, start) + 1
@@ -114,7 +127,10 @@ export function summarizeMonth(
     if (t.type === 'expense') expense += t.amount
   }
   const monthBudgets = budgets.filter((b) => b.month === month)
-  const budgetTotal = monthBudgets.reduce((s, b) => s + b.limitAmount, 0)
+  const budgetTotal = monthBudgets.reduce(
+    (s, b) => s + Math.max(0, b.limitAmount + rolloverFor(budgets, transactions, b)),
+    0,
+  )
   const budgetCategoryIds = new Set(monthBudgets.map((b) => b.categoryId))
   let budgetSpent = 0
   for (const t of monthTx) {
@@ -306,6 +322,28 @@ export interface BudgetProgressRow {
   effectiveLimit: number
 }
 
+/** Unspent (or overspent) money carried into `budget` from the months before it. */
+function rolloverFor(budgets: Budget[], transactions: Transaction[], budget: Budget): number {
+  if (!budget.rollover) return 0
+  let total = 0
+  let checkMonth = previousMonthKey(budget.month)
+  for (;;) {
+    const pb = budgets.find((b) => b.month === checkMonth && b.categoryId === budget.categoryId)
+    if (!pb) break
+    let spent = 0
+    for (const t of transactions) {
+      if (t.type !== 'expense' || !isInMonth(t.date, checkMonth)) continue
+      for (const p of flattenTransactionSplits(t)) {
+        if (p.categoryId === budget.categoryId) spent += p.amount
+      }
+    }
+    total += pb.limitAmount - spent
+    if (!pb.rollover) break
+    checkMonth = previousMonthKey(checkMonth)
+  }
+  return total
+}
+
 export function budgetProgress(
   budgets: Budget[],
   transactions: Transaction[],
@@ -314,8 +352,6 @@ export function budgetProgress(
   rolloverEnabled = true,
 ): BudgetProgressRow[] {
   const catMap = Object.fromEntries(categories.map((c) => [c.id, c]))
-  const prevMonth = previousMonthKey(month)
-
   return budgets
     .filter((b) => b.month === month)
     .map((budget) => {
@@ -332,29 +368,7 @@ export function budgetProgress(
       const category = catMap[budget.categoryId]
       if (!category) return null
 
-      let rollover = 0
-      if (rolloverEnabled && budget.rollover) {
-        let checkMonth = prevMonth
-        while (true) {
-          const pb = budgets.find((b) => b.month === checkMonth && b.categoryId === budget.categoryId)
-          if (!pb) break
-          
-          let prevSpent = 0
-          for (const t of transactions) {
-            if (t.type === 'expense' && isInMonth(t.date, checkMonth)) {
-              for (const p of flattenTransactionSplits(t)) {
-                if (p.categoryId === budget.categoryId) {
-                  prevSpent += p.amount
-                }
-              }
-            }
-          }
-          
-          rollover += (pb.limitAmount - prevSpent)
-          if (!pb.rollover) break
-          checkMonth = previousMonthKey(checkMonth)
-        }
-      }
+      const rollover = rolloverEnabled ? rolloverFor(budgets, transactions, budget) : 0
 
       const effectiveLimit = Math.max(0, budget.limitAmount + rollover)
       const remaining = effectiveLimit - spent
@@ -578,7 +592,7 @@ export function spendSeries(
 
   if (bucket === 'month') {
     return eachMonthOfInterval({ start, end }).map((d) => {
-      const key = monthKey(d)
+      const key = format(d, 'yyyy-MM')
       const v = byKey.get(key) ?? { expense: 0, income: 0 }
       return {
         date: key,

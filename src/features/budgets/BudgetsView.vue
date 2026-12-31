@@ -12,7 +12,7 @@ import MoneyText from '@/components/ui/MoneyText.vue'
 import GoalsSection from '@/features/budgets/GoalsSection.vue'
 import RecurringSection from '@/features/recurring/RecurringSection.vue'
 import { monthKey, previousMonthKey } from '@/lib/dates'
-import { parseMoneyToMinor } from '@/lib/money'
+import { parseMoneyToMinor, isAmountText } from '@/lib/money'
 import { budgetProgress } from '@/services/stats'
 import { useBudgetsStore } from '@/stores/budgets'
 import { useCategoriesStore } from '@/stores/categories'
@@ -43,6 +43,8 @@ const snackNonce = ref('')
 watch(
   month,
   async (next) => {
+    // Looking ahead must not freeze future months at today's limits.
+    if (next !== monthKey()) return
     const copied = await budgets.carryForwardIfNeeded(next)
     if (copied === 'copied') {
       snackNonce.value = `${next}-${Date.now()}`
@@ -83,7 +85,10 @@ const totalRemaining = computed(() => rows.value.reduce((s, r) => s + r.remainin
 
 const rolloverEnabled = ref(false)
 
+const limitError = ref('')
+
 function openEdit(categoryId: string, currentLimit = 0, currentRollover = false) {
+  limitError.value = ''
   editCategoryId.value = categoryId
   limitStr.value = currentLimit > 0 ? (currentLimit / 100).toFixed(2) : ''
   rolloverEnabled.value = currentRollover
@@ -91,6 +96,12 @@ function openEdit(categoryId: string, currentLimit = 0, currentRollover = false)
 }
 
 async function saveBudget() {
+  // Text that is not a number must not be read as zero, which removes the budget.
+  if (!isAmountText(limitStr.value)) {
+    limitError.value = t('common.enterAmount')
+    return
+  }
+  limitError.value = ''
   const amount = parseMoneyToMinor(limitStr.value)
   await budgets.upsertBudget(editCategoryId.value, amount, month.value, rolloverEnabled.value)
   sheetOpen.value = false
@@ -246,6 +257,7 @@ const editCategory = computed(() => categories.byId(editCategoryId.value))
         </label>
 
         <p class="hint">{{ t('budgets.removeHint') }}</p>
+        <p v-if="limitError" class="form-error" role="alert">{{ limitError }}</p>
         <AppButton block size="lg" @click="saveBudget">{{ t('budgets.saveBudget') }}</AppButton>
       </div>
     </BottomSheet>

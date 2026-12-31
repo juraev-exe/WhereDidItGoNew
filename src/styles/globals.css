@@ -338,3 +338,9 @@ ol {
 body[data-app-locked] > :not([data-app-lock]) {
   visibility: hidden !important;
 }
+
+.form-error {
+  margin: 0 0 8px;
+  color: var(--color-danger, #d64545);
+  font-size: 0.875rem;
+}

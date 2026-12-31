@@ -357,6 +357,12 @@ watch(type, (txType) => {
   if (!stillValid) {
     categoryId.value = pickCategory(txType)
   }
+  // Split rows must not keep categories of the other kind.
+  for (const row of splitRows.value) {
+    if (list.some((c) => c.id === row.categoryId)) continue
+    row.categoryId = pickCategory(txType)
+    row.subcategoryId = ''
+  }
 })
 
 async function save() {
@@ -396,7 +402,6 @@ async function save() {
     const v = validateSplits(finalSplits, amount)
     if (!v.valid) {
       error.value =
-        v.error ||
         t('splits.mismatchError', {
           remainder: formatSplitMoney(v.remainder),
         })
@@ -455,7 +460,7 @@ async function save() {
           categoryId: payload.categoryId,
           note: payload.note,
           dayOfMonth: Number(dayOfMonth.value),
-          lastPostedMonth: monthKey(),
+          lastPostedMonth: monthKey(payload.date),
         })
       }
     }

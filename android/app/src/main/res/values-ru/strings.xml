@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="widget_overall_balance">Общий баланс</string>
+    <string name="widget_expenses_label">↓ Расходы</string>
+    <string name="widget_incomes_label">↑ Доходы</string>
+    <string name="widget_balance_title">Баланс</string>
+    <string name="widget_balance_description">Баланс, расходы и доходы с кнопкой быстрого добавления</string>
+    <string name="widget_quick_add_title">Быстрое добавление</string>
+    <string name="widget_quick_add_description">Нажмите, чтобы быстро добавить операцию</string>
+    <string name="widget_streak_title">Ежедневная серия</string>
+    <string name="widget_streak_description">Следите за серией ежедневных записей</string>
+    <string name="widget_streak_status_active">✓ Сегодня записано!</string>
+    <string name="widget_streak_status_pending">⚡ Запишите сегодня, чтобы сохранить серию!</string>
+    <string name="widget_scan_receipt_title">Сканировать чек</string>
+    <string name="widget_budget_title">Бюджет</string>
+    <string name="widget_budget_description">Расходы по бюджету и остаток за месяц</string>
+    <string name="widget_budget_label">Бюджет месяца</string>
+    <string name="widget_budget_spent">Потрачено</string>
+    <string name="widget_budget_limit">Лимит</string>
+    <string name="widget_budget_on_track">● В норме</string>
+    <string name="widget_budget_at_risk">▲ Под угрозой</string>
+    <string name="widget_budget_over">✕ Превышен</string>
+    <string name="widget_budget_remaining_label">Осталось</string>
+    <string name="shortcut_add_transaction_short">Добавить</string>
+    <string name="shortcut_add_transaction_long">Добавить операцию</string>
+    <plurals name="widget_streak_days">
+        <item quantity="one">%d день</item>
+        <item quantity="few">%d дня</item>
+        <item quantity="many">%d дней</item>
+        <item quantity="other">%d дня</item>
+    </plurals>
+    <plurals name="widget_days_left">
+        <item quantity="one">остался %d день</item>
+        <item quantity="few">осталось %d дня</item>
+        <item quantity="many">осталось %d дней</item>
+        <item quantity="other">осталось %d дня</item>
+    </plurals>
+</resources>

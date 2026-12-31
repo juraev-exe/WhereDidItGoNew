@@ -5,6 +5,7 @@ import { X } from '@lucide/vue'
 import { animateSpring, projectMomentum, rubberband, VelocityTracker, type SpringControl } from '@/lib/motion'
 import { closeFeedback, openFeedback } from '@/services/native/haptics'
 import { useUiStore } from '@/stores/ui'
+import { useBackToClose } from '@/lib/backStack'
 
 const props = withDefaults(
   defineProps<{
@@ -25,6 +26,10 @@ const props = withDefaults(
 const emit = defineEmits<{ close: [] }>()
 const { t } = useI18n()
 const ui = useUiStore()
+useBackToClose(
+  () => props.open,
+  () => emit('close'),
+)
 
 const panelRef = ref<HTMLElement | null>(null)
 const dragY = ref(0)

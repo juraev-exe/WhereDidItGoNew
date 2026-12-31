@@ -91,12 +91,11 @@ function cellLabel(day: CalendarDay): string {
   const date = formatTxDate(day.date, settings.intlLocale)
   const up = upcomingByDate.value.get(day.date)
   if (up && up.length > 0) {
-    const notes = up.map((u) => u.note || 'Recurring').join(', ')
-    return `${date}: Upcoming: ${notes}`
+    const names = up.map((u) => u.note || t('insights.subscription')).join(', ')
+    return `${date}: ${t('insights.upcomingDay', { names })}`
   }
   if (day.future) return date
-  if (day.count === 0) return `${date}: 0 transactions`
-  return `${date}: ${day.count} transactions`
+  return `${date}: ${t('activity.transactionsCount', { count: day.count })}`
 }
 
 function selectDay(day: CalendarDay) {
@@ -122,7 +121,7 @@ watch(() => props.heatmap.start, scrollToEnd)
     <!-- GitHub Stats Header -->
     <div class="github-header">
       <div class="header-main">
-        <h2 class="title">{{ stats.totalTx }} transactions in the last year</h2>
+        <h2 class="title">{{ t('insights.yearTotal', { count: stats.totalTx }) }}</h2>
         <p class="subtitle">
           {{
             heatmap.activeDays
@@ -136,11 +135,11 @@ watch(() => props.heatmap.start, scrollToEnd)
       <div class="streak-chips">
         <div class="chip">
           <Flame :size="13" class="chip-icon icon-fire" />
-          <span class="chip-label">Streak: <strong>{{ stats.currentStreak }}d</strong></span>
+          <span class="chip-label">{{ t('insights.streakShort', { count: stats.currentStreak }) }}</span>
         </div>
         <div class="chip">
           <Trophy :size="13" class="chip-icon icon-trophy" />
-          <span class="chip-label">Max: <strong>{{ stats.longestStreak }}d</strong></span>
+          <span class="chip-label">{{ t('insights.maxShort', { count: stats.longestStreak }) }}</span>
         </div>
       </div>
     </div>
@@ -208,7 +207,7 @@ watch(() => props.heatmap.start, scrollToEnd)
         <span class="sel-date">{{ formatTxDate(selectedDate!, settings.intlLocale) }}</span>
         <span class="sel-dot">·</span>
         <span class="upcoming-desc">
-          {{ selectedUpcoming.map((u) => `${u.note || 'Subscription'}`).join(', ') }}
+          {{ selectedUpcoming.map((u) => u.note || t('insights.subscription')).join(', ') }}
         </span>
         <span class="sel-dot">·</span>
         <span class="expense-tag">
@@ -221,7 +220,7 @@ watch(() => props.heatmap.start, scrollToEnd)
       <div v-else-if="selected" class="selection-pill">
         <span class="sel-date">{{ formatTxDate(selected.date, settings.intlLocale) }}</span>
         <span class="sel-dot">·</span>
-        <span class="sel-count">{{ selected.count }} {{ t('insights.txCount', 'Transactions') }}</span>
+        <span class="sel-count">{{ t('activity.transactionsCount', { count: selected.count }) }}</span>
         <template v-if="selected.expense">
           <span class="sel-dot">·</span>
           <span class="expense-tag">

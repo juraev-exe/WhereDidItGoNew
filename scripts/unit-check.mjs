@@ -1027,5 +1027,72 @@ const untimestampedDiff = diffUntimestampedRows(
 eq('untimestamped sync skips unchanged and remote-newer on push', untimestampedDiff.toPush.map((r) => r.id), ['g_local_edited'])
 eq('untimestamped sync pulls remote row updated after lastSyncAt', untimestampedDiff.toPull.map((r) => r.id), ['g_remote_edited'])
 
+// ---- New Year: dates written without a full year --------------------------
+{
+  const RealDate = globalThis.Date
+  const now = new RealDate(2027, 0, 1, 10, 0).getTime()
+  globalThis.Date = class extends RealDate {
+    constructor(...args) {
+      super(...(args.length ? args : [now]))
+    }
+    static now() {
+      return now
+    }
+  }
+  try {
+    eq('SMS dated 31.12 on 1 January is last year', parseBankNotification('Pokupka 45.00 TJS Paykar 31.12 23:55').date, '2026-12-31')
+    eq('SMS dated today keeps this year', parseBankNotification('Pokupka 45.00 TJS Paykar 01.01 09:00').date, '2027-01-01')
+    eq('receipt with a two-digit year', extractReceiptDate('Дата 31.12.26 23:55'), '2026-12-31')
+    eq('receipt ignores a two-digit date in the future', extractReceiptDate('Code 11.11.88'), '2027-01-01')
+    eq('receipt ignores mixed separators', extractReceiptDate('Item 1.2-26'), '2027-01-01')
+  } finally {
+    globalThis.Date = RealDate
+  }
+}
+
+// ---- bug swarm regressions --------------------------------------------------
+{
+  const { guessMapping, buildTransactionsFromCsv } = await import('../src/services/csvImport.ts')
+  const { previousEquivalentRange, summarizeMonth } = await import('../src/services/stats.ts')
+  const { russianPlural } = await import('../src/i18n/index.ts')
+  setCycleStartDay(1)
+
+  const bank = guessMapping(['Posting Date', 'Description', 'Amount'])
+  eq('"Posting Date" is the date, not money in', [bank.dateColumn, bank.amountMode, bank.amountColumn], [0, 'single', 2])
+
+  const header = ['date', 'type', 'amount', 'category', 'subcategory', 'account', 'to_account', 'note']
+  const own = buildTransactionsFromCsv(
+    [['2026-12-01', 'expense', '12.50', '', '', 'Cash', '', 'tea'], ['2026-12-02', 'transfer', '5.00', '', '', 'Cash', 'Card', '']],
+    guessMapping(header),
+    'acc',
+  )
+  eq('own export keeps expenses as expenses', own.transactions.map((t) => [t.type, t.amount]), [['expense', 1250]])
+  eq('own export reports transfers as skipped', own.skipped.map((s) => s.reason), ['transferRow'])
+
+  const simple = guessMapping(['Date', 'Amount'])
+  const dayFirst = buildTransactionsFromCsv([['03/04/26', '-1.234'], ['25/04/26', '-45 руб.']], simple, 'acc')
+  eq('one day above 12 makes the whole column day-first', dayFirst.transactions.map((t) => t.date), ['2026-04-03', '2026-04-25'])
+  eq('dot thousands and currency words', dayFirst.transactions.map((t) => t.amount), [123400, 4500])
+
+  eq('SMS "1.250,50"', parseBankNotification('Pokupka 1.250,50 TJS Paykar').amount, 125050)
+  eq('SMS "10.05"', parseBankNotification('Pokupka: 10.05 TJS Paykar').amount, 1005)
+  eq('"Barqi Tojik" is not dining', parseBankNotification('Oplata 45 TJS Barqi Tojik').matchedKeyword !== 'dining', true)
+
+  eq('receipt skips the VAT line', parseReceiptText('Дӯкон\nИТОГО 1180.00\nСумма НДС 18% 180.00').amount, 118000)
+  eq('receipt reads "ИТОГ"', parseReceiptText('Shop\nхлеб 5.00\nИТОГ 250.00\nНДС 18% 38.14').amount, 25000)
+
+  eq('letters do not add up', evaluateAmountExpression('3x15'), 0)
+  eq('sums still work', evaluateAmountExpression('13+24'), 3700)
+
+  eq('1 January compares with 1 December', previousEquivalentRange(monthRange('2027-01'), new Date(2027, 0, 1)), { start: '2026-12-01', end: '2026-12-01' })
+  eq('a finished month compares with the whole one before', previousEquivalentRange(monthRange('2026-11'), new Date(2027, 0, 1)), { start: '2026-10-01', end: '2026-10-31' })
+
+  const budget = (month) => ({ id: month, categoryId: 'c', month, limitAmount: 1000, rollover: true })
+  const spentLastMonth = [{ id: 't', type: 'expense', amount: 400, date: '2026-12-05', categoryId: 'c' }]
+  eq('Home budget includes rollover', summarizeMonth(spentLastMonth, [budget('2026-12'), budget('2027-01')], '2027-01').budgetTotal, 1600)
+
+  eq('Russian plural forms', [1, 2, 5, 11, 21, 22].map(russianPlural), [0, 1, 2, 2, 0, 1])
+}
+
 console.log(failures ? `\n${failures} FAILURES` : '\nAll unit checks passed.')
 process.exit(failures ? 1 : 0)

@@ -3,6 +3,7 @@ import { buildBackup, mergeFromBackup, replaceFromBackup } from './backup'
 import { db } from '@/db'
 import {
   SYNC_MANIFEST_KEY,
+  SYNC_PENDING_KEY,
   SYNC_TABLES,
   adoptRemoteRows,
   balanceEffects,
@@ -468,6 +469,23 @@ const emptyRows = (): SyncRows => ({
   debts: [],
 })
 
+/** Balances an unfinished upload was sending, and the opening amounts behind them. */
+interface PendingUpload {
+  userId: string
+  sent: Record<string, number[]>
+  bases: Record<string, number>
+}
+
+function parsePending(value: string | undefined, userId: string): PendingUpload | null {
+  if (!value) return null
+  try {
+    const pending = JSON.parse(value) as PendingUpload
+    return pending.userId === userId ? pending : null
+  } catch {
+    return null
+  }
+}
+
 async function runSyncTwoWay(): Promise<SyncStats> {
   if (!isSupabaseConfigured) {
     throw new Error('Supabase is not configured.')
@@ -481,9 +499,10 @@ async function runSyncTwoWay(): Promise<SyncStats> {
   // 1. Read both sides before changing either.
   const original = emptyRows()
   const remoteRaw = {} as RemoteRows
-  const [lastSyncAt, manifestRow, deletions] = await Promise.all([
+  const [lastSyncAt, manifestRow, pendingRow, deletions] = await Promise.all([
     getLastSyncAt(),
     db.meta.get(SYNC_MANIFEST_KEY),
+    db.meta.get(SYNC_PENDING_KEY),
     fetchDeletions(user.id),
     ...SYNC_TABLES.map(async (table) => {
       original[table] = (await db[table].toArray()) as never
@@ -502,6 +521,16 @@ async function runSyncTwoWay(): Promise<SyncStats> {
   }
   const localBases = basesOf(original)
   const remoteBases = basesOf(allRemote)
+
+  // An upload that stopped halfway leaves cloud balances ahead of cloud transactions, so
+  // opening amounts worked out from them are wrong. Where the cloud still holds a balance
+  // that upload sent, use the opening amount it was built from.
+  const pending = parsePending(pendingRow?.value, user.id)
+  for (const account of allRemote.accounts) {
+    if (pending?.sent[account.id]?.includes(account.balance)) {
+      remoteBases.set(account.id, pending.bases[account.id]!)
+    }
+  }
 
   // 2. Deletions.
   let local: SyncRows = { ...original }
@@ -620,6 +649,14 @@ async function runSyncTwoWay(): Promise<SyncStats> {
       .eq('row_id', d.row_id)
     check(error, 'restore')
   }
+  // Earlier unfinished attempts stay listed: the cloud may still hold what one of them sent.
+  const sent: PendingUpload['sent'] = { ...pending?.sent }
+  for (const a of merged.accounts) sent[a.id] = [...new Set([...(sent[a.id] ?? []), a.balance])]
+  await db.meta.put({
+    key: SYNC_PENDING_KEY,
+    value: JSON.stringify({ userId: user.id, sent, bases: { ...pending?.bases, ...bases } }),
+  })
+
   let pushed = 0
   // Order matters: accounts and categories go up before the rows that point at them.
   for (const table of ['accounts', 'categories', 'transactions', 'budgets', 'goals', 'debts', 'recurring'] as const) {
@@ -682,6 +719,7 @@ async function runSyncTwoWay(): Promise<SyncStats> {
       }
       await db.meta.put({ key: SYNC_MANIFEST_KEY, value: JSON.stringify({ userId: user.id, ids, bases }) })
       await db.meta.put({ key: 'supabaseLastSyncAt', value: now })
+      await db.meta.delete(SYNC_PENDING_KEY)
     },
   )
 

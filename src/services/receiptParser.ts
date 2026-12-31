@@ -126,7 +126,16 @@ export function extractReceiptDate(text: string): string {
     }
   }
 
-  return todayISO()
+  // Pattern 3: two-digit year (DD.MM.YY). Only a recent, past date is believed,
+  // so codes and phone numbers are not read as dates.
+  const today = todayISO()
+  const oldest = `${Number(today.slice(0, 4)) - 5}-01-01`
+  for (const [, d, , m, y] of text.matchAll(/(?<![\d./-])(\d{2})([./-])(\d{2})\2(\d{2})(?![\d./-])/g)) {
+    const candidate = `20${y}-${m}-${d}`
+    if (isValidISODate(candidate) && candidate >= oldest && candidate <= today) return candidate
+  }
+
+  return today
 }
 
 /**

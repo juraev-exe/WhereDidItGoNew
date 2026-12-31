@@ -1016,5 +1016,28 @@ const untimestampedDiff = diffUntimestampedRows(
 eq('untimestamped sync skips unchanged and remote-newer on push', untimestampedDiff.toPush.map((r) => r.id), ['g_local_edited'])
 eq('untimestamped sync pulls remote row updated after lastSyncAt', untimestampedDiff.toPull.map((r) => r.id), ['g_remote_edited'])
 
+// ---- New Year: dates written without a full year --------------------------
+{
+  const RealDate = globalThis.Date
+  const now = new RealDate(2027, 0, 1, 10, 0).getTime()
+  globalThis.Date = class extends RealDate {
+    constructor(...args) {
+      super(...(args.length ? args : [now]))
+    }
+    static now() {
+      return now
+    }
+  }
+  try {
+    eq('SMS dated 31.12 on 1 January is last year', parseBankNotification('Pokupka 45.00 TJS Paykar 31.12 23:55').date, '2026-12-31')
+    eq('SMS dated today keeps this year', parseBankNotification('Pokupka 45.00 TJS Paykar 01.01 09:00').date, '2027-01-01')
+    eq('receipt with a two-digit year', extractReceiptDate('Дата 31.12.26 23:55'), '2026-12-31')
+    eq('receipt ignores a two-digit date in the future', extractReceiptDate('Code 11.11.88'), '2027-01-01')
+    eq('receipt ignores mixed separators', extractReceiptDate('Item 1.2-26'), '2027-01-01')
+  } finally {
+    globalThis.Date = RealDate
+  }
+}
+
 console.log(failures ? `\n${failures} FAILURES` : '\nAll unit checks passed.')
 process.exit(failures ? 1 : 0)

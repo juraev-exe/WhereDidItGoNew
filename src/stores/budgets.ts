@@ -36,6 +36,7 @@ export const useBudgetsStore = defineStore('budgets', () => {
     limitAmount: number,
     month = monthKey(),
     rollover?: boolean,
+    newId = createId('bud'),
   ) {
     const existing =
       budgets.value.find((b) => b.categoryId === categoryId && b.month === month) ??
@@ -51,7 +52,7 @@ export const useBudgetsStore = defineStore('budgets', () => {
     }
     if (limitAmount <= 0) return null
     const budget: Budget = {
-      id: createId('bud'),
+      id: newId,
       categoryId,
       month,
       limitAmount,
@@ -70,7 +71,9 @@ export const useBudgetsStore = defineStore('budgets', () => {
     const source = await db.budgets.where('month').equals(fromMonth).toArray()
     const created: Budget[] = []
     for (const row of source) {
-      const next = await upsertBudget(row.categoryId, row.limitAmount, toMonth, row.rollover)
+      // The id comes from what is copied, so two devices copying the same month sync as one row.
+      const id = `bud_${row.categoryId}_${toMonth}`
+      const next = await upsertBudget(row.categoryId, row.limitAmount, toMonth, row.rollover, id)
       if (next) created.push(next)
     }
     return created

@@ -28,6 +28,18 @@ function fakeTable(key = 'id') {
     put: async (row) => void rows.set(row[key], clone(row)),
     bulkPut: async (list) => list.forEach((row) => rows.set(row[key], clone(row))),
     update: async (id, patch) => void (rows.has(id) && rows.set(id, { ...rows.get(id), ...clone(patch) })),
+    add: async (row) => {
+      if (rows.has(row[key])) throw new Error(`duplicate key ${row[key]}`)
+      rows.set(row[key], clone(row))
+    },
+    where: (index) => ({
+      equals: (value) => {
+        const names = index.replace(/[[\]]/g, '').split('+')
+        const wanted = [value].flat()
+        const hits = () => [...rows.values()].filter((r) => names.every((n, i) => r[n] === wanted[i])).map(clone)
+        return { toArray: async () => hits(), count: async () => hits().length, first: async () => hits()[0] }
+      },
+    }),
     delete: async (id) => void rows.delete(id),
     bulkDelete: async (ids) => ids.forEach((id) => rows.delete(id)),
   }
@@ -42,6 +54,7 @@ db.transaction = async (...args) => args.at(-1)()
 const PAGE_CAP = 1000 // PostgREST's default max rows per response
 let cloud = {}
 let missingTables = new Set()
+let failOn = null // { table, action }: the network drops on this request
 const rowKey = (table, r) => (table === 'sync_deletions' ? `${r.table_name}:${r.row_id}` : r.id)
 
 supabase.from = (table) => {
@@ -61,6 +74,9 @@ supabase.from = (table) => {
       try {
         if (missingTables.has(table)) {
           return resolve({ data: null, error: { code: 'PGRST205', message: `no table ${table}` } })
+        }
+        if (failOn?.table === table && failOn.action === action) {
+          return resolve({ data: null, error: { message: 'network lost' } })
         }
         const rows = (cloud[table] ??= new Map())
         if (action === 'upsert') {
@@ -89,6 +105,7 @@ supabase.auth.getSession = async () => ({ data: { session: { user } }, error: nu
 function reset() {
   cloud = {}
   missingTables = new Set()
+  failOn = null
 }
 async function sync(device) {
   await new Promise((r) => setTimeout(r, 5)) // keep timestamps strictly ordered
@@ -226,6 +243,91 @@ async function pair() {
   await b.accounts.put(account('b-cash', 'Cash', 900))
   await sync(b)
   eq('accounts with different opening money are both kept', await ids(b, 'accounts'), ['a-cash', 'b-cash'])
+}
+
+// ---- interrupted sync ----------------------------------------------------
+async function interrupted(device, table, action = 'upsert') {
+  failOn = { table, action }
+  await sync(device).catch(() => {})
+  failOn = null
+}
+const cloudBalances = () => [...cloud.accounts.values()].map((a) => a.balance)
+{
+  const [a, b] = await pair()
+  await spend(a, 'tx1', 1000, 'acc', 'cat')
+  await interrupted(a, 'transactions')
+  await sync(a)
+  eq('retry after a half-finished upload counts the expense once', [await balances(a), cloudBalances()], [[9000], [9000]])
+  await sync(b)
+  eq('the other device agrees after the retry', await balances(b), [9000])
+}
+{
+  const [a] = await pair()
+  await spend(a, 'tx1', 1000, 'acc', 'cat')
+  await interrupted(a, 'transactions')
+  await spend(a, 'tx2', 200, 'acc', 'cat')
+  await interrupted(a, 'transactions')
+  await sync(a)
+  eq('two failed attempts in a row still count each expense once', [await balances(a), cloudBalances()], [[8800], [8800]])
+}
+{
+  const [a] = await pair()
+  await spend(a, 'tx1', 1000, 'acc', 'cat')
+  await sync(a)
+  await unspend(a, 'tx1')
+  await interrupted(a, 'transactions', 'delete')
+  await sync(a)
+  eq('a deletion cut off halfway restores the balance once', [await balances(a), cloudBalances()], [[10000], [10000]])
+}
+{
+  const [a, b] = await pair()
+  await spend(a, 'tx1', 1000, 'acc', 'cat')
+  await interrupted(a, 'accounts') // nothing reached the cloud
+  const acc = await b.accounts.get('acc')
+  await b.accounts.put({ ...acc, balance: 12000 }) // corrected on the other device meanwhile
+  await sync(b)
+  await sync(a)
+  eq('a failed sync does not undo a later correction from elsewhere', await balances(a), [11000])
+}
+
+{
+  const [a, b] = await pair()
+  await spend(a, 'tx1', 1000, 'acc', 'cat')
+  await interrupted(a, 'transactions')
+  await sync(b) // sees the half-finished upload
+  await sync(a)
+  await sync(b)
+  eq('a device that synced in between recovers', [await balances(a), await balances(b), cloudBalances()], [[9000], [9000], [9000]])
+}
+
+// ---- same month opened on two devices before either syncs ----------------
+{
+  const { createPinia, setActivePinia } = await import('pinia')
+  const { useBudgetsStore } = await import('../src/stores/budgets.ts')
+  const { useRecurringStore } = await import('../src/stores/recurring.ts')
+  const { monthKey, previousMonthKey } = await import('../src/lib/dates.ts')
+  const [a, b] = await pair()
+  const last = previousMonthKey(monthKey())
+  await a.budgets.put({ id: 'bud-old', categoryId: 'cat', month: last, limitAmount: 5000, rollover: false })
+  await a.recurring.put({
+    id: 'rent', type: 'expense', amount: 300, accountId: 'acc', categoryId: 'cat', note: 'Rent',
+    dayOfMonth: 1, lastPostedMonth: last, createdAt: '2020-01-01T00:00:00.000Z',
+  })
+  await sync(a)
+  await sync(b)
+  for (const device of [a, b]) {
+    use(device)
+    setActivePinia(createPinia())
+    await useBudgetsStore().carryForwardIfNeeded()
+    await useRecurringStore().postDue()
+  }
+  await sync(a)
+  await sync(b)
+  await sync(a)
+  const thisMonth = (await a.budgets.toArray()).filter((r) => r.month === monthKey())
+  eq('carried budget is not duplicated', thisMonth.length, 1)
+  eq('recurring bill is posted once', (await a.transactions.toArray()).length, 1)
+  eq('recurring bill is charged once', [await balances(a), await balances(b), cloudBalances()], [[9700], [9700], [9700]])
 }
 
 // ---- safety --------------------------------------------------------------

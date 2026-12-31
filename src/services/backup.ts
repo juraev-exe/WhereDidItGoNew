@@ -364,6 +364,7 @@ export function mergeMetaRowsForReplace(
   }
   map.delete('supabaseLastSyncAt')
   map.delete('supabaseSyncManifest')
+  map.delete('supabaseSyncPending')
   map.delete('lastCelebratedStreak')
   return Array.from(map.entries()).map(([key, value]) => ({ key, value }))
 }

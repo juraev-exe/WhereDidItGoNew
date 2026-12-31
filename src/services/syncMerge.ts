@@ -29,6 +29,8 @@ export interface SyncManifest {
 }
 
 export const SYNC_MANIFEST_KEY = 'supabaseSyncManifest'
+/** Written before an upload and removed after it, so a half-finished one can be recognised. */
+export const SYNC_PENDING_KEY = 'supabaseSyncPending'
 
 export function parseManifest(raw: string | undefined, userId: string): SyncManifest | null {
   if (!raw) return null

@@ -21,6 +21,9 @@ export interface TxInput {
   note?: string
   date?: string
   splits?: TransactionSplit[]
+  /** Only for entries the app creates itself, which need the same id on every device. */
+  id?: string
+  updatedAt?: string
 }
 
 export const useTransactionsStore = defineStore('transactions', () => {
@@ -126,7 +129,7 @@ export const useTransactionsStore = defineStore('transactions', () => {
       }
     }
     const tx: Transaction = {
-      id: createId('tx'),
+      id: input.id ?? createId('tx'),
       type: input.type,
       amount: Math.round(input.amount),
       accountId: input.accountId,
@@ -137,7 +140,7 @@ export const useTransactionsStore = defineStore('transactions', () => {
       date: input.date ?? todayISO(),
       splits: input.type === 'transfer' ? undefined : (input.splits?.length ? input.splits : undefined),
       createdAt: nowISO(),
-      updatedAt: nowISO(),
+      updatedAt: input.updatedAt ?? nowISO(),
     }
     await db.transaction('rw', db.transactions, db.accounts, async () => {
       await db.transactions.add(tx)

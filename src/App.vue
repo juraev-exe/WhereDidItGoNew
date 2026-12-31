@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Toaster, toast } from 'vue-sonner'
@@ -113,6 +113,20 @@ function computeWidgetData() {
     masked: settings.pinEnabled || settings.privacyMode !== 'none',
   }
 }
+
+// Locking must not unmount the app: opening the camera or a file picker backgrounds it,
+// and the screen waiting for the file has to still be there after the PIN.
+const hasBeenUnlocked = ref(false)
+const isLocked = computed(() => settings.pinEnabled && !settings.isUnlocked)
+watch(
+  () => settings.ready && !isLocked.value,
+  (open) => {
+    if (open) hasBeenUnlocked.value = true
+  },
+  { immediate: true },
+)
+// Sheets are teleported to <body>, outside the app root, so they are hidden from there.
+watch(isLocked, (locked) => document.body.classList.toggle('app-locked', locked), { immediate: true })
 
 let storesStarted = false
 let foregroundPromise: Promise<void> | null = null
@@ -261,6 +275,11 @@ onMounted(async () => {
         }
       })
       backHandle = await App.addListener('backButton', () => {
+        // Nothing behind the lock screen may react to Back.
+        if (isLocked.value) {
+          void App.exitApp()
+          return
+        }
         if (ui.addSheetOpen) {
           ui.closeAdd()
           return
@@ -357,12 +376,8 @@ watch(
         position="top-center"
         rich-colors
       />
-      <PinLockModal
-        v-if="settings.pinEnabled && !settings.isUnlocked"
-        mode="unlock"
-        @success="settings.unlockApp()"
-      />
-      <AppShell v-else />
+      <PinLockModal v-if="isLocked" mode="unlock" @success="settings.unlockApp()" />
+      <AppShell v-if="hasBeenUnlocked" v-show="!isLocked" />
     </div>
   </Transition>
 </template>

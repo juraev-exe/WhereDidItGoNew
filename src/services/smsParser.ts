@@ -326,7 +326,10 @@ function extractSmsDate(text: string): string {
     const d = Number(shortDotMatch[1])
     const m = Number(shortDotMatch[2])
     const currentYear = new Date().getFullYear()
-    const candidate = `${currentYear}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+    const dayMonth = `${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+    // A bank message is never from the future: 31.12 read in January means last year.
+    const year = `${currentYear}-${dayMonth}` > todayISO() ? currentYear - 1 : currentYear
+    const candidate = `${year}-${dayMonth}`
     if (isValidISODate(candidate)) return candidate
   }
 

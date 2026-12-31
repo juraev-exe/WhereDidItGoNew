@@ -333,3 +333,11 @@ ol {
   }
 }
 
+
+/* While the PIN screen is up, only it and its reset confirmation stay visible. */
+body.app-locked > .sheet-root:not(:has(.confirm--above-lock)),
+body.app-locked > .select-backdrop,
+body.app-locked > .modal-backdrop,
+body.app-locked > .snack {
+  display: none !important;
+}

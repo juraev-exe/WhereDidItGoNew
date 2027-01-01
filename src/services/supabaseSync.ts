@@ -4,6 +4,7 @@ import { db } from '@/db'
 import {
   SYNC_MANIFEST_KEY,
   SYNC_PENDING_KEY,
+  SYNC_REPLACED_KEY,
   SYNC_TABLES,
   adoptRemoteRows,
   balanceEffects,
@@ -509,10 +510,11 @@ async function runSyncTwoWay(): Promise<SyncStats> {
   // 1. Read both sides before changing either.
   const original = emptyRows()
   const remoteRaw = {} as RemoteRows
-  const [lastSyncAt, manifestRow, pendingRow, deletions] = await Promise.all([
+  const [lastSyncAt, manifestRow, pendingRow, replacedRow, deletions] = await Promise.all([
     getLastSyncAt(),
     db.meta.get(SYNC_MANIFEST_KEY),
     db.meta.get(SYNC_PENDING_KEY),
+    db.meta.get(SYNC_REPLACED_KEY),
     fetchDeletions(user.id),
     ...SYNC_TABLES.map(async (table) => {
       original[table] = (await db[table].toArray()) as never
@@ -523,6 +525,7 @@ async function runSyncTwoWay(): Promise<SyncStats> {
   ])
   const manifest = parseManifest(manifestRow?.value, user.id)
   const allRemote = fromRemote(remoteRaw)
+  const replaced = replacedRow?.value === 'true' && manifest !== null
 
   // Opening balances: what each side holds once its own transactions are taken out.
   const basesOf = (rows: SyncRows) => {
@@ -562,7 +565,10 @@ async function runSyncTwoWay(): Promise<SyncStats> {
           revived.push({ user_id: user.id, table_name: table, row_id: id, deleted_at: now })
         }
       }
-      for (const id of known) {
+      // After a Replace restore, every cloud row the restored data lacks goes, including rows
+      // another device synced that this device had never seen (so they are not in `known`).
+      const doomed = replaced ? [...known, ...allRemote[table].map((r) => r.id)] : known
+      for (const id of new Set(doomed)) {
         if (present.has(id) || gone.has(id)) continue
         gone.add(id)
         newDeletions.push({ user_id: user.id, table_name: table, row_id: id, deleted_at: now })
@@ -730,6 +736,7 @@ async function runSyncTwoWay(): Promise<SyncStats> {
       await db.meta.put({ key: SYNC_MANIFEST_KEY, value: JSON.stringify({ userId: user.id, ids, bases }) })
       await db.meta.put({ key: 'supabaseLastSyncAt', value: now })
       await db.meta.delete(SYNC_PENDING_KEY)
+      await db.meta.delete(SYNC_REPLACED_KEY)
     },
   )
 

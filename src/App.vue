@@ -72,10 +72,11 @@ function computeWidgetData() {
   let budgetLimit = summary.budgetTotal
   let budgetSpent = summary.budgetSpent
   let budgetRemaining = Math.max(0, budgetLimit - budgetSpent)
-  let budgetPercent = budgetLimit > 0 ? (budgetSpent / budgetLimit) * 100 : 0
+  let budgetPercent = budgetLimit > 0 ? (budgetSpent / budgetLimit) * 100 : budgetSpent > 0 ? 100 : 0
   let budgetStatus: 'on_track' | 'at_risk' | 'over' = 'on_track'
 
-  if (budgetLimit > 0) {
+  // Budgets exist even when last month's overspend used every limit up (total 0).
+  if (summary.budgetCount > 0) {
     if (budgetSpent > budgetLimit) {
       budgetStatus = 'over'
     } else {
@@ -176,6 +177,9 @@ watch(
     () => settings.privacyMode,
     () => settings.locale,
     () => today.value,
+    // The budgeting month and the symbol shape the widget's figures and its expiry.
+    () => settings.startOfMonth,
+    () => settings.currencySymbol,
   ],
   () => {
     // Before the first unlock the stores are empty and would zero the widgets.
@@ -314,7 +318,9 @@ onMounted(async () => {
       })
       backHandle = await App.addListener('backButton', () => {
         // Nothing behind the lock screen may react to Back.
+        // The PIN reset question on the lock screen closes first.
         if (appLocked.value) {
+          if (closeTopOverlay({ locked: true })) return
           void App.exitApp()
           return
         }

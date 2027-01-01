@@ -26,20 +26,33 @@ export interface SyncManifest {
   ids: Partial<Record<SyncTable, string[]>>
   /** Account balance before any transaction, per account id. */
   bases: Record<string, number>
+  /** When that sync ran. Records written before this was kept have none. */
+  syncedAt?: string
 }
 
+/** The record of the latest sync on this device, whichever account it was for. */
 export const SYNC_MANIFEST_KEY = 'supabaseSyncManifest'
+/** Followed by a user id: the record of an account that synced here before another one did. */
+export const SYNC_PARKED_PREFIX = 'supabaseSyncManifest:'
 /** Written before an upload and removed after it, so a half-finished one can be recognised. */
 export const SYNC_PENDING_KEY = 'supabaseSyncPending'
 
-export function parseManifest(raw: string | undefined, userId: string): SyncManifest | null {
+export function parseManifest(raw: string | undefined, userId?: string): SyncManifest | null {
   if (!raw) return null
   try {
     const parsed = JSON.parse(raw) as SyncManifest
-    return parsed.userId === userId && parsed.ids && parsed.bases ? parsed : null
+    const wanted = userId === undefined ? Boolean(parsed.userId) : parsed.userId === userId
+    return wanted && parsed.ids && parsed.bases ? parsed : null
   } catch {
     return null
   }
+}
+
+/** The record without rows that left the device for a reason that is not this account's deletion. */
+export function forgetIds(manifest: SyncManifest, gone: ReadonlyMap<SyncTable, ReadonlySet<string>>): SyncManifest {
+  const ids: SyncManifest['ids'] = {}
+  for (const table of SYNC_TABLES) ids[table] = (manifest.ids[table] ?? []).filter((id) => !gone.get(table)?.has(id))
+  return { ...manifest, ids }
 }
 
 /** How much a set of transactions moved each account's stored balance. */

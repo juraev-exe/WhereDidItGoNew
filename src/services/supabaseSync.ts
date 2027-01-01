@@ -3,10 +3,12 @@ import { buildBackup, mergeFromBackup, replaceFromBackup } from './backup'
 import { db } from '@/db'
 import {
   SYNC_MANIFEST_KEY,
+  SYNC_PARKED_PREFIX,
   SYNC_PENDING_KEY,
   SYNC_TABLES,
   adoptRemoteRows,
   balanceEffects,
+  forgetIds,
   parseManifest,
   type SyncManifest,
   type SyncRows,
@@ -509,9 +511,11 @@ async function runSyncTwoWay(): Promise<SyncStats> {
   // 1. Read both sides before changing either.
   const original = emptyRows()
   const remoteRaw = {} as RemoteRows
-  const [lastSyncAt, manifestRow, pendingRow, deletions] = await Promise.all([
+  const parkedKey = SYNC_PARKED_PREFIX + user.id
+  const [lastSyncAt, latestRow, parkedRow, pendingRow, deletions] = await Promise.all([
     getLastSyncAt(),
     db.meta.get(SYNC_MANIFEST_KEY),
+    db.meta.get(parkedKey),
     db.meta.get(SYNC_PENDING_KEY),
     fetchDeletions(user.id),
     ...SYNC_TABLES.map(async (table) => {
@@ -521,7 +525,10 @@ async function runSyncTwoWay(): Promise<SyncStats> {
       remoteRaw[table] = rows
     }),
   ])
-  const manifest = parseManifest(manifestRow?.value, user.id)
+  // If another account synced here since, this account's record was parked.
+  const latest = parseManifest(latestRow?.value)
+  const switched = latest !== null && latest.userId !== user.id
+  const manifest = parseManifest((switched ? parkedRow : latestRow)?.value, user.id)
   const allRemote = fromRemote(remoteRaw)
 
   // Opening balances: what each side holds once its own transactions are taken out.
@@ -556,7 +563,8 @@ async function runSyncTwoWay(): Promise<SyncStats> {
       const known = new Set(manifest?.ids[table] ?? [])
       // A deleted row that is back on a device which had dropped it was restored on purpose.
       for (const id of [...gone]) {
-        const restored = present.has(id) && (manifest ? !known.has(id) : !lastSyncAt)
+        // After a switch the row may have come from the other account, so it says nothing.
+        const restored = !switched && present.has(id) && (manifest ? !known.has(id) : !lastSyncAt)
         if (restored) {
           gone.delete(id)
           revived.push({ user_id: user.id, table_name: table, row_id: id, deleted_at: now })
@@ -572,8 +580,9 @@ async function runSyncTwoWay(): Promise<SyncStats> {
     }
   }
 
-  // 3. First sync from this device: reuse cloud rows instead of duplicating them.
-  const adoption = manifest ? null : adoptRemoteRows(local, remote, localBases, remoteBases)
+  // 3. First sync from this device, or the first since another account's: reuse cloud
+  // rows instead of duplicating them.
+  const adoption = manifest && !switched ? null : adoptRemoteRows(local, remote, localBases, remoteBases)
   if (adoption) local = adoption.rows
 
   // 4. Decide which side wins for every row.
@@ -586,7 +595,7 @@ async function runSyncTwoWay(): Promise<SyncStats> {
     const diff =
       table === 'transactions' || table === 'debts'
         ? diffTimestampedRows(local[table] as SyncRows['debts'], stamped)
-        : diffUntimestampedRows(local[table] as Array<{ id: string }>, stamped, lastSyncAt, (l, r) =>
+        : diffUntimestampedRows(local[table] as Array<{ id: string }>, stamped, manifest?.syncedAt ?? lastSyncAt, (l, r) =>
             (SAME[table] as (a: unknown, b: unknown) => boolean)(l, r.row),
           )
 
@@ -701,10 +710,14 @@ async function runSyncTwoWay(): Promise<SyncStats> {
     'rw',
     [db.accounts, db.categories, db.budgets, db.goals, db.transactions, db.recurring, db.debts, db.drafts, db.meta],
     async () => {
+      // Rows this sync takes off the device or deletes for this account.
+      const gone = new Map<SyncTable, Set<string>>()
       for (const table of SYNC_TABLES) {
         const before = new Map<string, string>(original[table].map((r) => [r.id, JSON.stringify(r)]))
         const after = new Set<string>(merged[table].map((r) => r.id))
         const removed = [...before.keys()].filter((id) => !after.has(id))
+        const deleted = newDeletions.filter((d) => d.table_name === table).map((d) => d.row_id)
+        gone.set(table, new Set([...removed, ...deleted]))
         if (removed.length > 0) await db[table].bulkDelete(removed)
         if (table === 'accounts') continue
         const changed = (merged[table] as Array<{ id: string }>).filter((r) => before.get(r.id) !== JSON.stringify(r))
@@ -727,7 +740,20 @@ async function runSyncTwoWay(): Promise<SyncStats> {
         const kept = deletions ? [] : (manifest?.ids[table] ?? [])
         ids[table] = [...new Set<string>([...kept, ...merged[table].map((r) => r.id)])]
       }
-      await db.meta.put({ key: SYNC_MANIFEST_KEY, value: JSON.stringify({ userId: user.id, ids, bases }) })
+      // None of that is a deletion for the other accounts, so their records must not hold it.
+      const others = new Map(
+        (await db.meta.toArray())
+          .filter((row) => row.key.startsWith(SYNC_PARKED_PREFIX) && row.key !== parkedKey)
+          .map((row) => [row.key, parseManifest(row.value)]),
+      )
+      if (switched) {
+        others.set(SYNC_PARKED_PREFIX + latest.userId, { ...latest, syncedAt: latest.syncedAt ?? lastSyncAt ?? undefined })
+      }
+      for (const [key, other] of others) {
+        if (other) await db.meta.put({ key, value: JSON.stringify(forgetIds(other, gone)) })
+      }
+      await db.meta.delete(parkedKey)
+      await db.meta.put({ key: SYNC_MANIFEST_KEY, value: JSON.stringify({ userId: user.id, ids, bases, syncedAt: now }) })
       await db.meta.put({ key: 'supabaseLastSyncAt', value: now })
       await db.meta.delete(SYNC_PENDING_KEY)
     },

@@ -59,7 +59,7 @@ let missingTables = new Set()
 let failOn = null // { table, action }: the network drops on this request
 let keyedByUser = true // false: a database still keyed by id alone, as before the migration
 const rowKey = (table, r) =>
-  table === 'sync_deletions' ? `${r.table_name}:${r.row_id}` : keyedByUser ? `${r.user_id}:${r.id}` : r.id
+  table === 'sync_deletions' ? `${r.user_id}:${r.table_name}:${r.row_id}` : keyedByUser ? `${r.user_id}:${r.id}` : r.id
 
 /** What Postgres refuses: a conflict target that is no key, or another account's row. */
 function upsertError(table, stored, payload, onConflict) {
@@ -458,6 +458,90 @@ const cloudBalances = () => [...cloud.accounts.values()].map((a) => a.balance)
   eq('deleting a contribution updates the goal', [await saved(), await balances(d)], [0, [1000]])
   await useTransactionsStore().restoreTransaction(removed)
   eq('undo puts it back', await saved(), 200)
+}
+
+// ---- one device, two cloud accounts --------------------------------------
+{
+  const as = async (id, device) => {
+    user.id = id
+    await sync(device)
+  }
+  const cloudIds = (owner, table) =>
+    [...(cloud[table]?.values() ?? [])].filter((r) => r.user_id === owner).map((r) => r.id).sort()
+  /** A device synced to account one, then to account two. */
+  const twoAccounts = async () => {
+    reset()
+    const d = newDevice()
+    await d.accounts.put(account('acc', 'Wallet', 10000))
+    await d.categories.put(category('cat', 'Groceries'))
+    await spend(d, 'tx1', 1000, 'acc', 'cat')
+    await as('user-1', d)
+    await as('user-2', d)
+    return d
+  }
+  /** Another phone that only ever uses `owner`. */
+  const otherPhone = async (owner) => {
+    const other = newDevice()
+    await as(owner, other)
+    return other
+  }
+
+  let d = await twoAccounts()
+  await unspend(d, 'tx1')
+  await as('user-1', d)
+  eq('an entry deleted after switching back stays deleted', [await ids(d, 'transactions'), cloudIds('user-1', 'transactions'), await balances(d)], [[], [], [10000]])
+  await as('user-1', d)
+  eq('and does not return at the next sync', await ids(d, 'transactions'), [])
+
+  d = await twoAccounts()
+  await unspend(d, 'tx1')
+  await as('user-2', d)
+  await as('user-1', d)
+  eq('deleting while signed into the second account leaves the first one alone', [cloudIds('user-2', 'transactions'), cloudIds('user-1', 'transactions'), await ids(d, 'transactions')], [[], ['tx1'], ['tx1']])
+
+  d = await twoAccounts()
+  let phone = await otherPhone('user-2')
+  await unspend(phone, 'tx1')
+  await as('user-2', phone)
+  await as('user-2', d)
+  await as('user-1', d)
+  eq('a deletion from another phone stays in its own account', [cloudIds('user-1', 'transactions'), await ids(d, 'transactions')], [['tx1'], ['tx1']])
+
+  d = await twoAccounts()
+  phone = await otherPhone('user-1')
+  await unspend(phone, 'tx1')
+  await as('user-1', phone)
+  await as('user-1', d)
+  await as('user-2', d)
+  await as('user-1', d)
+  eq('the second account does not bring back what the first deleted', [cloudIds('user-1', 'transactions'), await ids(d, 'transactions')], [[], []])
+
+  reset()
+  d = newDevice()
+  await d.accounts.put(account('acc', 'Wallet', 10000))
+  await as('user-1', d)
+  phone = await otherPhone('user-1')
+  await phone.accounts.put({ ...(await phone.accounts.get('acc')), name: 'Savings' })
+  await as('user-1', phone)
+  await as('user-2', d)
+  await as('user-1', d)
+  eq('a rename made elsewhere survives a visit to the other account', [(await d.accounts.get('acc')).name, cloud.accounts.get('user-1:acc').name], ['Savings', 'Savings'])
+
+  // Each account was started on its own phone, so their starter rows have different ids.
+  reset()
+  const started = async (owner, prefix) => {
+    const phoneOfOwner = newDevice()
+    await phoneOfOwner.accounts.put(account(`${prefix}-cash`, 'Cash', 0))
+    await phoneOfOwner.categories.put(category(`${prefix}-food`, 'Food & Drink'))
+    await as(owner, phoneOfOwner)
+  }
+  await started('user-1', 'one')
+  await started('user-2', 'two')
+  d = newDevice()
+  await as('user-1', d)
+  await as('user-2', d)
+  await as('user-1', d)
+  eq('switching back neither duplicates nor deletes the starter rows', [await ids(d, 'accounts'), await ids(d, 'categories'), cloudIds('user-1', 'accounts'), cloudIds('user-1', 'categories')], [['one-cash'], ['one-food'], ['one-cash'], ['one-food']])
 }
 
 // ---- safety --------------------------------------------------------------

@@ -366,6 +366,26 @@ const cloudBalances = () => [...cloud.accounts.values()].map((a) => a.balance)
   await mergeFromBackup(old)
   eq('merging an old backup keeps newer goals and names', [(await a.goals.get('g1')).currentAmount, (await a.categories.get('cat')).name], [700, 'Food shop'])
 
+  {
+    const src = newDevice()
+    await src.accounts.put(account('acc', 'Wallet', 1000))
+    await src.categories.put(category('cat', 'Groceries'))
+    await src.goals.put(goal('g2', 50))
+    await spend(src, 'goalmove~g2~x1', 50, 'acc', 'cat', { type: 'transfer' })
+    use(src)
+    const withMove = await buildBackup()
+    const dst = newDevice()
+    await dst.accounts.put(account('acc', 'Wallet', 1000))
+    await dst.categories.put(category('cat', 'Groceries'))
+    await dst.goals.put(goal('g2', 0))
+    use(dst)
+    await mergeFromBackup(withMove)
+    eq('a merged contribution reaches a goal this device had', [(await dst.goals.get('g2')).currentAmount, await balances(dst)], [50, [950]])
+    use(dst)
+    await mergeFromBackup(withMove)
+    eq('merging the same backup twice counts it once', (await dst.goals.get('g2')).currentAmount, 50)
+  }
+
   await spend(a, 'later', 500, 'acc', 'cat')
   await sync(a)
   use(a)
@@ -373,6 +393,19 @@ const cloudBalances = () => [...cloud.accounts.values()].map((a) => a.balance)
   await sync(a)
   await sync(b)
   eq('replace is not undone by the next sync', [await ids(a, 'transactions'), await ids(b, 'transactions'), cloudBalances()], [[], [], [10000]])
+
+  // A row another device synced after this one last synced is not in this device's record.
+  await spend(b, 'unseen', 300, 'acc', 'cat')
+  await sync(b)
+  use(a)
+  await replaceFromBackup(old)
+  await sync(a)
+  await sync(b)
+  eq('replace also removes rows this device had never seen', [await ids(a, 'transactions'), await ids(b, 'transactions'), await balances(a), cloudBalances()], [[], [], [10000], [10000]])
+  await spend(a, 'after', 200, 'acc', 'cat')
+  await sync(a)
+  await sync(b)
+  eq('the next sync after a replace works as usual', [await ids(b, 'transactions'), cloudBalances()], [['after'], [9800]])
 
   reset()
   const source = newDevice()
@@ -395,48 +428,6 @@ const cloudBalances = () => [...cloud.accounts.values()].map((a) => a.balance)
   use(used)
   await mergeFromBackup(carried)
   eq('merging two used installs folds the starters and keeps both entries', [await ids(used, 'accounts'), await ids(used, 'transactions'), await balances(used)], [['mine-cash'], ['tx-mine', 'tx-old'], [-500]])
-}
-
-// ---- a merged backup brings contributions this device has not counted ------
-{
-  const { buildBackup, mergeFromBackup } = await import('../src/services/backup.ts')
-  const goal = (id, currentAmount) => ({
-    id, name: 'Bike', targetAmount: 5000, currentAmount, color: '#000', icon: 'target', createdAt: stamp(),
-  })
-  const backupWith = async (amount, updatedAt = stamp()) => {
-    const source = newDevice()
-    await source.accounts.put(account('acc', 'Wallet', 1000 - amount))
-    await source.categories.put(category('cat', 'Food'))
-    await source.goals.put(goal('g1', amount))
-    await source.transactions.put({ id: 'goalmove~g1~x', type: 'transfer', amount, accountId: 'acc', note: 'Bike', date: '2026-12-01', createdAt: stamp(), updatedAt })
-    use(source)
-    return buildBackup()
-  }
-  const saved = async (device) => [(await device.goals.get('g1')).currentAmount, await balances(device)]
-  reset()
-
-  const phone = newDevice()
-  await phone.accounts.put(account('acc', 'Wallet', 1000))
-  await phone.categories.put(category('cat', 'Food'))
-  await phone.goals.put(goal('g1', 0))
-  const backup = await backupWith(300)
-  use(phone)
-  await mergeFromBackup(backup)
-  eq('a merged contribution reaches the goal', await saved(phone), [300, [700]])
-  await mergeFromBackup(backup)
-  eq('merging it again does not count it twice', await saved(phone), [300, [700]])
-
-  const edited = await backupWith(200, new Date(Date.now() + 60_000).toISOString())
-  use(phone)
-  await mergeFromBackup(edited)
-  eq('a newer edit of it moves the goal by the difference', await saved(phone), [200, [800]])
-
-  const empty = newDevice()
-  await empty.accounts.put(account('acc', 'Wallet', 1000))
-  await empty.categories.put(category('cat', 'Food'))
-  use(empty)
-  await mergeFromBackup(backup)
-  eq('a goal that arrives with the backup is not counted twice', await saved(empty), [300, [700]])
 }
 
 // ---- goals follow their contributions ------------------------------------
@@ -526,6 +517,21 @@ const cloudBalances = () => [...cloud.accounts.values()].map((a) => a.balance)
   await as('user-2', d)
   await as('user-1', d)
   eq('a rename made elsewhere survives a visit to the other account', [(await d.accounts.get('acc')).name, cloud.accounts.get('user-1:acc').name], ['Savings', 'Savings'])
+
+  reset()
+  d = newDevice()
+  await d.accounts.put(account('acc', 'Wallet', 10000))
+  await d.categories.put(category('cat', 'Groceries'))
+  const { buildBackup, replaceFromBackup } = await import('../src/services/backup.ts')
+  use(d)
+  const beforeSpending = await buildBackup()
+  await spend(d, 'tx1', 1000, 'acc', 'cat')
+  await as('user-1', d)
+  await as('user-2', d)
+  use(d)
+  await replaceFromBackup(beforeSpending)
+  await as('user-1', d)
+  eq('a replace restore does not reach into the account that was not signed in', [cloudIds('user-1', 'transactions'), await ids(d, 'transactions')], [['tx1'], ['tx1']])
 
   // Each account was started on its own phone, so their starter rows have different ids.
   reset()

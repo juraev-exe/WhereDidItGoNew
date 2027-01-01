@@ -21,7 +21,6 @@ const KEY_BUDGET_PERCENT = 'widget_budget_percent'
 const KEY_BUDGET_STATUS = 'widget_budget_status'
 const KEY_BUDGET_REMAINING = 'widget_budget_remaining'
 const KEY_BUDGET_DAYS_LEFT = 'widget_budget_days_left'
-const KEY_BUDGET_NEXT_LIMIT = 'widget_budget_next_limit'
 const KEY_COMPUTED_DATE = 'widget_computed_date'
 const KEY_CYCLE_END = 'widget_cycle_end'
 
@@ -50,8 +49,6 @@ export interface WidgetSyncData {
   budgetStatus?: 'on_track' | 'at_risk' | 'over'
   /** Days left in current billing cycle / month. Optional. */
   budgetDaysLeft?: number
-  /** Budget limit of the cycle after this one, in minor units, when it can be known. */
-  budgetNextLimit?: number | null
   /** The day these figures were worked out, so a widget can tell they are old. */
   today?: string
   /** Last day of the budgeting month the month figures belong to. */
@@ -109,9 +106,6 @@ export function buildWidgetStorageEntries(data: WidgetSyncData): Record<string, 
   if (data.budgetDaysLeft !== undefined) {
     entries[KEY_BUDGET_DAYS_LEFT] = String(data.budgetDaysLeft)
   }
-  // Always written, so a limit that is no longer known does not linger.
-  entries[KEY_BUDGET_NEXT_LIMIT] =
-    data.budgetNextLimit == null ? '' : masked ? MASKED_AMOUNT : formatAmount(data.budgetNextLimit)
   return entries
 }
 

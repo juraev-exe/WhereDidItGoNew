@@ -1,33 +1,45 @@
-import { onScopeDispose, watch } from 'vue'
+import { onUnmounted, watch } from 'vue'
 
-interface Overlay {
+interface Entry {
   close: () => void
-  onLockScreen: () => boolean
+  /** Part of the PIN lock screen, so Back may close it while the app is locked. */
+  lockLayer: boolean
 }
 
 /** Open sheets and dialogs, newest last, so Android Back can close the top one. */
-const stack: Overlay[] = []
+const stack: Entry[] = []
 
-/** While `locked`, only the lock screen's own dialogs may close. */
-export function closeTopOverlay(locked = false): boolean {
-  const top = [...stack].reverse().find((o) => !locked || o.onLockScreen())
-  top?.close()
-  return !!top
+/**
+ * Closes the newest open sheet or dialog. While the app is locked, only one that
+ * belongs to the lock screen counts: the page behind the lock must not react.
+ */
+export function closeTopOverlay(options: { locked?: boolean } = {}): boolean {
+  const top = stack.at(-1)
+  if (!top || (options.locked && !top.lockLayer)) return false
+  top.close()
+  return true
 }
 
-export function useBackToClose(isOpen: () => boolean, close: () => void, onLockScreen: () => boolean = () => false) {
-  const overlay: Overlay = { close, onLockScreen }
+export function useBackToClose(
+  isOpen: () => boolean,
+  close: () => void,
+  options: { lockLayer?: () => boolean } = {},
+) {
+  const entry: Entry = { close, lockLayer: false }
   const drop = () => {
-    const i = stack.indexOf(overlay)
+    const i = stack.indexOf(entry)
     if (i !== -1) stack.splice(i, 1)
   }
   watch(
     isOpen,
     (open) => {
       drop()
-      if (open) stack.push(overlay)
+      if (open) {
+        entry.lockLayer = options.lockLayer?.() ?? false
+        stack.push(entry)
+      }
     },
     { immediate: true },
   )
-  onScopeDispose(drop)
+  onUnmounted(drop)
 }

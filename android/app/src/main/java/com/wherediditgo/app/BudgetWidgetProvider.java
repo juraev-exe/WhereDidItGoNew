@@ -24,7 +24,6 @@ public class BudgetWidgetProvider extends AppWidgetProvider {
     static final String KEY_BUDGET_STATUS = "widget_budget_status";
     static final String KEY_BUDGET_REMAINING = "widget_budget_remaining";
     static final String KEY_BUDGET_DAYS_LEFT = "widget_budget_days_left";
-    static final String KEY_BUDGET_NEXT_LIMIT = "widget_budget_next_limit";
 
     private static final String PLACEHOLDER = "—";
 
@@ -51,10 +50,12 @@ public class BudgetWidgetProvider extends AppWidgetProvider {
             } catch (NumberFormatException ignored) {}
         }
         if (WidgetData.monthIsOver(prefs)) {
+            // The saved limit belongs to the month that ended (with its rollover, or that
+            // month's income when no budgets are set), so it says nothing about what is left
+            // now. Show nothing spent and leave limit and remaining blank until the app runs.
             if (budgetSpent != null && !WidgetData.MASKED.equals(budgetSpent)) budgetSpent = "0";
-            // The stored limit belongs to the finished month.
-            budgetLimit = readOrDefault(prefs, KEY_BUDGET_NEXT_LIMIT, null);
-            budgetRemaining = budgetLimit;
+            budgetLimit = null;
+            budgetRemaining = null;
             budgetPercentStr = "0";
             budgetStatus = "on_track";
         }

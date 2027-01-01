@@ -1,10 +1,16 @@
-import { adjustGoal, goalIdOf } from '@/lib/goalMove'
 import { format } from 'date-fns'
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem'
 import { Share } from '@capacitor/share'
 import { db } from '@/db'
-import { adoptRemoteRows, balanceEffects } from '@/services/syncMerge'
+import {
+  adoptRemoteRows,
+  balanceEffects,
+  SYNC_MANIFEST_KEY,
+  SYNC_PARKED_PREFIX,
+  SYNC_REPLACED_KEY,
+} from '@/services/syncMerge'
 import { isNative } from '@/lib/platform'
+import { goalIdOf } from '@/lib/goalMove'
 import type {
   Account,
   AccountType,
@@ -382,6 +388,8 @@ export function mergeMetaRowsForReplace(
   map.delete('supabaseSyncPending')
   map.delete('supabaseLastSyncAt')
   map.delete('lastCelebratedStreak')
+  // Only the account that synced last follows a Replace. The others keep their copies.
+  for (const key of map.keys()) if (key.startsWith(SYNC_PARKED_PREFIX)) map.delete(key)
   return Array.from(map.entries()).map(([key, value]) => ({ key, value }))
 }
 
@@ -409,7 +417,8 @@ export async function replaceFromBackup(payload: BackupPayload): Promise<void> {
     [db.accounts, db.categories, db.budgets, db.transactions, db.goals, db.recurring, db.debts, db.meta, db.drafts],
     async () => {
       const existingMeta = await db.meta.toArray()
-      if (existingMeta.some((row) => row.key === 'supabaseSyncManifest')) {
+      const hasSynced = existingMeta.some((row) => row.key === SYNC_MANIFEST_KEY)
+      if (hasSynced) {
         const now = new Date().toISOString()
         for (const row of [...data.transactions, ...(data.debts ?? [])]) row.updatedAt = now
       }
@@ -432,6 +441,7 @@ export async function replaceFromBackup(payload: BackupPayload): Promise<void> {
       if (data.recurring?.length) await db.recurring.bulkAdd(data.recurring)
       if (data.debts?.length) await db.debts.bulkAdd(data.debts)
       await db.meta.bulkPut(mergeMetaRowsForReplace(existingMeta, data.meta))
+      if (hasSynced) await db.meta.put({ key: SYNC_REPLACED_KEY, value: 'true' })
     },
   )
 }
@@ -450,7 +460,6 @@ async function upsertById<T extends { id: string; updatedAt?: string }>(
     return true
   })
   if (toPut.length) await table.bulkPut(toPut)
-  return toPut
 }
 
 async function addMissing<T extends { id: string }>(
@@ -519,6 +528,12 @@ async function matchStarterRows(data: BackupPayload, accounts: Account[], transa
 }
 
 /** Merge backup rows by id. Does not clear existing data or overwrite app settings. */
+/** What a goal contribution moved into its goal, or 0 for any other entry. */
+function contributionOf(tx: Transaction | undefined): number {
+  if (!tx || !goalIdOf(tx.id) || tx.type !== 'transfer' || tx.toAccountId) return 0
+  return tx.amount
+}
+
 export async function mergeFromBackup(payload: BackupPayload): Promise<void> {
   const data = clonePlain(validateBackup(payload))
   await db.transaction(
@@ -579,16 +594,19 @@ export async function mergeFromBackup(payload: BackupPayload): Promise<void> {
       // 3. Rows with no edit time cannot be compared, so the device's copy stays
       // and only missing ones are added. Timestamped rows take the newer side.
       await addMissing(db.budgets, data.budgets)
-      // A goal that arrives with the backup already counts its contributions.
-      const goalsHere = new Set((await db.goals.toArray()).map((g) => g.id))
+      const goalsBefore = new Set((await db.goals.toArray()).map((g) => g.id))
       await addMissing(db.goals, data.goals)
-      const changed = await upsertById(db.transactions, data.transactions)
-      const before = new Map(existingTxs.map((t) => [t.id, t]))
-      for (const tx of changed ?? []) {
-        if (!goalsHere.has(goalIdOf(tx.id) ?? '')) continue
-        const old = before.get(tx.id)
-        if (old) await adjustGoal(old, -1)
-        await adjustGoal(tx, 1)
+      const txBefore = new Map((await db.transactions.toArray()).map((t) => [t.id, t]))
+      await upsertById(db.transactions, data.transactions)
+      // A goal this device already had keeps its own saved amount, so move it by the
+      // contributions the merge brought in or changed. A goal the backup added already counts them.
+      for (const incoming of data.transactions) {
+        const goalId = goalIdOf(incoming.id)
+        if (!goalId || !goalsBefore.has(goalId)) continue
+        const delta = contributionOf(await db.transactions.get(incoming.id)) - contributionOf(txBefore.get(incoming.id))
+        if (!delta) continue
+        const goal = await db.goals.get(goalId)
+        if (goal) await db.goals.update(goalId, { currentAmount: Math.max(0, goal.currentAmount + delta) })
       }
       await upsertById(db.debts, data.debts)
       await mergeCategories(data.categories)

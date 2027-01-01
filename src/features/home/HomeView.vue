@@ -71,13 +71,13 @@ const monthAccountStats = computed(() => {
   }))
 })
 
-const hasBudgets = computed(() => summary.value.hasBudgets)
+const hasBudgets = computed(() => summary.value.budgetCount > 0)
 const showBudgetHero = computed(() => !onBalance.value && hasBudgets.value)
 const budgetPct = computed(() => {
   if (!hasBudgets.value) return 0
-  const { budgetSpent, budgetTotal } = summary.value
-  if (budgetTotal <= 0) return budgetSpent > 0 ? 100 : 0
-  return Math.min(100, (budgetSpent / budgetTotal) * 100)
+  // Every limit can be used up by last month's overspend: then any spending is over.
+  if (summary.value.budgetTotal <= 0) return summary.value.budgetSpent > 0 ? 100 : 0
+  return Math.min(100, (summary.value.budgetSpent / summary.value.budgetTotal) * 100)
 })
 const heroLabel = computed(() => {
   if (onBalance.value) {

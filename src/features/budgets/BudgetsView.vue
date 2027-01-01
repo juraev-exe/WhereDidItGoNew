@@ -96,8 +96,9 @@ function openEdit(categoryId: string, currentLimit = 0, currentRollover = false)
 }
 
 async function saveBudget() {
-  // Text that is not a number must not be read as zero, which removes the budget.
-  if (!isAmountText(limitStr.value)) {
+  // Text that is not a number, or an emptied field, must not be read as zero, which
+  // removes the budget: removing takes a typed 0.
+  if (!limitStr.value.trim() || !isAmountText(limitStr.value)) {
     limitError.value = t('common.enterAmount')
     return
   }

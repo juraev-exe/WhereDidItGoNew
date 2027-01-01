@@ -36,6 +36,11 @@ export const SYNC_MANIFEST_KEY = 'supabaseSyncManifest'
 export const SYNC_PARKED_PREFIX = 'supabaseSyncManifest:'
 /** Written before an upload and removed after it, so a half-finished one can be recognised. */
 export const SYNC_PENDING_KEY = 'supabaseSyncPending'
+/**
+ * Set by a Replace restore on a device that has synced: the next sync makes the cloud match
+ * this device, removing rows this device never saw (synced by another device meanwhile) too.
+ */
+export const SYNC_REPLACED_KEY = 'supabaseReplacedFromBackup'
 
 export function parseManifest(raw: string | undefined, userId?: string): SyncManifest | null {
   if (!raw) return null

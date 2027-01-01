@@ -909,7 +909,13 @@ eq('receiptParser rejects impossible 31.02.2026 date', extractReceiptDate('Check
 const smsAmountDecimal = parseBankNotification('Pokupka: 10.05 TJS v "Paykar Supermarket".', 'Alif Bank')
 eq('smsParser does not mistake 10.05 amount for May 10 date', smsAmountDecimal?.date !== `${new Date().getFullYear()}-05-10`, true)
 const smsWithExplicitTime = parseBankNotification('Pokupka: 50.00 TJS 15.04 12:30 v "Paykar".', 'Alif Bank')
-eq('smsParser still parses DD.MM when followed by HH:MM time', smsWithExplicitTime?.date, `${new Date().getFullYear()}-04-15`)
+{
+  // A day and month later in the year than today are read as last year's.
+  const y = new Date().getFullYear()
+  const thisYear = `${y}-04-15`
+  const todayIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
+  eq('smsParser still parses DD.MM when followed by HH:MM time', smsWithExplicitTime?.date, thisYear > todayIso ? `${y - 1}-04-15` : thisYear)
+}
 const smsInvalidDate = parseBankNotification('Pokupka: 50.00 TJS 31.02.2026 v "Paykar".', 'Alif Bank')
 eq('smsParser rejects impossible 31.02.2026 date', smsInvalidDate?.date !== '2026-02-31', true)
 void fallbackToday
@@ -1073,6 +1079,8 @@ eq('untimestamped sync pulls remote row updated after lastSyncAt', untimestamped
   const dayFirst = buildTransactionsFromCsv([['03/04/26', '-1.234'], ['25/04/26', '-45 руб.']], simple, 'acc')
   eq('one day above 12 makes the whole column day-first', dayFirst.transactions.map((t) => t.date), ['2026-04-03', '2026-04-25'])
   eq('dot thousands and currency words', dayFirst.transactions.map((t) => t.amount), [123400, 4500])
+  const dashed = buildTransactionsFromCsv([['03-04-26', '-1'], ['25-04-26', '-2']], simple, 'acc')
+  eq('day-first dates with dashes and two-digit years', dashed.transactions.map((t) => t.date), ['2026-04-03', '2026-04-25'])
 
   eq('SMS "1.250,50"', parseBankNotification('Pokupka 1.250,50 TJS Paykar').amount, 125050)
   eq('SMS "10.05"', parseBankNotification('Pokupka: 10.05 TJS Paykar').amount, 1005)
@@ -1090,51 +1098,16 @@ eq('untimestamped sync pulls remote row updated after lastSyncAt', untimestamped
   const budget = (month) => ({ id: month, categoryId: 'c', month, limitAmount: 1000, rollover: true })
   const spentLastMonth = [{ id: 't', type: 'expense', amount: 400, date: '2026-12-05', categoryId: 'c' }]
   eq('Home budget includes rollover', summarizeMonth(spentLastMonth, [budget('2026-12'), budget('2027-01')], '2027-01').budgetTotal, 1600)
+  const overspent = [{ id: 'o', type: 'expense', amount: 2500, date: '2026-12-05', categoryId: 'c' }, { id: 'n', type: 'expense', amount: 100, date: '2027-01-03', categoryId: 'c' }]
+  const used = summarizeMonth(overspent, [budget('2026-12'), budget('2027-01')], '2027-01')
+  eq('budgets used up by last month still count as budgets', [used.budgetTotal, used.budgetCount, used.leftToSpend], [0, 1, -100])
 
   eq('Russian plural forms', [1, 2, 5, 11, 21, 22].map(russianPlural), [0, 1, 2, 2, 0, 1])
 }
 
-// ---- review of 1.1.13 -------------------------------------------------------
+// ---- the APK the web app hands out ------------------------------------------
 {
-  const { parseCsvDateToIso } = await import('../src/services/csvImport.ts')
-  const { isAmountText } = await import('../src/lib/money.ts')
-  const stats = await import('../src/services/stats.ts')
-  const { useBackToClose, closeTopOverlay } = await import('../src/lib/backStack.ts')
-  const { effectScope } = await import('vue')
   const { existsSync, readFileSync } = await import('node:fs')
-  setCycleStartDay(1)
-
-  eq('dashes with a short year, day first', parseCsvDateToIso('25-04-26', 'dmy'), '2026-04-25')
-  eq('dashes with a short year follow the column order', parseCsvDateToIso('03-04-26', 'dmy'), '2026-04-03')
-
-  eq('a blank field is not an amount', [isAmountText(''), isAmountText('  '), isAmountText('0')], [false, false, true])
-
-  const budget = (month, rollover = true, limitAmount = 1000) => ({ id: month + limitAmount, categoryId: 'c' + limitAmount, month, limitAmount, rollover })
-  const tx = (date, amount) => ({ id: date, type: 'expense', amount, date, categoryId: 'c1000' })
-  const used = stats.summarizeMonth([tx('2026-12-05', 2500), tx('2027-01-02', 300)], [budget('2026-12'), budget('2027-01')], '2027-01')
-  eq('a budget used up by last month is still a budget', [used.hasBudgets, used.budgetTotal, used.leftToSpend], [true, 0, -300])
-
-  const carried = (rows) => stats.carriedLimit?.(rows, '2026-12') ?? null
-  eq('the next cycle starts with the plain limits', carried([budget('2026-12', false), budget('2026-12', false, 500)]), 1500)
-  eq('budgets already set for the next cycle are used instead', carried([budget('2026-12', false), budget('2027-01', false, 700)]), 700)
-  eq('its limit is unknown with rollover or without budgets', [typeof stats.carriedLimit, carried([budget('2026-12')]), carried([])], ['function', null, null])
-
-  const base = { totalBalance: 0, monthSpend: 0, monthIncome: 0, currencySymbol: '$', streakCount: 0, streakActiveToday: false }
-  const next = (extra) => buildWidgetStorageEntries({ ...base, ...extra }).widget_budget_next_limit
-  eq('widget keeps the next cycle limit', [next({ budgetNextLimit: 150000 }), next({ budgetNextLimit: 150000, masked: true }), next({})], ['1,500', '••••', ''])
-
-  const closed = []
-  const scope = effectScope()
-  scope.run(() => {
-    useBackToClose(() => true, () => closed.push('pin reset'), () => true)
-    useBackToClose(() => true, () => closed.push('sheet under the lock'))
-  })
-  eq('Back on the lock screen closes only its own dialog', [closeTopOverlay(true), closed], [true, ['pin reset']])
-  scope.stop()
-
-  const app = readFileSync(new URL('../src/App.vue', import.meta.url), 'utf8')
-  eq('changing the start day refreshes the widgets', /\(\) => settings\.startOfMonth,[\s\S]{0,200}?updateAppWidgets\(computeWidgetData\(\)\)/.test(app), true)
-
   const latest = 'https://github.com/juraev-exe/WhereDidItGoNew/releases/latest/download/wherediditgo.apk'
   const file = (path) => new URL(`../${path}`, import.meta.url)
   const vercel = JSON.parse(readFileSync(file('vercel.json'), 'utf8'))

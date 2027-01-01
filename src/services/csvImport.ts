@@ -136,10 +136,11 @@ export function parseCsvDateToIso(raw: string, formatHint: CsvDateFormatHint = '
   const dot = trimmed.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})$/)
   if (dot) return toIsoIfValid(fullYear(dot[3]!), Number(dot[2]), Number(dot[1]))
 
-  const slash = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})$/)
+  // Slash or dash, four- or two-digit year (the same shapes detectDateOrder looks at).
+  const slash = trimmed.match(/^(\d{1,2})([/-])(\d{1,2})\2(\d{4}|\d{2})$/)
   if (slash) {
     const a = Number(slash[1])
-    const b = Number(slash[2])
+    const b = Number(slash[3])
     let month: number
     let day: number
     if (a > 12) {
@@ -156,30 +157,7 @@ export function parseCsvDateToIso(raw: string, formatHint: CsvDateFormatHint = '
       month = a
       day = b
     }
-    return toIsoIfValid(fullYear(slash[3]!), month, day)
-  }
-
-  const dash = trimmed.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/)
-  if (dash) {
-    const a = Number(dash[1])
-    const b = Number(dash[2])
-    let month: number
-    let day: number
-    if (a > 12) {
-      day = a
-      month = b
-    } else if (b > 12) {
-      month = a
-      day = b
-    } else if (formatHint === 'dmy') {
-      day = a
-      month = b
-    } else {
-      // Ambiguous (both <= 12): Default to US MM-DD-YYYY format unless hint is dmy
-      month = a
-      day = b
-    }
-    return toIsoIfValid(Number(dash[3]), month, day)
+    return toIsoIfValid(fullYear(slash[4]!), month, day)
   }
 
   // Last resort for things like "Jan 15, 2024".

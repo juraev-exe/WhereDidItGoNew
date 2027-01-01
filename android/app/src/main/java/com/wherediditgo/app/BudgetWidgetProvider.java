@@ -50,8 +50,12 @@ public class BudgetWidgetProvider extends AppWidgetProvider {
             } catch (NumberFormatException ignored) {}
         }
         if (WidgetData.monthIsOver(prefs)) {
+            // The saved limit belongs to the month that ended (with its rollover, or that
+            // month's income when no budgets are set), so it says nothing about what is left
+            // now. Show nothing spent and leave limit and remaining blank until the app runs.
             if (budgetSpent != null && !WidgetData.MASKED.equals(budgetSpent)) budgetSpent = "0";
-            budgetRemaining = budgetLimit;
+            budgetLimit = null;
+            budgetRemaining = null;
             budgetPercentStr = "0";
             budgetStatus = "on_track";
         }

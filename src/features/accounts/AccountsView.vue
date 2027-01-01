@@ -82,7 +82,8 @@ async function save() {
     formError.value = t('common.enterName')
     return
   }
-  if (!isAmountText(balanceStr.value)) {
+  // An emptied balance on an account that has one would silently reset it to zero.
+  if (!isAmountText(balanceStr.value) || (editing.value && !balanceStr.value.trim())) {
     formError.value = t('common.enterAmount')
     return
   }

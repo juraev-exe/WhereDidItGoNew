@@ -110,6 +110,8 @@ export interface MonthSummary {
   expense: number
   net: number
   budgetTotal: number
+  /** Budgets set for the month; the total can be 0 when overspending used them all up. */
+  budgetCount: number
   budgetSpent: number
   leftToSpend: number
 }
@@ -143,7 +145,7 @@ export function summarizeMonth(
   }
 
   // Remaining can go negative (overspend). Do not clamp to 0.
-  const leftToSpend = budgetTotal > 0 ? budgetTotal - budgetSpent : income - expense
+  const leftToSpend = monthBudgets.length > 0 ? budgetTotal - budgetSpent : income - expense
 
   return {
     month,
@@ -151,6 +153,7 @@ export function summarizeMonth(
     expense,
     net: income - expense,
     budgetTotal,
+    budgetCount: monthBudgets.length,
     budgetSpent,
     leftToSpend,
   }

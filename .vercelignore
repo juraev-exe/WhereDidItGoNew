@@ -43,6 +43,4 @@ credentials.json
 secrets.json
 *.aab
 *.apk
-!docs/wherediditgo.apk
-!public/wherediditgo.apk
 *.log

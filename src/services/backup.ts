@@ -2,7 +2,13 @@ import { format } from 'date-fns'
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem'
 import { Share } from '@capacitor/share'
 import { db } from '@/db'
-import { adoptRemoteRows, balanceEffects, SYNC_MANIFEST_KEY, SYNC_REPLACED_KEY } from '@/services/syncMerge'
+import {
+  adoptRemoteRows,
+  balanceEffects,
+  SYNC_MANIFEST_KEY,
+  SYNC_PARKED_PREFIX,
+  SYNC_REPLACED_KEY,
+} from '@/services/syncMerge'
 import { isNative } from '@/lib/platform'
 import { goalIdOf } from '@/lib/goalMove'
 import type {
@@ -382,6 +388,8 @@ export function mergeMetaRowsForReplace(
   map.delete('supabaseSyncPending')
   map.delete('supabaseLastSyncAt')
   map.delete('lastCelebratedStreak')
+  // Only the account that synced last follows a Replace. The others keep their copies.
+  for (const key of map.keys()) if (key.startsWith(SYNC_PARKED_PREFIX)) map.delete(key)
   return Array.from(map.entries()).map(([key, value]) => ({ key, value }))
 }
 

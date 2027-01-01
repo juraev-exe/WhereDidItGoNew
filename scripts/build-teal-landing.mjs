@@ -933,7 +933,7 @@ const html = `<!doctype html>
         "applicationCategory": "FinanceApplication",
         "softwareVersion": "1.1.13",
         "url": "https://moneytracker-vert-nu.vercel.app/landing",
-        "downloadUrl": "https://moneytracker-vert-nu.vercel.app/wherediditgo.apk",
+        "downloadUrl": "https://github.com/juraev-exe/WhereDidItGoNew/releases/latest/download/wherediditgo.apk",
         "offers": {
           "@type": "Offer",
           "price": "0",

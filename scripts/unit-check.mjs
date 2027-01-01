@@ -1113,6 +1113,17 @@ eq('untimestamped sync pulls remote row updated after lastSyncAt', untimestamped
   const vercel = JSON.parse(readFileSync(file('vercel.json'), 'utf8'))
   eq('the web app sends APK requests to the latest release', vercel.redirects?.find((r) => r.source === '/wherediditgo.apk')?.destination ?? null, latest)
   eq('no stored APK is copied into the web build', existsSync(file('docs/wherediditgo.apk')), false)
+  // A checkout built earlier still holds the copy, which is ignored by git.
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { syncStaticAssets } = await import('./sync-static-assets.mjs')
+  const checkout = mkdtempSync(join(tmpdir(), 'wdig-assets-'))
+  mkdirSync(join(checkout, 'public'))
+  writeFileSync(join(checkout, 'public', 'wherediditgo.apk'), 'old build')
+  syncStaticAssets(checkout)
+  eq('a leftover APK is removed before a build', existsSync(join(checkout, 'public', 'wherediditgo.apk')), false)
+  rmSync(checkout, { recursive: true, force: true })
   eq('the page advertises the latest APK', /"downloadUrl": "([^"]*)"/.exec(readFileSync(file('docs/index.html'), 'utf8'))?.[1], latest)
 }
 

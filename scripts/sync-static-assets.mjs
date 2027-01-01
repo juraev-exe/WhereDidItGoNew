@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -16,6 +16,9 @@ function copyIfChanged(src, dest) {
  * Capacitor Android always serve them from `'self'` without external script CDNs.
  */
 export function syncStaticAssets(rootDir = ROOT) {
+  // Earlier builds copied an APK here; Vite would still package the leftover.
+  rmSync(path.join(rootDir, 'public', 'wherediditgo.apk'), { force: true })
+
   const tesseractOut = path.join(rootDir, 'public', 'tesseract')
   copyIfChanged(
     path.join(rootDir, 'node_modules', 'tesseract.js', 'dist', 'worker.min.js'),

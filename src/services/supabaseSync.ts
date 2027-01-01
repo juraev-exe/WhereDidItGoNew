@@ -591,7 +591,9 @@ async function runSyncTwoWay(): Promise<SyncStats> {
   const adoption = manifest && !switched ? null : adoptRemoteRows(local, remote, localBases, remoteBases)
   if (adoption) local = adoption.rows
 
-  // 4. Decide which side wins for every row.
+  // 4. Decide which side wins for every row. After a switch the device's last sync time
+  // belongs to the other account. Otherwise it stands: a Replace clears it to win.
+  const since = switched ? (manifest?.syncedAt ?? lastSyncAt) : lastSyncAt
   const merged = emptyRows()
   const push = emptyRows()
   const pulledIds = new Set<string>()
@@ -601,7 +603,7 @@ async function runSyncTwoWay(): Promise<SyncStats> {
     const diff =
       table === 'transactions' || table === 'debts'
         ? diffTimestampedRows(local[table] as SyncRows['debts'], stamped)
-        : diffUntimestampedRows(local[table] as Array<{ id: string }>, stamped, manifest?.syncedAt ?? lastSyncAt, (l, r) =>
+        : diffUntimestampedRows(local[table] as Array<{ id: string }>, stamped, since, (l, r) =>
             (SAME[table] as (a: unknown, b: unknown) => boolean)(l, r.row),
           )
 

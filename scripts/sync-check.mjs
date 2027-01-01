@@ -533,6 +533,21 @@ const cloudBalances = () => [...cloud.accounts.values()].map((a) => a.balance)
   await as('user-1', d)
   eq('a replace restore does not reach into the account that was not signed in', [cloudIds('user-1', 'transactions'), await ids(d, 'transactions')], [['tx1'], ['tx1']])
 
+  reset()
+  d = newDevice()
+  await d.accounts.put(account('acc', 'Wallet', 10000))
+  await d.categories.put(category('cat', 'Groceries'))
+  use(d)
+  const asBackedUp = await buildBackup()
+  await as('user-1', d)
+  phone = await otherPhone('user-1')
+  await phone.accounts.put({ ...(await phone.accounts.get('acc')), name: 'Savings' })
+  await as('user-1', phone)
+  use(d)
+  await replaceFromBackup(asBackedUp)
+  await as('user-1', d)
+  eq('a replace restore wins over a later edit in the cloud', [(await d.accounts.get('acc')).name, cloud.accounts.get('user-1:acc').name], ['Wallet', 'Wallet'])
+
   // Each account was started on its own phone, so their starter rows have different ids.
   reset()
   const started = async (owner, prefix) => {

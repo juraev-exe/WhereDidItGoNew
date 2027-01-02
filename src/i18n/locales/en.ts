@@ -866,7 +866,7 @@ export default {
     verifyCurrentPin: 'Enter Current PIN',
   },
   debts: {
-    title: 'Debts & Loans',
+    title: 'Debts',
     subtitle: 'Track money you lent to or borrowed from others',
     lent: 'I Lent',
     borrowed: 'I Borrowed',

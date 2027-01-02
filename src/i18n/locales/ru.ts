@@ -883,7 +883,7 @@ export default {
     verifyCurrentPin: 'Введите текущий PIN-код',
   },
   debts: {
-    title: 'Долги и займы',
+    title: 'Долги',
     subtitle: 'Учёт денег, которые вы дали в долг или взяли',
     lent: 'Я дал',
     borrowed: 'Я взял',

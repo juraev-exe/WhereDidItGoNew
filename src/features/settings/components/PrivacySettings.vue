@@ -211,6 +211,7 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-4);
   width: 100%;
   padding: var(--space-4) var(--space-5);
   background: transparent;
@@ -228,7 +229,8 @@ h2 {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  max-width: 85%;
+  flex: 1;
+  min-width: 0;
 }
 
 .title-with-badge {

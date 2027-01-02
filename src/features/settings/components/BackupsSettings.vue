@@ -884,7 +884,9 @@ async function executeReset() {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  animation: fadeSlideUp var(--duration-entrance) var(--ease-emphasized) both;
+  /* "backwards", not "both": a transform held after the slide would shrink
+     the fixed popups inside this page to the page itself. */
+  animation: fadeSlideUp var(--duration-entrance) var(--ease-emphasized) backwards;
 }
 
 .header {

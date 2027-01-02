@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronDown } from '@lucide/vue'
 import { formatMoney } from '@/lib/money'
@@ -179,6 +179,19 @@ function formatDayTooltip(dateStr: string): string {
   }
 }
 
+// The grid is wider than a phone, so it opens on the newest week, not the oldest.
+const scrollerEl = ref<HTMLElement | null>(null)
+
+async function scrollToNewest() {
+  await nextTick()
+  const el = scrollerEl.value
+  if (el) el.scrollLeft = el.scrollWidth
+}
+
+onMounted(scrollToNewest)
+// Not on every data change: that would pull the grid away while you read an older month.
+watch([() => model.value.start, () => model.value.length, collapsed], scrollToNewest)
+
 function onCellEnter(event: MouseEvent, index: number) {
   const target = event.currentTarget as HTMLElement
   const rootBox = rootEl.value?.getBoundingClientRect()
@@ -230,7 +243,7 @@ function togglePinnedLevel(level: number) {
     </div>
 
     <!-- Scrollable Heatmap Grid -->
-    <div v-show="!collapsed" class="scroller">
+    <div v-show="!collapsed" ref="scrollerEl" class="scroller">
       <div class="canvas" :style="{ '--weeks': model.weeks }">
         <!-- Month Labels Row -->
         <div class="months-row" aria-hidden="true">

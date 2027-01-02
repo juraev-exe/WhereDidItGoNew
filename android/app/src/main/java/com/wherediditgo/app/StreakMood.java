@@ -31,6 +31,16 @@ enum StreakMood {
         return READING;
     }
 
+    /** The hour at which a streak not yet saved today next changes mood; 24 is midnight. */
+    static int nextChangeHour(int hour) {
+        for (int change : new int[] {5, 12, 18, 20, 23}) {
+            if (hour < change) {
+                return change;
+            }
+        }
+        return 24;
+    }
+
     private static boolean isMilestone(int streak) {
         return streak == 7 || streak == 30 || (streak > 0 && streak % 50 == 0) || streak == 365;
     }

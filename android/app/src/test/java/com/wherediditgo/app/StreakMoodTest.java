@@ -43,4 +43,16 @@ public class StreakMoodTest {
     public void aMilestoneNotSavedTodayStillFollowsTheClock() {
         assertEquals(StreakMood.ANGRY, StreakMood.of(7, false, 21));
     }
+
+    @Test
+    public void theNextChangeIsTheFirstHourWithAnotherMoodOrMidnight() {
+        for (int hour = 0; hour < 24; hour++) {
+            StreakMood now = StreakMood.of(12, false, hour);
+            int next = hour + 1;
+            while (next < 24 && StreakMood.of(12, false, next) == now) {
+                next++;
+            }
+            assertEquals("after " + hour, next, StreakMood.nextChangeHour(hour));
+        }
+    }
 }

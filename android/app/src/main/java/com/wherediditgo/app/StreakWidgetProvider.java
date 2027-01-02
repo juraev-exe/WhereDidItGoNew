@@ -1,8 +1,10 @@
 package com.wherediditgo.app;
 
+import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -22,12 +24,56 @@ public class StreakWidgetProvider extends AppWidgetProvider {
     static final String PREFS_NAME = "CapacitorStorage";
     static final String KEY_STREAK_CURRENT = "widget_streak_current";
     static final String KEY_STREAK_ACTIVE_TODAY = "widget_streak_active_today";
+    private static final String ACTION_MOOD_CHANGE = "com.wherediditgo.app.STREAK_MOOD_CHANGE";
+    /** The shortest window Android accepts for an alarm without the exact-alarm permission. */
+    private static final long CHANGE_WINDOW_MS = 10 * 60 * 1000L;
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
         for (int appWidgetId : appWidgetIds) {
             updateWidget(context, appWidgetManager, appWidgetId);
         }
+        if (appWidgetIds.length > 0) {
+            scheduleNextChange(context);
+        }
+    }
+
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        if (!ACTION_MOOD_CHANGE.equals(intent.getAction())) {
+            super.onReceive(context, intent);
+            return;
+        }
+        AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        onUpdate(context, manager,
+            manager.getAppWidgetIds(new ComponentName(context, StreakWidgetProvider.class)));
+    }
+
+    @Override
+    public void onDisabled(Context context) {
+        AlarmManager alarms = context.getSystemService(AlarmManager.class);
+        alarms.cancel(moodChange(context));
+    }
+
+    /**
+     * The regular widget updates can come late by hours on a resting phone, which skips a
+     * mood that only lasts one. This alarm does not wake the phone: it arrives when the
+     * phone is awake, which is when the widget can be seen.
+     */
+    private static void scheduleNextChange(Context context) {
+        Calendar next = Calendar.getInstance();
+        next.set(Calendar.HOUR_OF_DAY, StreakMood.nextChangeHour(next.get(Calendar.HOUR_OF_DAY)));
+        next.set(Calendar.MINUTE, 0);
+        next.set(Calendar.SECOND, 0);
+        next.set(Calendar.MILLISECOND, 0);
+        AlarmManager alarms = context.getSystemService(AlarmManager.class);
+        alarms.setWindow(AlarmManager.RTC, next.getTimeInMillis(), CHANGE_WINDOW_MS, moodChange(context));
+    }
+
+    private static PendingIntent moodChange(Context context) {
+        Intent intent = new Intent(context, StreakWidgetProvider.class).setAction(ACTION_MOOD_CHANGE);
+        return PendingIntent.getBroadcast(context, 0, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private void updateWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId) {

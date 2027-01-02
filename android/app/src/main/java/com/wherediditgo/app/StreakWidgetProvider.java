@@ -11,8 +11,11 @@ import android.net.Uri;
 import android.text.TextUtils;
 import android.widget.RemoteViews;
 
+import java.util.Calendar;
+
 /**
- * Daily Streak Home Screen Widget showing consecutive days and logging status.
+ * Daily Streak Home Screen Widget: consecutive days, and a receipt character whose
+ * mood follows the streak and the time of day.
  */
 public class StreakWidgetProvider extends AppWidgetProvider {
 
@@ -48,19 +51,9 @@ public class StreakWidgetProvider extends AppWidgetProvider {
             activeToday = false;
         }
 
-        String streakDisplay = context.getResources()
-            .getQuantityString(R.plurals.widget_streak_days, streakNum, streakNum);
-
+        int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_streak);
-        views.setTextViewText(R.id.widget_streak_count, streakDisplay);
-
-        if (activeToday) {
-            views.setTextViewText(R.id.widget_streak_status, context.getString(R.string.widget_streak_status_active));
-            views.setTextColor(R.id.widget_streak_status, Color.parseColor("#34D399")); // Emerald
-        } else {
-            views.setTextViewText(R.id.widget_streak_status, context.getString(R.string.widget_streak_status_pending));
-            views.setTextColor(R.id.widget_streak_status, Color.parseColor("#F59E0B")); // Amber
-        }
+        show(context, views, StreakMood.of(streakNum, activeToday, hour), streakNum);
 
         // Tap opens app (or quick add if not logged today)
         Intent intent;
@@ -79,6 +72,69 @@ public class StreakWidgetProvider extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.widget_streak_root, pendingIntent);
 
         appWidgetManager.updateAppWidget(appWidgetId, views);
+    }
+
+    /** Puts the character, colours and words for one mood on the widget. */
+    private static void show(Context context, RemoteViews views, StreakMood mood, int streak) {
+        int background;
+        int character;
+        int message;
+        String flame = "#FFB02E";
+        switch (mood) {
+            case HAPPY:
+                background = R.drawable.widget_streak_bg_happy;
+                character = R.drawable.widget_streak_chek_happy;
+                message = R.string.widget_streak_happy;
+                break;
+            case PARTY:
+                background = R.drawable.widget_streak_bg_party;
+                character = R.drawable.widget_streak_chek_party;
+                message = R.string.widget_streak_party;
+                break;
+            case MORNING:
+                background = R.drawable.widget_streak_bg_morning;
+                character = R.drawable.widget_streak_chek_morning;
+                message = R.string.widget_streak_morning;
+                break;
+            case SHOPPING:
+                background = R.drawable.widget_streak_bg_shopping;
+                character = R.drawable.widget_streak_chek_shopping;
+                message = R.string.widget_streak_shopping;
+                break;
+            case ANGRY:
+                background = R.drawable.widget_streak_bg_angry;
+                character = R.drawable.widget_streak_chek_angry;
+                message = R.string.widget_streak_angry;
+                flame = "#FFE27A";
+                break;
+            case PANIC:
+                background = R.drawable.widget_streak_bg_panic;
+                character = R.drawable.widget_streak_chek_panic;
+                message = R.string.widget_streak_panic;
+                flame = "#FFE27A";
+                break;
+            case SLEEPING:
+                background = R.drawable.widget_streak_bg_sleeping;
+                character = R.drawable.widget_streak_chek_sleeping;
+                message = R.string.widget_streak_sleeping;
+                flame = "#A9ABB0";
+                break;
+            default:
+                background = R.drawable.widget_streak_bg_reading;
+                character = R.drawable.widget_streak_chek_reading;
+                message = R.string.widget_streak_reading;
+                break;
+        }
+
+        views.setInt(R.id.widget_streak_root, "setBackgroundResource", background);
+        views.setImageViewResource(R.id.widget_streak_character, character);
+        views.setTextViewText(R.id.widget_streak_status, context.getString(message));
+        views.setInt(R.id.widget_streak_flame, "setColorFilter", Color.parseColor(flame));
+        views.setTextViewText(R.id.widget_streak_count, String.valueOf(streak));
+        views.setTextColor(R.id.widget_streak_count,
+            Color.parseColor(mood == StreakMood.SLEEPING ? "#D5D6DA" : "#FFFFFF"));
+        views.setContentDescription(R.id.widget_streak_count,
+            context.getResources().getQuantityString(R.plurals.widget_streak_days, streak, streak));
     }
 
     private static String readOrDefault(SharedPreferences prefs, String key, String fallback) {

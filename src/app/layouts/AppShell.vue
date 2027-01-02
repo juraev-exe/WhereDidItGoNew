@@ -137,7 +137,9 @@ watch(
       :class="{ 'nav-bottom-scrim--hidden': ui.isAnyModalOpen }"
       aria-hidden="true"
     />
-    <!-- Keeps page text from running behind Android's back and home buttons, on every page. -->
+    <!-- Keeps page text from running behind the clock and battery, and behind
+         Android's back and home buttons, on every page. -->
+    <div class="status-bar-scrim" aria-hidden="true" />
     <div class="system-bar-scrim" aria-hidden="true" />
     <Transition name="nav-slide">
       <MobileBottomNav v-if="showNav" />
@@ -203,12 +205,20 @@ watch(
   will-change: transform;
 }
 
+/* The bar sits under the clock, so it clears the status bar itself and the page
+   below it does not have to. */
+.offline-bar ~ .main > .pane {
+  padding-top: var(--space-4);
+}
+
 .offline-bar {
+  position: relative;
+  z-index: 40;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
+  padding: calc(var(--space-1) + var(--safe-top)) var(--space-3) var(--space-1);
   background: color-mix(in srgb, var(--color-warning) 14%, var(--color-surface));
   border-bottom: 1px solid color-mix(in srgb, var(--color-warning) 28%, transparent);
   color: var(--color-warning);
@@ -252,6 +262,17 @@ watch(
 .nav-bottom-scrim--hidden {
   opacity: 0;
   visibility: hidden;
+}
+
+.status-bar-scrim {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--safe-top);
+  background: var(--color-background);
+  pointer-events: none;
+  z-index: 39;
 }
 
 /* Separate from the fade above, which follows the user's bar transparency. */

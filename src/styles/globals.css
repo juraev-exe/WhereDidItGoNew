@@ -344,3 +344,21 @@ body[data-app-locked] > :not([data-app-lock]) {
   color: var(--color-danger, #d64545);
   font-size: 0.875rem;
 }
+
+/* On a touch screen a long press must not select labels or open the phone's
+   Copy / Translate menu. Fields you type in still select as usual. */
+@media (pointer: coarse) {
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  input,
+  textarea,
+  [contenteditable]:not([contenteditable='false']) {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+}

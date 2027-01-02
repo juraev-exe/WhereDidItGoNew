@@ -9,8 +9,14 @@
     <string name="widget_quick_add_description">Нажмите, чтобы быстро добавить операцию</string>
     <string name="widget_streak_title">Ежедневная серия</string>
     <string name="widget_streak_description">Следите за серией ежедневных записей</string>
-    <string name="widget_streak_status_active">✓ Сегодня записано!</string>
-    <string name="widget_streak_status_pending">⚡ Запишите сегодня, чтобы сохранить серию!</string>
+    <string name="widget_streak_happy">Напечатано!</string>
+    <string name="widget_streak_party">Вот это серия!</string>
+    <string name="widget_streak_morning">Сначала кофе?</string>
+    <string name="widget_streak_reading">Что купили?</string>
+    <string name="widget_streak_shopping">За покупками?</string>
+    <string name="widget_streak_angry">Я всё ещё пустой!</string>
+    <string name="widget_streak_panic">День кончается!</string>
+    <string name="widget_streak_sleeping">Чернила кончились</string>
     <string name="widget_scan_receipt_title">Сканировать чек</string>
     <string name="widget_budget_title">Бюджет</string>
     <string name="widget_budget_description">Расходы по бюджету и остаток за месяц</string>

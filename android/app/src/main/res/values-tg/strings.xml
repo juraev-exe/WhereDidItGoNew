@@ -9,8 +9,14 @@
     <string name="widget_quick_add_description">Барои зуд илова кардани амалиёт пахш кунед</string>
     <string name="widget_streak_title">Пайдарпайии ҳаррӯза</string>
     <string name="widget_streak_description">Пайдарпайии сабти ҳаррӯзаро пайгирӣ кунед</string>
-    <string name="widget_streak_status_active">✓ Имрӯз сабт шуд!</string>
-    <string name="widget_streak_status_pending">⚡ Имрӯз сабт кунед, то пайдарпайӣ наканад!</string>
+    <string name="widget_streak_happy">Чоп шуд!</string>
+    <string name="widget_streak_party">Ана ин пайдарпайӣ!</string>
+    <string name="widget_streak_morning">Аввал қаҳва?</string>
+    <string name="widget_streak_reading">Чӣ харидед?</string>
+    <string name="widget_streak_shopping">Ба бозор рафтед?</string>
+    <string name="widget_streak_angry">Ман ҳоло ҳам холӣ!</string>
+    <string name="widget_streak_panic">Рӯз тамом мешавад!</string>
+    <string name="widget_streak_sleeping">Ранг тамом шуд</string>
     <string name="widget_scan_receipt_title">Скани чек</string>
     <string name="widget_budget_title">Буҷет</string>
     <string name="widget_budget_description">Хароҷоти буҷет ва боқимондаи моҳ</string>

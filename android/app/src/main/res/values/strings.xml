@@ -16,8 +16,14 @@
     <string name="widget_quick_add_description">Tap to quickly add a new operation</string>
     <string name="widget_streak_title">Daily Streak</string>
     <string name="widget_streak_description">Track your daily transaction logging streak</string>
-    <string name="widget_streak_status_active">✓ Done today • Keep going!</string>
-    <string name="widget_streak_status_pending">⚡ Log today to maintain streak!</string>
+    <string name="widget_streak_happy">Printed!</string>
+    <string name="widget_streak_party">What a streak!</string>
+    <string name="widget_streak_morning">Coffee first?</string>
+    <string name="widget_streak_reading">What did you buy?</string>
+    <string name="widget_streak_shopping">Out shopping?</string>
+    <string name="widget_streak_angry">I am still blank!</string>
+    <string name="widget_streak_panic">Day is ending!</string>
+    <string name="widget_streak_sleeping">Out of ink</string>
     <string name="widget_scan_receipt_title">Scan receipt</string>
     <string name="widget_budget_title">Budget Progress</string>
     <string name="widget_budget_description">Track monthly budget spend and remaining runway</string>
@@ -46,7 +52,7 @@
     <string name="widget_preview_budget_percent" translatable="false" formatted="false">61%</string>
     <string name="widget_preview_budget_remaining" translatable="false">$388</string>
     <string name="widget_preview_budget_days_left" translatable="false">12 days left</string>
-    <string name="widget_preview_streak_count" translatable="false">7 days</string>
+    <string name="widget_preview_streak_count" translatable="false">12</string>
 
     <!-- App shortcuts (long-press the home-screen icon) -->
     <string name="shortcut_add_transaction_short">Add transaction</string>

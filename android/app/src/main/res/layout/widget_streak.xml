@@ -4,56 +4,67 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@drawable/widget_background"
-    android:padding="16dp"
-    android:gravity="center_vertical">
+    android:background="@drawable/widget_streak_bg_sleeping"
+    android:paddingTop="10dp">
 
-    <!-- Header with flame -->
+    <!-- Flame and streak number -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:gravity="center">
 
         <ImageView
-            android:layout_width="18dp"
-            android:layout_height="18dp"
+            android:id="@+id/widget_streak_flame"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
             android:src="@drawable/ic_widget_flame"
             android:scaleType="fitCenter"
-            android:contentDescription="Streak" />
+            android:importantForAccessibility="no" />
 
         <TextView
+            android:id="@+id/widget_streak_count"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
-            android:text="@string/widget_streak_title"
-            android:textColor="#9E9EA6"
-            android:textSize="12sp"
+            android:text="0"
+            android:textColor="#FFFFFF"
+            android:textSize="30sp"
             android:textStyle="bold"
+            android:includeFontPadding="false"
             android:singleLine="true" />
     </LinearLayout>
 
-    <!-- Streak number -->
+    <!-- What the character says -->
     <TextView
-        android:id="@+id/widget_streak_count"
-        android:layout_width="wrap_content"
+            android:id="@+id/widget_streak_status"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="0 days"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:gravity="center"
+        android:text="@string/widget_streak_sleeping"
         android:textColor="#FFFFFF"
-        android:textSize="26sp"
+        android:textSize="14sp"
         android:textStyle="bold"
-        android:singleLine="true" />
+        android:maxLines="2"
+        android:ellipsize="end" />
 
-    <!-- Status caption -->
-    <TextView
-        android:id="@+id/widget_streak_status"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="@string/widget_streak_status_pending"
-        android:textColor="#F59E0B"
-        android:textSize="12sp"
-        android:singleLine="true" />
+    <!-- The character stands on the bottom edge -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ImageView
+            android:id="@+id/widget_streak_character"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_gravity="bottom|center_horizontal"
+            android:adjustViewBounds="true"
+            android:scaleType="fitEnd"
+            android:src="@drawable/widget_streak_chek_sleeping"
+            android:importantForAccessibility="no" />
+    </FrameLayout>
 
 </LinearLayout>
